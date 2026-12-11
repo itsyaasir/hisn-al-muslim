@@ -6,47 +6,47 @@ import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
 import com.yasir.hisnalmuslim.data.local.entity.SeedStatusEntity
 import com.yasir.hisnalmuslim.data.mapper.toEntity
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
+/**
+ * Keeps the bundled content in the database in step with the asset.
+ *
+ * Content is (re)applied whenever the asset's `seedVersion` differs from the stored one.
+ * Rows are upserted rather than replaced so favorites and progress, which cascade-delete
+ * with their dhikr, survive a content update.
+ */
 class SeedImporter @Inject constructor(
     private val database: HisnulMuslimDatabase,
-    private val seedDataSource: AssetSeedDataSource,
+    private val seedDataSource: SeedDataSource,
     private val timeProvider: TimeProvider,
 ) {
     suspend fun importIfNeeded() {
-        val dhikrCount = database.dhikrDao().count()
-        if (dhikrCount > 0) {
+        val dataset = withContext(Dispatchers.IO) { seedDataSource.loadDataset() }
+        val storedVersion = database.seedStatusDao().getStatus()?.version
+        if (storedVersion == dataset.seedVersion && database.dhikrDao().count() > 0) {
             return
         }
 
-        val dataset = seedDataSource.loadDataset()
         val collectionsById = dataset.collections.associateBy { it.id }
+        val entities = dataset.adhkar.map { item ->
+            item.toEntity(
+                collection = checkNotNull(collectionsById[item.collectionId]) {
+                    "Missing collection ${item.collectionId} for dhikr ${item.id}"
+                },
+                orderIndex = item.orderIndex,
+            )
+        }
+
         database.withTransaction {
-            val currentDhikr = database.dhikrDao().count()
-            if (currentDhikr == 0) {
-                database.dhikrDao().insertAll(
-                    dataset.adhkar.map { item ->
-                        item.toEntity(
-                            collection = checkNotNull(collectionsById[item.collectionId]) {
-                                "Missing collection ${item.collectionId} for dhikr ${item.id}"
-                            },
-                            orderIndex = item.orderIndex,
-                        )
-                    },
-                )
-                database.seedStatusDao().upsert(
-                    SeedStatusEntity(
-                        version = dataset.seedVersion,
-                        importedAt = timeProvider.now(),
-                    ),
-                )
-            } else if (database.seedStatusDao().getStatus() == null) {
-                database.seedStatusDao().upsert(
-                    SeedStatusEntity(
-                        version = dataset.seedVersion,
-                        importedAt = timeProvider.now(),
-                    ),
-                )
-            }
+            database.dhikrDao().upsertAll(entities)
+            database.dhikrDao().deleteAllExcept(entities.map { it.id })
+            database.seedStatusDao().upsert(
+                SeedStatusEntity(
+                    version = dataset.seedVersion,
+                    importedAt = timeProvider.now(),
+                ),
+            )
         }
     }
 }

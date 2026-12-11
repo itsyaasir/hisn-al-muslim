@@ -19,3 +19,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Hisnul Muslim"
 include(":app")
+include(":baselineprofile")

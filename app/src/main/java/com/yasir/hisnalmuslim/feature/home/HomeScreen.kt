@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasir.hisnalmuslim.R
+import com.yasir.hisnalmuslim.core.designsystem.ContentDirection
 import com.yasir.hisnalmuslim.core.designsystem.EmptyStateCard
 import com.yasir.hisnalmuslim.core.designsystem.HisnulMuslimTheme
 import com.yasir.hisnalmuslim.core.designsystem.LocalAppFonts
@@ -152,7 +153,7 @@ private fun HomeScreenContent(
                         FilledTonalIconButton(onClick = onOpenSearch) {
                             Icon(
                                 imageVector = Icons.Outlined.Search,
-                                contentDescription = "Open search",
+                                contentDescription = stringResource(R.string.home_open_search),
                             )
                         }
                     },
@@ -197,8 +198,8 @@ private fun HomeScreenContent(
                     if (uiState.collections.isEmpty()) {
                         item {
                             EmptyStateCard(
-                                title = "No collections yet",
-                                subtitle = "No remembrance collections are available right now.",
+                                title = stringResource(R.string.home_empty_title),
+                                subtitle = stringResource(R.string.home_empty_subtitle),
                             )
                         }
                     } else {
@@ -250,7 +251,7 @@ private fun DailyReflectionTile(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Daily reflection",
+                    text = stringResource(R.string.home_daily_reflection),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f),
@@ -262,26 +263,29 @@ private fun DailyReflectionTile(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Autorenew,
-                            contentDescription = "Show another reflection",
+                            contentDescription = stringResource(R.string.home_show_another_reflection),
                             modifier = Modifier.size(18.dp),
                         )
                     }
                 }
             }
-            Text(
-                text = dhikr.translation ?: dhikr.arabicText,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontSize = (20 - (2 * collapseProgress)).sp,
-                    lineHeight = (28 - (4 * collapseProgress)).sp,
-                    fontWeight = FontWeight.Medium,
-                ),
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.84f),
-                maxLines = if (collapseProgress > 0.45f) 2 else 4,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.graphicsLayer {
-                    alpha = 1f - (collapseProgress * 0.45f)
-                },
-            )
+            val reflectionText = dhikr.translation ?: dhikr.arabicText
+            ContentDirection(reflectionText) {
+                Text(
+                    text = reflectionText,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontSize = (20 - (2 * collapseProgress)).sp,
+                        lineHeight = (28 - (4 * collapseProgress)).sp,
+                        fontWeight = FontWeight.Medium,
+                    ),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.84f),
+                    maxLines = if (collapseProgress > 0.45f) 2 else 4,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.graphicsLayer {
+                        alpha = 1f - (collapseProgress * 0.45f)
+                    },
+                )
+            }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -296,7 +300,7 @@ private fun DailyReflectionTile(
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
-                    text = "Open dhikr",
+                    text = stringResource(R.string.home_open_dhikr),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -371,11 +375,14 @@ private fun HomeCollectionTile(
                         )
                     }
                 } else {
-                    Text(
-                        text = collection.displayTitle(settings),
-                        style = titleStyle,
-                        fontWeight = FontWeight.Medium,
-                    )
+                    val title = collection.displayTitle(settings)
+                    ContentDirection(title) {
+                        Text(
+                            text = title,
+                            style = titleStyle,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
                 }
             }
         }

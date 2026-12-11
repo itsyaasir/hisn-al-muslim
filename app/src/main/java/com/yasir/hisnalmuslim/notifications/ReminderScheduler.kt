@@ -112,9 +112,22 @@ class ReminderScheduler @Inject constructor(
             val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
             val pendingIntent = alarmPendingIntent(context, payload)
             alarmManager.cancel(pendingIntent)
+            val triggerAtMillis = nextTriggerAtMillis(payload, nowMillis)
+            if (ExactAlarms.canSchedule(context)) {
+                try {
+                    alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerAtMillis,
+                        pendingIntent,
+                    )
+                    return
+                } catch (_: SecurityException) {
+                    // Access was revoked between the check and the call; fall back below.
+                }
+            }
             alarmManager.setAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,
-                nextTriggerAtMillis(payload, nowMillis),
+                triggerAtMillis,
                 pendingIntent,
             )
         }

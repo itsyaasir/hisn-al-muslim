@@ -25,15 +25,15 @@ class SettingsRepository @Inject constructor(
     fun observeSettings(): Flow<AppSettings> {
         return dataStore.data.map { preferences ->
             AppSettings(
-                themeMode = preferences[THEME_MODE]?.let(ThemeMode::valueOf) ?: ThemeMode.SYSTEM,
+                themeMode = preferences[THEME_MODE]?.let { stored -> ThemeMode.entries.firstOrNull { it.name == stored } } ?: ThemeMode.SYSTEM,
                 dynamicColorEnabled = preferences[DYNAMIC_COLOR] ?: true,
                 pureBlackThemeEnabled = preferences[PURE_BLACK_THEME] ?: false,
                 themeSeedColor = preferences[THEME_SEED_COLOR] ?: DefaultThemeSeedColor,
                 fontScale = preferences[FONT_SCALE] ?: 1.0f,
                 collectionTitleLanguage = preferences[COLLECTION_TITLE_LANGUAGE]
-                    ?.let(CollectionTitleLanguage::valueOf)
+                    ?.let { stored -> CollectionTitleLanguage.entries.firstOrNull { it.name == stored } }
                     ?: CollectionTitleLanguage.ENGLISH,
-                arabicFontFamily = preferences[ARABIC_FONT_FAMILY]?.let(ArabicFontFamily::valueOf)
+                arabicFontFamily = preferences[ARABIC_FONT_FAMILY]?.let { stored -> ArabicFontFamily.entries.firstOrNull { it.name == stored } }
                     ?: ArabicFontFamily.AMIRI,
                 arabicFontScale = preferences[ARABIC_FONT_SCALE] ?: 1.15f,
                 transliterationFontScale = preferences[TRANSLITERATION_FONT_SCALE] ?: 1.0f,
@@ -41,6 +41,7 @@ class SettingsRepository @Inject constructor(
                 showTransliteration = preferences[SHOW_TRANSLITERATION] ?: true,
                 showTranslation = preferences[SHOW_TRANSLATION] ?: true,
                 showReference = preferences[SHOW_REFERENCE] ?: true,
+                autoAdvanceAfterCount = preferences[AUTO_ADVANCE_AFTER_COUNT] ?: true,
                 notificationsEnabled = preferences[NOTIFICATIONS_ENABLED] ?: false,
                 morningReminderEnabled = preferences[MORNING_REMINDER_ENABLED] ?: false,
                 morningReminderMinutes = preferences[MORNING_REMINDER_MINUTES] ?: (6 * 60),
@@ -53,7 +54,7 @@ class SettingsRepository @Inject constructor(
                 sleepingReminderRingtoneUri = preferences[SLEEPING_REMINDER_RINGTONE_URI],
                 repeatableReminderEnabled = preferences[REPEATABLE_REMINDER_ENABLED] ?: false,
                 repeatableReminderPattern = preferences[REPEATABLE_REMINDER_PATTERN]
-                    ?.let(RepeatableReminderPattern::valueOf)
+                    ?.let { stored -> RepeatableReminderPattern.entries.firstOrNull { it.name == stored } }
                     ?: RepeatableReminderPattern.EVERY_4_HOURS,
                 repeatableReminderRingtoneUri = preferences[REPEATABLE_REMINDER_RINGTONE_URI],
             )
@@ -110,6 +111,10 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setShowReference(visible: Boolean) {
         dataStore.edit { it[SHOW_REFERENCE] = visible }
+    }
+
+    suspend fun setAutoAdvanceAfterCount(enabled: Boolean) {
+        dataStore.edit { it[AUTO_ADVANCE_AFTER_COUNT] = enabled }
     }
 
     suspend fun setNotificationsEnabled(enabled: Boolean) {
@@ -186,6 +191,7 @@ class SettingsRepository @Inject constructor(
         val SHOW_TRANSLITERATION = booleanPreferencesKey("show_transliteration")
         val SHOW_TRANSLATION = booleanPreferencesKey("show_translation")
         val SHOW_REFERENCE = booleanPreferencesKey("show_reference")
+        val AUTO_ADVANCE_AFTER_COUNT = booleanPreferencesKey("auto_advance_after_count")
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         val MORNING_REMINDER_ENABLED = booleanPreferencesKey("morning_reminder_enabled")
         val MORNING_REMINDER_MINUTES = intPreferencesKey("morning_reminder_minutes")

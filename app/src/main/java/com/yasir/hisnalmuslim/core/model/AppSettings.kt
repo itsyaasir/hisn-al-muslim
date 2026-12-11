@@ -17,6 +17,7 @@ data class AppSettings(
     val showTransliteration: Boolean = true,
     val showTranslation: Boolean = true,
     val showReference: Boolean = true,
+    val autoAdvanceAfterCount: Boolean = true,
     val notificationsEnabled: Boolean = false,
     val morningReminderEnabled: Boolean = false,
     val morningReminderMinutes: Int = 6 * 60,

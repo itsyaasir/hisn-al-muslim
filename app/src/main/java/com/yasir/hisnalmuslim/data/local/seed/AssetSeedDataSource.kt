@@ -5,11 +5,15 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.serialization.json.Json
 
+fun interface SeedDataSource {
+    fun loadDataset(): SeedDataset
+}
+
 class AssetSeedDataSource @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val json: Json,
-) {
-    fun loadDataset(): SeedDataset {
+) : SeedDataSource {
+    override fun loadDataset(): SeedDataset {
         return context.assets.open(SEED_FILE_NAME).bufferedReader().use { reader ->
             json.decodeFromString<SeedDataset>(reader.readText())
         }

@@ -6,9 +6,11 @@ import androidx.compose.runtime.Immutable
 import com.yasir.hisnalmuslim.core.model.AppSettings
 import com.yasir.hisnalmuslim.core.model.Collection
 import com.yasir.hisnalmuslim.core.model.Dhikr
+import com.yasir.hisnalmuslim.core.util.DailyDhikr
 import com.yasir.hisnalmuslim.core.util.TimeProvider
 import com.yasir.hisnalmuslim.data.repository.DhikrRepository
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
+import com.yasir.hisnalmuslim.widget.DailyDhikrWidgetUpdater
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.launch
@@ -30,6 +32,7 @@ class HomeViewModel @Inject constructor(
     private val repository: DhikrRepository,
     private val settingsRepository: SettingsRepository,
     private val timeProvider: TimeProvider,
+    private val dailyDhikrWidgetUpdater: DailyDhikrWidgetUpdater,
 ) : ViewModel() {
 
     val uiState: StateFlow<HomeUiState> = combine(
@@ -40,8 +43,8 @@ class HomeViewModel @Inject constructor(
     ) { collections, allDhikr, dailyReflectionOffset, settings ->
         HomeUiState(
             collections = collections,
-            dailyHighlight = resolveDailyHighlight(allDhikr, dailyReflectionOffset),
-            canAdvanceDailyHighlight = allDhikr.size > 1,
+            dailyHighlight = DailyDhikr.pick(allDhikr, timeProvider.now(), dailyReflectionOffset),
+            canAdvanceDailyHighlight = DailyDhikr.candidates(allDhikr).size > 1,
             settings = settings,
         )
     }.stateIn(
@@ -53,18 +56,7 @@ class HomeViewModel @Inject constructor(
     fun showAnotherReflection() {
         viewModelScope.launch {
             settingsRepository.advanceDailyReflection()
+            dailyDhikrWidgetUpdater.refresh()
         }
-    }
-
-    private fun resolveDailyHighlight(
-        items: List<Dhikr>,
-        offset: Long,
-    ): Dhikr? {
-        if (items.isEmpty()) {
-            return null
-        }
-        val epochDay = java.util.concurrent.TimeUnit.MILLISECONDS.toDays(timeProvider.now())
-        val index = Math.floorMod(epochDay + offset, items.size.toLong()).toInt()
-        return items[index]
     }
 }

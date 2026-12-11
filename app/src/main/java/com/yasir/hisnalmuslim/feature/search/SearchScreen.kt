@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.Icons
@@ -30,12 +31,29 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,6 +61,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yasir.hisnalmuslim.R
+import com.yasir.hisnalmuslim.core.designsystem.ContentDirection
 import com.yasir.hisnalmuslim.core.designsystem.EmptyStateCard
 import com.yasir.hisnalmuslim.core.designsystem.LocalAppFonts
 import com.yasir.hisnalmuslim.core.designsystem.appTopBarColors
@@ -52,6 +72,8 @@ import com.yasir.hisnalmuslim.core.designsystem.mergePaddingValues
 import com.yasir.hisnalmuslim.core.model.AppSettings
 import com.yasir.hisnalmuslim.core.model.Collection
 import com.yasir.hisnalmuslim.core.model.CollectionTitleLanguage
+import com.yasir.hisnalmuslim.core.model.Dhikr
+import com.yasir.hisnalmuslim.core.model.displayCollectionTitle
 import com.yasir.hisnalmuslim.core.model.displayTitle
 
 private val SearchTopRadius = 28.dp
@@ -65,6 +87,7 @@ fun SearchScreen(
     contentPadding: PaddingValues,
     onBack: () -> Unit,
     onOpenCollection: (Collection) -> Unit,
+    onOpenDhikr: (Dhikr) -> Unit,
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -91,13 +114,13 @@ fun SearchScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                                contentDescription = "Back",
+                                contentDescription = stringResource(R.string.common_back),
                             )
                         }
                     },
                     title = {
                         Text(
-                            text = "Search",
+                            text = stringResource(R.string.search_title),
                             style = MaterialTheme.typography.headlineLarge.copy(
                                 fontSize = MaterialTheme.typography.headlineLarge.fontSize,
                                 lineHeight = MaterialTheme.typography.headlineLarge.lineHeight,
@@ -117,7 +140,12 @@ fun SearchScreen(
                 )
             },
         ) { innerPadding ->
-            val listInsets = mergePaddingValues(innerPadding, contentPadding, layoutDirection)
+            // innerPadding already includes the status bar via the top bar's title padding.
+            val listInsets = mergePaddingValues(
+                innerPadding,
+                PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+                layoutDirection,
+            )
             val listContentPadding = mergePaddingValues(
                 listInsets,
                 PaddingValues(horizontal = 20.dp, vertical = 16.dp),
@@ -129,7 +157,7 @@ fun SearchScreen(
                     .widthIn(max = SearchPaneMaxWidth)
                     .background(topBarContainer),
                 contentPadding = listContentPadding,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 item {
                     SearchField(
@@ -138,27 +166,47 @@ fun SearchScreen(
                     )
                 }
 
+                val results = uiState.results
                 if (uiState.query.isBlank()) {
                     item {
                         EmptyStateCard(
-                            title = "Start searching",
-                            subtitle = "Search collections by their name.",
+                            title = stringResource(R.string.search_empty_title),
+                            subtitle = stringResource(R.string.search_empty_subtitle),
+                            modifier = Modifier.padding(top = 12.dp),
                         )
                     }
-                } else if (uiState.results.isEmpty()) {
+                } else if (results.isEmpty) {
                     item {
                         EmptyStateCard(
-                            title = "No matches yet",
-                            subtitle = "Try a different collection name.",
+                            title = stringResource(R.string.search_no_results_title),
+                            subtitle = stringResource(R.string.search_no_results_subtitle),
+                            modifier = Modifier.padding(top = 12.dp),
                         )
                     }
                 } else {
-                    item {
-                        SearchResultsGroup(
-                            items = uiState.results,
-                            settings = uiState.settings,
-                            onOpenCollection = onOpenCollection,
-                        )
+                    if (results.collections.isNotEmpty()) {
+                        item { SearchSectionLabel(stringResource(R.string.search_section_collections)) }
+                        item {
+                            SearchResultsGroup(
+                                items = results.collections,
+                                settings = uiState.settings,
+                                onOpenCollection = onOpenCollection,
+                            )
+                        }
+                    }
+                    if (results.adhkar.isNotEmpty()) {
+                        item { SearchSectionLabel(stringResource(R.string.search_section_adhkar)) }
+                        itemsIndexed(
+                            items = results.adhkar,
+                            key = { _, match -> match.dhikr.id },
+                        ) { index, match ->
+                            SearchDhikrTile(
+                                match = match,
+                                settings = uiState.settings,
+                                shape = searchGroupShape(index, results.adhkar.size),
+                                onClick = { onOpenDhikr(match.dhikr) },
+                            )
+                        }
                     }
                 }
             }
@@ -171,6 +219,15 @@ private fun SearchField(
     query: String,
     onQueryChange: (String) -> Unit,
 ) {
+    val focusRequester = remember { FocusRequester() }
+    var requestedInitialFocus by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!requestedInitialFocus) {
+            requestedInitialFocus = true
+            focusRequester.requestFocus()
+        }
+    }
+
     Surface(
         color = searchTileColor(),
         shape = RoundedCornerShape(SearchTopRadius),
@@ -179,7 +236,20 @@ private fun SearchField(
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester),
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Close,
+                            contentDescription = stringResource(R.string.search_clear),
+                        )
+                    }
+                }
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             shape = RoundedCornerShape(SearchTopRadius),
             singleLine = true,
             leadingIcon = {
@@ -188,7 +258,7 @@ private fun SearchField(
                     contentDescription = null,
                 )
             },
-            placeholder = { Text("Collection name") },
+            placeholder = { Text(stringResource(R.string.search_placeholder)) },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Color.Transparent,
                 unfocusedBorderColor = Color.Transparent,
@@ -250,19 +320,128 @@ private fun SearchResultTile(
                     )
                 }
             } else {
-                Text(
-                    text = collection.displayTitle(settings),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                )
+                val title = collection.displayTitle(settings)
+                ContentDirection(title) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
             }
             Text(
-                text = "${collection.itemCount} adhkar",
+                text = pluralStringResource(
+                    R.plurals.search_collection_adhkar_count,
+                    collection.itemCount,
+                    collection.itemCount,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+    }
+}
+
+@Composable
+private fun SearchSectionLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .semantics { heading() }
+            .padding(start = 4.dp, top = 18.dp, bottom = 8.dp),
+    )
+}
+
+@Composable
+private fun SearchDhikrTile(
+    match: DhikrMatch,
+    settings: AppSettings,
+    shape: RoundedCornerShape,
+    onClick: () -> Unit,
+) {
+    val arabicFont = LocalAppFonts.current.arabic
+    val highlightColor = MaterialTheme.colorScheme.primary
+    val snippet = remember(match.snippet, highlightColor) {
+        buildAnnotatedString {
+            append(match.snippet.text)
+            match.snippet.highlights.forEach { range ->
+                addStyle(
+                    SpanStyle(color = highlightColor, fontWeight = FontWeight.SemiBold),
+                    range.first,
+                    range.last + 1,
+                )
+            }
+        }
+    }
+    Surface(
+        color = searchTileColor(),
+        shape = shape,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .clickable(onClick = onClick),
+    ) {
+        androidx.compose.foundation.layout.Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            val collectionTitle = match.dhikr.displayCollectionTitle(settings)
+            ContentDirection(collectionTitle) {
+                Text(
+                    text = collectionTitle,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontFamily = if (settings.collectionTitleLanguage == CollectionTitleLanguage.ARABIC) arabicFont else null,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (match.field != MatchField.TITLE) {
+                ContentDirection(match.dhikr.title) {
+                    Text(
+                        text = match.dhikr.title,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (match.snippet.isArabic) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Text(
+                        text = snippet,
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontFamily = arabicFont),
+                        textAlign = TextAlign.Start,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            } else {
+                ContentDirection(match.snippet.text) {
+                    Text(
+                        text = snippet,
+                        style = if (match.field == MatchField.TITLE) {
+                            MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
+                        } else {
+                            MaterialTheme.typography.bodyMedium
+                        },
+                        color = if (match.field == MatchField.TITLE) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        fontStyle = if (match.field == MatchField.TRANSLITERATION) FontStyle.Italic else null,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home-screen widget -->
+    <string name="widget_label">Daily adhkar</string>
+    <string name="widget_description">Quick access to the morning, evening and bedtime adhkar.</string>
+    <string name="widget_morning">Morning</string>
+    <string name="widget_evening">Evening</string>
+    <string name="widget_sleep">Before sleep</string>
+    <string name="widget_open_description">Open %1$s adhkar</string>
+    <string name="widget_daily_label">Dhikr of the day</string>
+    <string name="widget_daily_description">A short dhikr that changes every day.</string>
+    <string name="widget_daily_open_description">Open the dhikr of the day</string>
+    <!-- Sample content for the widget picker preview; content, so not translated. -->
+    <string name="widget_preview_dhikr_arabic" translatable="false">سُبْحَانَ اللهِ وَبِحَمْدِهِ، سُبْحَانَ اللهِ الْعَظِيمِ</string>
+    <string name="widget_preview_dhikr_translation" translatable="false">How perfect Allah is and I praise Him. How perfect Allah is, The Supreme.</string>
+</resources>

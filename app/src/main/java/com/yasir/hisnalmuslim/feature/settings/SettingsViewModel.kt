@@ -90,6 +90,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { repository.setShowReference(visible) }
     }
 
+    fun setAutoAdvanceAfterCount(enabled: Boolean) {
+        viewModelScope.launch { repository.setAutoAdvanceAfterCount(enabled) }
+    }
+
     fun setNotificationsEnabled(enabled: Boolean) {
         viewModelScope.launch { repository.setNotificationsEnabled(enabled) }
     }

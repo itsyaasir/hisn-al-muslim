@@ -3,7 +3,6 @@ package com.yasir.hisnalmuslim.data.repository
 import com.yasir.hisnalmuslim.core.model.Collection
 import com.yasir.hisnalmuslim.core.model.Dhikr
 import com.yasir.hisnalmuslim.core.model.DhikrProgress
-import com.yasir.hisnalmuslim.core.util.SearchQueryNormalizer
 import com.yasir.hisnalmuslim.core.util.TimeProvider
 import com.yasir.hisnalmuslim.data.local.dao.DhikrDao
 import com.yasir.hisnalmuslim.data.local.dao.FavoriteDao
@@ -13,7 +12,6 @@ import com.yasir.hisnalmuslim.data.local.entity.ProgressEntity
 import com.yasir.hisnalmuslim.data.mapper.toModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 class DhikrRepository @Inject constructor(
@@ -45,14 +43,6 @@ class DhikrRepository @Inject constructor(
 
     fun observeAllDhikrOrdered(): Flow<List<Dhikr>> {
         return dhikrDao.observeAllOrdered().map { items -> items.map { it.toModel() } }
-    }
-
-    fun searchCollections(query: String): Flow<List<Collection>> {
-        val normalizedQuery = SearchQueryNormalizer.normalize(query)
-        if (normalizedQuery.isBlank()) {
-            return flowOf(emptyList())
-        }
-        return dhikrDao.searchCollections(normalizedQuery).map { items -> items.map { it.toModel() } }
     }
 
     fun observeIsFavorite(dhikrId: Long): Flow<Boolean> {

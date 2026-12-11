@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
@@ -129,11 +130,12 @@ fun TopLevelFloatingNavigationBar(
                     val selected by remember(currentDestination) {
                         derivedStateOf { currentDestination == destination.destination }
                     }
+                    val label = stringResource(destination.labelRes)
                     TooltipBox(
                         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
                             TooltipAnchorPosition.Above,
                         ),
-                        tooltip = { PlainTooltip { Text(destination.label) } },
+                        tooltip = { PlainTooltip { Text(label) } },
                         state = rememberTooltipState(),
                     ) {
                         ToggleButton(
@@ -168,7 +170,7 @@ fun TopLevelFloatingNavigationBar(
                                         } else {
                                             destination.icon
                                         },
-                                        contentDescription = destination.label,
+                                        contentDescription = label,
                                     )
                                 }
                                 AnimatedVisibility(
@@ -185,7 +187,7 @@ fun TopLevelFloatingNavigationBar(
                                     ),
                                 ) {
                                     Text(
-                                        text = destination.label,
+                                        text = label,
                                         modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
                                         style = MaterialTheme.typography.labelLarge,
                                         maxLines = 1,

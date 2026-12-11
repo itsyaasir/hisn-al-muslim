@@ -82,12 +82,19 @@ internal object ReminderContract {
     fun createOpenAppIntent(
         context: Context,
         payload: ReminderPayload,
+    ): Intent = createOpenTargetIntent(context, payload.dhikrId, payload.collectionId)
+
+    /** Opens the reader at [dhikrId] inside [collectionId]; shared by notifications and the widget. */
+    fun createOpenTargetIntent(
+        context: Context,
+        dhikrId: Long,
+        collectionId: Long,
     ): Intent {
         return Intent(context, MainActivity::class.java).apply {
             action = ACTION_OPEN
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra(EXTRA_DHIKR_ID, payload.dhikrId)
-            putExtra(EXTRA_COLLECTION_ID, payload.collectionId)
+            putExtra(EXTRA_DHIKR_ID, dhikrId)
+            putExtra(EXTRA_COLLECTION_ID, collectionId)
         }
     }
 
@@ -96,7 +103,7 @@ internal object ReminderContract {
         if (sourceIntent.action != ACTION_TRIGGER) return null
 
         val kind = sourceIntent.getStringExtra(EXTRA_KIND)
-            ?.let(ReminderKind::valueOf)
+            ?.let { stored -> ReminderKind.entries.firstOrNull { it.name == stored } }
             ?: return null
         val title = sourceIntent.getStringExtra(EXTRA_TITLE) ?: return null
         val dhikrId = sourceIntent.getLongExtra(EXTRA_DHIKR_ID, -1L)

@@ -48,12 +48,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yasir.hisnalmuslim.R
+import com.yasir.hisnalmuslim.core.designsystem.ContentDirection
 import com.yasir.hisnalmuslim.core.designsystem.EmptyStateCard
 import com.yasir.hisnalmuslim.core.designsystem.LocalAppFonts
 import com.yasir.hisnalmuslim.core.designsystem.LocalMotionPreferences
@@ -81,13 +84,15 @@ fun FavoritesScreen(
     val topBarContainer = appTopBarContainerColor()
     val topBarTitleFont = LocalAppFonts.current.topBarTitle
     var pendingRemovedFavorite by remember { mutableStateOf<Dhikr?>(null) }
+    val removedMessage = stringResource(R.string.favorites_removed_message)
+    val undoLabel = stringResource(R.string.favorites_undo)
 
     LaunchedEffect(pendingRemovedFavorite?.id) {
         val removedFavorite = pendingRemovedFavorite ?: return@LaunchedEffect
         snackbarHostState.currentSnackbarData?.dismiss()
         val result = snackbarHostState.showSnackbar(
-            message = "Removed from favorites",
-            actionLabel = "Undo",
+            message = removedMessage,
+            actionLabel = undoLabel,
             withDismissAction = false,
             duration = SnackbarDuration.Long,
         )
@@ -110,7 +115,7 @@ fun FavoritesScreen(
                 TopAppBar(
                     title = {
                         Text(
-                            text = "Favorites",
+                            text = stringResource(R.string.favorites_title),
                             style = MaterialTheme.typography.headlineLarge.copy(
                                 fontSize = MaterialTheme.typography.headlineLarge.fontSize,
                                 lineHeight = MaterialTheme.typography.headlineLarge.lineHeight,
@@ -147,8 +152,8 @@ fun FavoritesScreen(
                 if (favorites.isEmpty()) {
                     item {
                         EmptyStateCard(
-                            title = "No favorites yet",
-                            subtitle = "Save meaningful dhikr here for quick return later.",
+                            title = stringResource(R.string.favorites_empty_title),
+                            subtitle = stringResource(R.string.favorites_empty_subtitle),
                         )
                     }
                 } else {
@@ -240,7 +245,7 @@ private fun FavoriteDismissBackground(
                 },
             ) {
                 Text(
-                    text = "Delete",
+                    text = stringResource(R.string.favorites_delete),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                 )
@@ -301,11 +306,14 @@ private fun FavoriteDhikrTile(
                     )
                 }
             } else {
-                Text(
-                    text = dhikr.displayCollectionTitle(settings),
-                    style = titleStyle,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
-                )
+                val title = dhikr.displayCollectionTitle(settings)
+                ContentDirection(title) {
+                    Text(
+                        text = title,
+                        style = titleStyle,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                    )
+                }
             }
             val subtitle = when {
                 dhikr.title.isNotBlank() && dhikr.title != dhikr.collectionTitle -> dhikr.title
@@ -313,12 +321,14 @@ private fun FavoriteDhikrTile(
                 else -> null
             }
             subtitle?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                )
+                ContentDirection(it) {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }

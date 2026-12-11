@@ -147,6 +147,14 @@ fun HisnulMuslimNavHost(
                                     )
                                 )
                             },
+                            onOpenDhikr = { dhikr ->
+                                backStack.add(
+                                    AppDestination.DhikrDetail(
+                                        dhikrId = dhikr.id,
+                                        collectionId = dhikr.collectionId,
+                                    )
+                                )
+                            },
                         )
                     }
                     entry<AppDestination.Favorites> { _ ->

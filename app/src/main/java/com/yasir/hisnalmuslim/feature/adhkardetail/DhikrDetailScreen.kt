@@ -1,6 +1,11 @@
 package com.yasir.hisnalmuslim.feature.adhkardetail
 
+import androidx.compose.ui.unit.em
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.layout.BoxWithConstraints
 import android.content.ClipData
+import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
@@ -67,12 +72,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -83,6 +94,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yasir.hisnalmuslim.R
+import com.yasir.hisnalmuslim.core.designsystem.ContentDirection
 import com.yasir.hisnalmuslim.core.designsystem.EmptyStateCard
 import com.yasir.hisnalmuslim.core.designsystem.LocalAppFonts
 import com.yasir.hisnalmuslim.core.designsystem.LocalExpressiveShapes
@@ -91,6 +104,7 @@ import com.yasir.hisnalmuslim.core.designsystem.mergePaddingValues
 import com.yasir.hisnalmuslim.core.model.CollectionTitleLanguage
 import com.yasir.hisnalmuslim.core.model.Dhikr
 import com.yasir.hisnalmuslim.core.model.displayCollectionTitle
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
 
@@ -170,8 +184,8 @@ fun DhikrDetailScreen(
 
     if (uiState.collectionDhikr.isEmpty()) {
         EmptyStateCard(
-            title = "Dhikr not found",
-            subtitle = "The selected item may no longer be available in the current collection.",
+            title = stringResource(R.string.detail_not_found_title),
+            subtitle = stringResource(R.string.detail_not_found_subtitle),
             modifier = Modifier
                 .padding(screenInsets)
                 .padding(20.dp),
@@ -202,8 +216,8 @@ fun DhikrDetailScreen(
                             clipboard.setClipEntry(
                                 ClipEntry(
                                     ClipData.newPlainText(
-                                        "Dhikr",
-                                        formatShareText(currentDhikr),
+                                        context.getString(R.string.detail_clipboard_label),
+                                        formatShareText(context, currentDhikr),
                                     ),
                                 ),
                             )
@@ -213,9 +227,14 @@ fun DhikrDetailScreen(
                         val currentDhikr = uiState.dhikr ?: return@DetailScrollableHeader
                         val shareIntent = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, formatShareText(currentDhikr))
+                            putExtra(Intent.EXTRA_TEXT, formatShareText(context, currentDhikr))
                         }
-                        context.startActivity(Intent.createChooser(shareIntent, "Share dhikr"))
+                        context.startActivity(
+                            Intent.createChooser(
+                                shareIntent,
+                                context.getString(R.string.detail_share_chooser_title),
+                            ),
+                        )
                     },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -279,7 +298,7 @@ fun DhikrDetailScreen(
                     start = 40f,
                     stop = 0f,
                     fraction = 1f - pageOffset,
-                ) * rawOffset
+                ) * rawOffset * if (layoutDirection == LayoutDirection.Rtl) -1f else 1f
 
                 Box(
                     modifier = Modifier
@@ -335,7 +354,7 @@ fun DhikrDetailScreen(
                                 visible = uiState.settings.showTransliteration && !pageDhikr.transliteration.isNullOrBlank(),
                             ) {
                                 DetailSupportingTextSection(
-                                    label = "Transliteration",
+                                    label = stringResource(R.string.detail_transliteration),
                                     labelColor = MaterialTheme.colorScheme.secondary,
                                     text = pageDhikr.transliteration.orEmpty(),
                                     textStyle = MaterialTheme.typography.bodyMedium.copy(
@@ -350,7 +369,7 @@ fun DhikrDetailScreen(
                                 visible = uiState.settings.showTranslation && !pageDhikr.translation.isNullOrBlank(),
                             ) {
                                 DetailSupportingTextSection(
-                                    label = "Translation",
+                                    label = stringResource(R.string.detail_translation),
                                     labelColor = MaterialTheme.colorScheme.secondary,
                                     text = pageDhikr.translation.orEmpty(),
                                     textStyle = MaterialTheme.typography.bodyLarge.copy(
@@ -375,25 +394,29 @@ fun DhikrDetailScreen(
                                     verticalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
                                     Text(
-                                        text = "Reference",
+                                        text = stringResource(R.string.detail_reference),
                                         style = MaterialTheme.typography.labelLarge,
                                         color = MaterialTheme.colorScheme.secondary,
                                     )
                                     pageDhikr.sourceReference?.let {
-                                        Text(
-                                            text = it,
-                                            style = MaterialTheme.typography.bodySmall.copy(
-                                                fontStyle = FontStyle.Italic,
-                                            ),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f),
-                                        )
+                                        ContentDirection(it) {
+                                            Text(
+                                                text = it,
+                                                style = MaterialTheme.typography.bodySmall.copy(
+                                                    fontStyle = FontStyle.Italic,
+                                                ),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f),
+                                            )
+                                        }
                                     }
                                     pageDhikr.notes?.let {
-                                        Text(
-                                            text = it,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
+                                        ContentDirection(it) {
+                                            Text(
+                                                text = it,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -413,13 +436,25 @@ fun DhikrDetailScreen(
                     haptic.performHapticFeedback(HapticFeedbackType.ToggleOff)
                     viewModel.resetCounter()
                 } else {
-                    val hapticType = if (uiState.remainingCount == 1) {
+                    val completesRound = uiState.remainingCount == 1
+                    val hapticType = if (completesRound) {
                         HapticFeedbackType.ToggleOn
                     } else {
                         HapticFeedbackType.VirtualKey
                     }
                     haptic.performHapticFeedback(hapticType)
                     viewModel.incrementCounter()
+                    val pageAtTap = pagerState.currentPage
+                    val hasNextPage = pageAtTap < uiState.collectionDhikr.lastIndex
+                    if (completesRound && hasNextPage && uiState.settings.autoAdvanceAfterCount) {
+                        coroutineScope.launch {
+                            delay(AutoAdvanceDelayMillis)
+                            // Respect a manual swipe made during the pause.
+                            if (pagerState.currentPage == pageAtTap && !pagerState.isScrollInProgress) {
+                                pagerState.animateScrollToPage(pageAtTap + 1)
+                            }
+                        }
+                    }
                 }
             },
         )
@@ -446,8 +481,16 @@ private fun DetailScrollableHeader(
             lineHeight = MaterialTheme.typography.headlineSmall.lineHeight * 1.06f,
         )
     } else {
-        MaterialTheme.typography.headlineSmall.copy(fontFamily = fontFamily)
+        // Line height in em so it shrinks along with the auto-sized font.
+        MaterialTheme.typography.headlineSmall.copy(fontFamily = fontFamily, lineHeight = 1.15.em)
     }
+    // Collection titles can be long ("Invocations for someone who has put on new clothes"):
+    // English ones get up to three lines and shrink to fit instead of being cut off.
+    val titleAutoSize = TextAutoSize.StepBased(
+        minFontSize = 16.sp,
+        maxFontSize = titleStyle.fontSize,
+        stepSize = 1.sp,
+    )
 
     Row(
         modifier = modifier,
@@ -457,7 +500,7 @@ private fun DetailScrollableHeader(
         IconButton(onClick = onBack) {
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.common_back),
             )
         }
         if (isArabicTitle) {
@@ -467,30 +510,35 @@ private fun DetailScrollableHeader(
                     modifier = Modifier.weight(1f),
                     style = titleStyle,
                     textAlign = TextAlign.Start,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    autoSize = titleAutoSize,
                 )
             }
         } else {
-            Text(
-                text = title,
-                modifier = Modifier.weight(1f),
-                style = titleStyle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            // English collection title: content, so it stays LTR even in an RTL UI.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Text(
+                    text = title,
+                    modifier = Modifier.weight(1f),
+                    style = titleStyle,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = titleAutoSize,
+                )
+            }
         }
         IconButton(onClick = onToggleFavorite) {
             Icon(
                 imageVector = if (isFavorite) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
-                contentDescription = if (isFavorite) "Saved dhikr" else "Save dhikr",
+                contentDescription = stringResource(if (isFavorite) R.string.detail_saved else R.string.detail_save),
             )
         }
         Box {
             IconButton(onClick = { actionsExpanded = true }) {
                 Icon(
                     imageVector = Icons.Outlined.MoreVert,
-                    contentDescription = "More actions",
+                    contentDescription = stringResource(R.string.detail_more_actions),
                 )
             }
             DropdownMenu(
@@ -498,7 +546,7 @@ private fun DetailScrollableHeader(
                 onDismissRequest = { actionsExpanded = false },
             ) {
                 DropdownMenuItem(
-                    text = { Text("Copy") },
+                    text = { Text(stringResource(R.string.detail_copy)) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Outlined.ContentCopy,
@@ -511,7 +559,7 @@ private fun DetailScrollableHeader(
                     },
                 )
                 DropdownMenuItem(
-                    text = { Text("Share") },
+                    text = { Text(stringResource(R.string.detail_share)) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Outlined.Share,
@@ -533,8 +581,38 @@ private fun CollectionDotsIndicator(
     count: Int,
     selectedIndex: Int,
 ) {
-    Row(
+    BoxWithConstraints(
         modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center,
+    ) {
+        // Each dot takes 8dp plus 8dp of padding (the selected one 10dp more). Long collections
+        // (morning and evening have 25+) can't fit, so they get a continuous bar instead.
+        val dotsWidth = DotSlot * count + 10.dp
+        if (dotsWidth > maxWidth - 48.dp) {
+            val progress by animateFloatAsState(
+                targetValue = (selectedIndex + 1f) / count,
+                label = "collectionProgress",
+            )
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier
+                    .padding(horizontal = 24.dp)
+                    .fillMaxWidth(),
+            )
+        } else {
+            CollectionDots(count = count, selectedIndex = selectedIndex)
+        }
+    }
+}
+
+private val DotSlot = 16.dp
+
+@Composable
+private fun CollectionDots(
+    count: Int,
+    selectedIndex: Int,
+) {
+    Row(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -571,7 +649,7 @@ private fun CollectionProgressIndicator(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            text = "${selectedIndex + 1} of $count",
+            text = stringResource(R.string.detail_position, selectedIndex + 1, count),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -644,9 +722,19 @@ private fun DhikrCounterFab(
         label = "counterFabScale",
     )
 
+    // Same locale-aware digits as the formatted "N of M" label (e.g. Arabic-Indic under ar-EG).
+    val locale = LocalConfiguration.current.locales[0]
+    val remainingLabel = remember(remaining, locale) { String.format(locale, "%d", remaining) }
+    val counterDescription = if (isComplete) {
+        stringResource(R.string.detail_counter_complete)
+    } else {
+        pluralStringResource(R.plurals.detail_counter_remaining, remaining, remaining)
+    }
+
     FloatingActionButton(
         onClick = onClick,
         modifier = modifier
+            .semantics { contentDescription = counterDescription }
             .size(72.dp)
             .border(
                 width = 1.dp,
@@ -680,15 +768,16 @@ private fun DhikrCounterFab(
                 )
             } else {
                 Text(
-                    text = remaining.toString(),
+                    text = remainingLabel,
                     style = MaterialTheme.typography.displaySmall,
+                    modifier = Modifier.clearAndSetSemantics {},
                 )
             }
         }
     }
 }
 
-private fun formatShareText(dhikr: Dhikr): String {
+private fun formatShareText(context: Context, dhikr: Dhikr): String {
     return buildString {
         appendLine(dhikr.title)
         appendLine()
@@ -703,7 +792,7 @@ private fun formatShareText(dhikr: Dhikr): String {
         }
         dhikr.sourceReference?.let {
             appendLine()
-            appendLine("Reference: $it")
+            appendLine(context.getString(R.string.detail_share_reference, it))
         }
     }.trim()
 }
@@ -731,13 +820,17 @@ private fun ColumnScope.DetailSupportingTextSection(
             style = MaterialTheme.typography.labelMedium,
             color = labelColor,
         )
-        Text(
-            text = text,
-            style = textStyle,
-            color = textColor,
-        )
+        ContentDirection(text) {
+            Text(
+                text = text,
+                style = textStyle,
+                color = textColor,
+            )
+        }
     }
 }
+
+private const val AutoAdvanceDelayMillis = 650L
 
 private fun lerpFloat(start: Float, stop: Float, fraction: Float): Float {
     return start + ((stop - start) * fraction)

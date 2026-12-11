@@ -10,6 +10,8 @@ import com.yasir.hisnalmuslim.data.local.dao.DhikrDao
 import com.yasir.hisnalmuslim.data.local.dao.FavoriteDao
 import com.yasir.hisnalmuslim.data.local.dao.ProgressDao
 import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
+import com.yasir.hisnalmuslim.data.local.seed.AssetSeedDataSource
+import com.yasir.hisnalmuslim.data.local.seed.SeedDataSource
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -59,6 +61,9 @@ object AppProvidesModule {
         ignoreUnknownKeys = true
         explicitNulls = false
     }
+
+    @Provides
+    fun provideSeedDataSource(source: AssetSeedDataSource): SeedDataSource = source
 
     @Provides
     @Singleton
