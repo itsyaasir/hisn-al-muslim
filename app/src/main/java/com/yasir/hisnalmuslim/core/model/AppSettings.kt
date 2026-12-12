@@ -62,6 +62,7 @@ enum class RepeatableReminderPattern(
 }
 
 const val DefaultThemeSeedColor: Long = 0xFFFFFFFFL
+const val MonochromeThemeSeedColor: Long = 0xFF000000L
 
 fun AppSettings.reminderPreferences(kind: ReminderKind): ReminderPreferences {
     return when (kind) {

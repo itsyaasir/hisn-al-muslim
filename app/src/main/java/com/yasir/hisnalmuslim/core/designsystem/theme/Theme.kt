@@ -20,10 +20,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
 import androidx.core.view.WindowCompat
+import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.hct.Hct
 import com.materialkolor.rememberDynamicColorScheme
 import com.yasir.hisnalmuslim.core.model.DefaultThemeSeedColor
+import com.yasir.hisnalmuslim.core.model.MonochromeThemeSeedColor
 import com.yasir.hisnalmuslim.core.model.ThemeMode
 import com.yasir.hisnalmuslim.core.model.ThemeSettings
 
@@ -75,12 +77,14 @@ fun HisnulMuslimTheme(
         ThemeMode.DARK -> true
     }
     val useBlackTheme = settings.pureBlackThemeEnabled && useDarkTheme
+    val isMonochrome = settings.themeSeedColor == MonochromeThemeSeedColor
     // Every theme, including the built-in one and wallpaper colours, is generated from a
-    // single seed so they all behave the same. The neutral palette (backgrounds and
-    // surfaces) is given the seed's hue at a higher chroma than Material's default, so a
-    // theme colours the whole screen and not only its accents.
+    // single seed so they all behave the same. Coloured themes tint the neutral palette at
+    // higher chroma so the colour reaches the whole screen; the monochrome theme keeps
+    // pure neutral white/grey/black surfaces and accents.
     val seedColor = remember(context, useDarkTheme, settings.dynamicColorEnabled, settings.themeSeedColor) {
         when {
+            isMonochrome -> Color.Black
             settings.themeSeedColor != DefaultThemeSeedColor -> Color(settings.themeSeedColor)
             settings.dynamicColorEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
                 if (useDarkTheme) dynamicDarkColorScheme(context).primary else dynamicLightColorScheme(context).primary
@@ -88,8 +92,8 @@ fun HisnulMuslimTheme(
             else -> Forest700
         }
     }
-    val neutralPalette = remember(seedColor, useDarkTheme, useBlackTheme) {
-        if (useBlackTheme) {
+    val neutralPalette = remember(seedColor, useDarkTheme, useBlackTheme, isMonochrome) {
+        if (useBlackTheme || isMonochrome) {
             null to null
         } else {
             val seedHue = Hct.fromInt(seedColor.toArgb()).hue
@@ -100,6 +104,7 @@ fun HisnulMuslimTheme(
     val scheme = rememberDynamicColorScheme(
         seedColor = seedColor,
         isDark = useDarkTheme,
+        style = if (isMonochrome) PaletteStyle.Monochrome else PaletteStyle.TonalSpot,
         neutral = neutralPalette.first,
         neutralVariant = neutralPalette.second,
         specVersion = if (useBlackTheme) {

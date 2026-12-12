@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,6 +45,7 @@ import com.yasir.hisnalmuslim.R
 import com.yasir.hisnalmuslim.core.designsystem.theme.groupedTileContainerColor
 import com.yasir.hisnalmuslim.core.model.AppSettings
 import com.yasir.hisnalmuslim.core.model.DefaultThemeSeedColor
+import com.yasir.hisnalmuslim.core.model.MonochromeThemeSeedColor
 import com.yasir.hisnalmuslim.core.model.ThemeMode
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -174,7 +176,8 @@ private fun AppearanceModeTile(
 }
 
 internal val ThemeSeedOptions = listOf(
-    0xFFFFFFFF,
+    DefaultThemeSeedColor,
+    MonochromeThemeSeedColor,
     0xFFFEB4A7,
     0xFFFFB3C0,
     0xFFFCAAFF,
@@ -245,15 +248,17 @@ internal fun ThemeSeedSwatch(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val swatchColor = if (colorValue == DefaultThemeSeedColor) {
-        groupedTileContainerColor()
-    } else {
-        Color(colorValue)
+    val isDefault = colorValue == DefaultThemeSeedColor
+    val isMonochrome = colorValue == MonochromeThemeSeedColor
+    val swatchColor = when {
+        isDefault -> groupedTileContainerColor()
+        isMonochrome -> Color.White
+        else -> Color(colorValue)
     }
-    val indicatorColor = if (colorValue == DefaultThemeSeedColor) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        Color.Black.copy(alpha = 0.72f)
+    val indicatorColor = when {
+        isDefault -> MaterialTheme.colorScheme.primary
+        isMonochrome -> MaterialTheme.colorScheme.primary
+        else -> Color.Black.copy(alpha = 0.72f)
     }
 
     Surface(
@@ -277,13 +282,34 @@ internal fun ThemeSeedSwatch(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
+            if (isMonochrome) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .background(Color.White),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .background(Color(0xFF141414)),
+                    )
+                }
+            }
             if (selected) {
                 Box(
                     modifier = Modifier
-                        .size(12.dp)
+                        .size(14.dp)
+                        .background(
+                            if (isMonochrome) MaterialTheme.colorScheme.surface else Color.Transparent,
+                            CircleShape,
+                        )
+                        .padding(if (isMonochrome) 2.dp else 0.dp)
                         .background(indicatorColor, CircleShape),
                 )
-            } else if (colorValue == DefaultThemeSeedColor) {
+            } else if (isDefault) {
                 Box(
                     modifier = Modifier
                         .size(8.dp)
