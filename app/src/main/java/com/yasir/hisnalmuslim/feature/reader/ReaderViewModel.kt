@@ -91,8 +91,9 @@ class ReaderViewModel @Inject constructor(
 
     fun bind(dhikrId: Long, collectionId: Long) {
         if (this.dhikrId.value == dhikrId && this.collectionId.value == collectionId) return
-        this.collectionId.value = collectionId
+        // The dhikr first, so the collection's list never loads without it and opens on page one.
         this.dhikrId.value = dhikrId
+        this.collectionId.value = collectionId
         recordReading(dhikrId)
     }
 

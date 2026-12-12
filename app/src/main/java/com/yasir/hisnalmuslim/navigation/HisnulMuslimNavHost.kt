@@ -80,7 +80,7 @@ fun HisnulMuslimNavHost(
         backStack.clear()
         backStack.add(AppDestination.Home)
         backStack.add(
-            AppDestination.Reader(
+            AppDestination.Reader.open(
                 dhikrId = target.dhikrId,
                 collectionId = target.collectionId,
             ),
@@ -90,13 +90,13 @@ fun HisnulMuslimNavHost(
 
     val openDhikr: (Dhikr) -> Unit = remember(backStack) {
         { dhikr ->
-            backStack.add(AppDestination.Reader(dhikrId = dhikr.id, collectionId = dhikr.collectionId))
+            backStack.add(AppDestination.Reader.open(dhikrId = dhikr.id, collectionId = dhikr.collectionId))
         }
     }
     val openCollection: (Collection) -> Unit = remember(backStack) {
         { collection ->
             backStack.add(
-                AppDestination.Reader(dhikrId = collection.firstDhikrId, collectionId = collection.id),
+                AppDestination.Reader.open(dhikrId = collection.firstDhikrId, collectionId = collection.id),
             )
         }
     }

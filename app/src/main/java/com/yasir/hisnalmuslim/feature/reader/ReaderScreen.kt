@@ -56,9 +56,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -110,9 +112,10 @@ fun ReaderScreen(
     onBack: () -> Unit,
     viewModel: ReaderViewModel = hiltViewModel(),
 ) {
+    var savedDhikrId by rememberSaveable(dhikrId, collectionId) { mutableLongStateOf(dhikrId) }
     LaunchedEffect(dhikrId, collectionId) {
         viewModel.bind(
-            dhikrId = dhikrId,
+            dhikrId = savedDhikrId,
             collectionId = collectionId,
         )
     }
@@ -149,17 +152,24 @@ fun ReaderScreen(
         }
     }
 
+    // Page changes are reported back only once the pager is on the dhikr the reader was opened
+    // on; until then its starting page would overwrite that dhikr and open the wrong page.
+    var pagerOnBoundDhikr by remember { mutableStateOf(false) }
+
     LaunchedEffect(uiState.currentIndex, uiState.collectionDhikr.size) {
         if (uiState.collectionDhikr.isEmpty()) return@LaunchedEffect
         if (pagerState.currentPage != uiState.currentIndex) {
             pagerState.scrollToPage(uiState.currentIndex)
         }
+        pagerOnBoundDhikr = true
     }
 
-    LaunchedEffect(pagerState, uiState.collectionDhikr) {
+    LaunchedEffect(pagerState, uiState.collectionDhikr, pagerOnBoundDhikr) {
+        if (!pagerOnBoundDhikr) return@LaunchedEffect
         snapshotFlow { pagerState.currentPage }
             .collect { page ->
                 uiState.collectionDhikr.getOrNull(page)?.let { dhikrItem ->
+                    savedDhikrId = dhikrItem.id
                     viewModel.selectDhikr(dhikrItem.id)
                 }
             }
