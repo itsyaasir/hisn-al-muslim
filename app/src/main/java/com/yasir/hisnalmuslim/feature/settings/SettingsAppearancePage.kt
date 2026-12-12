@@ -56,7 +56,6 @@ internal fun SettingsAppearancePage(
     SettingsPageScaffold(
         contentPadding = contentPadding,
         title = stringResource(R.string.settings_appearance_title),
-        subtitle = stringResource(R.string.settings_title),
         onBack = onBack,
     ) {
         item { Spacer(Modifier.height(4.dp)) }

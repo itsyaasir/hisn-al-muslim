@@ -23,6 +23,7 @@ fun DhikrRow.toModel(): Dhikr = Dhikr(
     repeatCount = repeatCount,
     notes = notes,
     sourceReference = sourceReference,
+    sourceReferenceArabic = sourceReferenceArabic,
     orderIndex = orderIndex,
     tags = tags,
 )
@@ -59,6 +60,7 @@ fun SeedDhikr.toEntity(
     repeatCount = repeatCount,
     notes = notes,
     sourceReference = sourceReference,
+    sourceReferenceArabic = sourceReferenceArabic,
     orderIndex = orderIndex,
     tags = tags,
 )

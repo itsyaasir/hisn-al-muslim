@@ -31,6 +31,7 @@ data class SeedDhikr(
     val repeatCount: Int? = null,
     val notes: String? = null,
     val sourceReference: String? = null,
+    val sourceReferenceArabic: String? = null,
     val orderIndex: Int,
     val tags: List<String> = emptyList(),
 )

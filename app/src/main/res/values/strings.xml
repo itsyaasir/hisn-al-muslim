@@ -60,7 +60,9 @@
     <string name="detail_saved">Saved dhikr</string>
     <string name="detail_more_actions">More actions</string>
     <string name="detail_copy">Copy</string>
-    <string name="detail_share">Share</string>
+    <string name="detail_share">Share as text</string>
+    <string name="detail_share_image">Share as image</string>
+    <string name="detail_share_image_too_long">This dhikr is too long for an image, so it was shared as text</string>
     <string name="detail_share_chooser_title">Share dhikr</string>
     <string name="detail_clipboard_label">Dhikr</string>
     <string name="detail_share_reference">Reference: %1$s</string>
@@ -69,6 +71,7 @@
     <string name="detail_reference">Reference</string>
     <string name="detail_position">%1$d of %2$d</string>
     <string name="detail_counter_complete">Count complete. Tap to start again</string>
+    <string name="reader_meaning">Meaning</string>
     <plurals name="detail_counter_remaining">
         <item quantity="one">Count. %1$d remaining</item>
         <item quantity="other">Count. %1$d remaining</item>

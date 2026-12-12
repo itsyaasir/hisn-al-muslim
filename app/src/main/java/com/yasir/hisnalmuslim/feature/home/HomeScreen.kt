@@ -337,9 +337,10 @@ private fun HomeCollectionTile(
     val arabicFont = LocalAppFonts.current.arabic
     val isArabicTitle = settings.collectionTitleLanguage == CollectionTitleLanguage.ARABIC
     val titleStyle = if (isArabicTitle) {
+        // Arabic fonts draw smaller than Latin at the same size; scale up so both read alike.
         MaterialTheme.typography.bodyLarge.copy(
-            fontSize = MaterialTheme.typography.bodyLarge.fontSize * 1.08f,
-            lineHeight = MaterialTheme.typography.bodyLarge.lineHeight * 1.08f,
+            fontSize = MaterialTheme.typography.bodyLarge.fontSize * 1.35f,
+            lineHeight = MaterialTheme.typography.bodyLarge.lineHeight * 1.35f,
         )
     } else {
         MaterialTheme.typography.bodyLarge

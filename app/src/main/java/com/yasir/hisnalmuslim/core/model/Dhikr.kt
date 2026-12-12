@@ -16,6 +16,7 @@ data class Dhikr(
     val repeatCount: Int?,
     val notes: String?,
     val sourceReference: String?,
+    val sourceReferenceArabic: String? = null,
     val orderIndex: Int,
     val tags: List<String>,
 )

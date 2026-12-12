@@ -84,7 +84,6 @@ internal fun SettingsReadingPage(
     SettingsPageScaffold(
         contentPadding = contentPadding,
         title = stringResource(R.string.settings_reading_title),
-        subtitle = stringResource(R.string.settings_title),
         onBack = onBack,
     ) {
         item { Spacer(Modifier.height(4.dp)) }

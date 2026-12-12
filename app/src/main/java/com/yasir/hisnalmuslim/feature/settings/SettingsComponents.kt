@@ -21,15 +21,13 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBackIos
 import androidx.compose.material.icons.automirrored.outlined.ArrowForwardIos
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -86,11 +84,14 @@ internal fun SettingsPageScaffold(
     contentPadding: PaddingValues,
     title: String,
     rootPage: Boolean = false,
-    subtitle: String? = null,
     onBack: (() -> Unit)? = null,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = if (rootPage) {
+        TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    } else {
+        TopAppBarDefaults.pinnedScrollBehavior()
+    }
     val topBarContainer = if (rootPage) appTopBarContainerColor() else detailTopBarContainerColor()
     val layoutDirection = LocalLayoutDirection.current
     val topBarTitleFont = LocalAppFonts.current.topBarTitle
@@ -127,36 +128,27 @@ internal fun SettingsPageScaffold(
                         windowInsets = WindowInsets(),
                     )
                 } else {
-                    LargeTopAppBar(
+                    // Same compact header as the reader: a small chevron and a one-line title.
+                    TopAppBar(
                         title = {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    text = title,
-                                    style = MaterialTheme.typography.headlineMedium.copy(
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontFamily = topBarTitleFont,
-                                    ),
-                                )
-                                if (subtitle != null) {
-                                    Text(
-                                        text = subtitle,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontFamily = topBarTitleFont,
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         },
                         navigationIcon = {
                             if (onBack != null) {
-                                FilledTonalIconButton(
-                                    onClick = onBack,
-                                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                        containerColor = groupedTileContainerColor(),
-                                    ),
-                                ) {
+                                IconButton(onClick = onBack) {
                                     Icon(
-                                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                        imageVector = Icons.AutoMirrored.Outlined.ArrowBackIos,
                                         contentDescription = stringResource(R.string.common_back),
+                                        modifier = Modifier.size(18.dp),
                                     )
                                 }
                             }

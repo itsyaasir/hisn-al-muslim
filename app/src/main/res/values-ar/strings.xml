@@ -64,7 +64,9 @@
     <string name="detail_saved">الذِّكر محفوظ</string>
     <string name="detail_more_actions">المزيد من الإجراءات</string>
     <string name="detail_copy">نسخ</string>
-    <string name="detail_share">مشاركة</string>
+    <string name="detail_share">مشاركة كنص</string>
+    <string name="detail_share_image">مشاركة كصورة</string>
+    <string name="detail_share_image_too_long">هذا الذكر أطول من أن يتّسع في صورة، فتمّت مشاركته كنص</string>
     <string name="detail_share_chooser_title">مشاركة الذِّكر</string>
     <string name="detail_clipboard_label">ذِكر</string>
     <string name="detail_share_reference">المصدر: %1$s</string>
@@ -73,6 +75,7 @@
     <string name="detail_reference">المصدر</string>
     <string name="detail_position">%1$d من %2$d</string>
     <string name="detail_counter_complete">اكتمل العدّ. اضغط للبدء من جديد</string>
+    <string name="reader_meaning">المعنى</string>
     <plurals name="detail_counter_remaining">
         <item quantity="zero">العدّاد. لم يتبقَّ شيء</item>
         <item quantity="one">العدّاد. بقيت مرة واحدة</item>

@@ -313,7 +313,11 @@ private fun SearchResultTile(
                     Text(
                         text = collection.displayTitle(settings),
                         modifier = Modifier.fillMaxWidth(),
-                        style = MaterialTheme.typography.bodyLarge,
+                        // Arabic fonts draw smaller than Latin at the same size; scale up to match.
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontSize = MaterialTheme.typography.bodyLarge.fontSize * 1.35f,
+                            lineHeight = MaterialTheme.typography.bodyLarge.lineHeight * 1.35f,
+                        ),
                         fontWeight = FontWeight.Medium,
                         fontFamily = arabicFont,
                         textAlign = TextAlign.Start,

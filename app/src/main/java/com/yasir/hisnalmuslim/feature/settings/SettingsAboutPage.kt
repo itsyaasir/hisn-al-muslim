@@ -82,7 +82,6 @@ internal fun SettingsAboutPage(
     SettingsPageScaffold(
         contentPadding = contentPadding,
         title = stringResource(R.string.settings_about_title),
-        subtitle = stringResource(R.string.app_name),
         onBack = onBack,
     ) {
         item { Spacer(Modifier.height(4.dp)) }

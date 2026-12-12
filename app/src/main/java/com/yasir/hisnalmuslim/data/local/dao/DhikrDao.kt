@@ -25,6 +25,7 @@ interface DhikrDao {
             adhkar.repeatCount,
             adhkar.notes,
             adhkar.sourceReference,
+            adhkar.sourceReferenceArabic,
             adhkar.orderIndex,
             adhkar.tags
         FROM adhkar
@@ -48,6 +49,7 @@ interface DhikrDao {
             adhkar.repeatCount,
             adhkar.notes,
             adhkar.sourceReference,
+            adhkar.sourceReferenceArabic,
             adhkar.orderIndex,
             adhkar.tags
         FROM adhkar
@@ -126,6 +128,7 @@ interface DhikrDao {
             adhkar.repeatCount,
             adhkar.notes,
             adhkar.sourceReference,
+            adhkar.sourceReferenceArabic,
             adhkar.orderIndex,
             adhkar.tags
         FROM adhkar
@@ -150,6 +153,7 @@ interface DhikrDao {
             adhkar.repeatCount,
             adhkar.notes,
             adhkar.sourceReference,
+            adhkar.sourceReferenceArabic,
             adhkar.orderIndex,
             adhkar.tags
         FROM adhkar

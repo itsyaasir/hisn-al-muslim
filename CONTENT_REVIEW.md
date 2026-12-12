@@ -2410,3 +2410,125 @@ These were **left unchanged** (or only their punctuation was fixed) because they
 - **Before:** When evening descends, bring your children indoors for the devils scatter out at this hour. Then after the passing of an hour (i.e. the first hour. of the night, (you may. let them (the children. go. Close your doors while mentioning the Name of Allah, for the devil may not open a closed door. Fasten your waterskins mentioning the Name of Allah. Cover your eating vessels mentioning the Name of Allah even if you just put something over it, and extinguish your lamps. Peace and blessing be upon our Prophet, Muhammad, and upon his family and his Companions, all of them.
 - **After:** When evening descends, bring your children indoors for the devils scatter out at this hour. Then after the passing of an hour (i.e. the first hour) of the night, (you may) let them (the children) go. Close your doors while mentioning the Name of Allah, for the devil may not open a closed door. Fasten your waterskins mentioning the Name of Allah. Cover your eating vessels mentioning the Name of Allah even if you just put something over it, and extinguish your lamps. Peace and blessing be upon our Prophet, Muhammad, and upon his family and his Companions, all of them.
 
+## Tashkeel and Arabic sources (seed v11)
+
+> **Needs review by a qualified reader before release.** The vowelling was added by hand from knowledge of the standard text. It was not copied from a scanned printed edition. The Arabic source lines are translations of the English `sourceReference` field, not the book's own footnotes. Treat both as a draft for a scholar or a fluent Arabic proof-reader to check.
+
+### What was done
+
+- `seedVersion` 10 → 11.
+- **`arabicText` fully vowelled:** all 290 entries. 288 entries changed; #79 and #155 were already fully vowelled. There are 263 distinct texts. Duplicate texts got identical vowelling (#1/26/53/57, #2/27, #3/28, #4/29, #7/32, #10/35, #11/36, #12/37, #13/38/66, #14/39, #15/40, #16/41, #19/44, #21/45, #25/47, #46/239, #77/80/233, #83/219, #102/110, #103/111, #105/113, #115/140, #144/160).
+- **Tatweel removed:** 100 tatweel characters (ـ) were removed from 17 entries (#1, 5, 17, 26, 30, 42, 53, 57, 97, 104, 130, 137, 140, 143, 168, 270, 290).
+- **Skeleton check (script):** for all 290 entries, the text with U+064B–U+065F, U+0670 and U+0640 removed is identical to the original. No base letter, hamza form, punctuation, bracket, verse marker or space was changed. Only marks U+064B–U+0652 and U+0670 were added.
+- **Coverage:** the median share of Arabic letters that carry a diacritic went from **0.361 to 0.781**. Madd letters, hamzat al-wasl, the assimilated (sun-letter) lam and alif maqsura are left bare by convention, so 100% is not expected.
+- **`sourceReferenceArabic`:** a new key, placed right after `sourceReference` in every object.
+  - **104** entries have a value, translated from **90** distinct English strings. Identical English gives identical Arabic.
+  - **186** entries are `null`, because they have no English source.
+  - A script checked that every number in each English source appears in its Arabic rendering, and that no number was added.
+
+### Conventions used
+
+- **Quran:** Hafs vowels on the file's existing imla'i spelling. No Uthmani-only signs were added. Two kinds of original Uthmani-style marks were kept:
+  - the idgham shadda in `بِشَيْءٍ مِّنْ عِلْمِهِ` (#1/26/53/57) and `إِن نَّسِينَا` (#58)
+  - the sukun on the silent alif in `قَالُواْ` / `هَاجَرُواْ` / `كَفَرُواْ`
+- The muqattaʿat `﴿الم﴾` (#67) and the verse markers like `[البقرة: ٢٥٥]` are left bare.
+- **The Divine Name** is written `اللَّهُ` / `اللَّهِ` / `لِلَّهِ` (shadda plus vowel, no superscript alif).
+- **Superscript alif (U+0670)** is used only in:
+  - `إِلَٰه`, `الرَّحْمَٰن`, `هَٰذَا`, `هَٰذِهِ`, `ذَٰلِكَ`, `لَٰكِنِ`, `أُولَٰئِكَ`, `هَٰؤُلَاءِ`
+  - `السَّمَٰوَاتِ` where the skeleton has no alif (#13/38/66, #135)
+  - the existing `رَحْمَٰنُ` in #270
+- **Bare letters:** no sukun on madd letters. Hamzat al-wasl and the sun-letter lam are left bare. The moon-letter lam takes a sukun. The lam of `ال` before a wasl takes a kasra (`الِاسْتِخَارَةَ`).
+- **Tanween al-fath** sits on the letter before the alif (`رَبًّا`, `خَيْرًا`, `مُسَمًّى`). The original's `رباً` / `خَيْرَاً` style was moved, not removed.
+- **Case endings:** full endings are written before commas and at the end of phrases, as in the printed book.
+
+### Original harakat that were changed (not just moved)
+
+These were in the original file and were judged to be typos. Please confirm each one.
+
+| id | was | now | reason |
+|---|---|---|---|
+| 7, 32 | `رَبيِّ` / `خَلَقتنَيِ` | `رَبِّي` / `خَلَقْتَنِي` | marks on the wrong letter |
+| 25, 47 | `نَبَيِّنَا` | `نَبِيِّنَا` | fatha for kasra |
+| 42 | `فيهِا` | `فِيهَا` | kasra on ha before alif |
+| 114 | `وعلانيَّتَهُ` | `وَعَلَانِيَتَهُ` | stray shadda on ya |
+| 131 | `الرَّحِّيمُ` | `الرَّحِيمُ` | stray shadda on ha |
+| 159 | `بِفَضْلِكِ` | `بِفَضْلِكَ` | feminine kasra on the kaf of address |
+| 202 | `فليقُلْ اللهم` | `فَلْيَقُلِ اللَّهُمَّ` | helping kasra before wasl |
+| 237 | `صَعَدنا` | `صَعِدْنَا` | the verb is *ṣaʿida* |
+| 255 | `يَظُّنُّونَ` | `يَظُنُّونَ` | stray shadda on ẓa |
+| 261 | `وهَللَّهُ` | `وَهَلَّلَهُ` | shadda on the wrong lam |
+| 271 | `سبعين مرةٍ` | `سَبْعِينَ مَرَّةً` | tamyiz after سبعين is accusative |
+| 286 | `اغْفِرِ لي` | `اغْفِرْ لِي` | kasra for sukun |
+
+**Readings kept as the original had them** (both are reported; flagged for a decision):
+
+- #13/#38/#66 `وَشَرَكِهِ` (see item 9 above)
+- #198 and #204 `رَبَّنَا` (see item 6 above)
+- #273 `الْحَيُّ الْقَيُّومُ` (damma; `الْحَيَّ الْقَيُّومَ` is also printed)
+- #238 `سَمَّعَ` (`سَمِعَ` is also reported)
+- #134 `فَاقْدُرْهُ` (also `فَاقْدِرْهُ`)
+- #141 `مُلْحَقٌ` (also `مُلْحِقٌ`)
+- #259 `الْحَدِيثُ` (often `الْحَدِيثَ`)
+- #76 `اِلْبَسْ` (the kasra on the initial wasl alif was kept)
+
+### Words left unvowelled or uncertain
+
+- **#167 `قدر الله`:** both words were left exactly as they were, with no marks. The transliteration reads `Qaddaral-lah` (`قَدَّرَ اللَّهُ`). Many editions print `قَدَرُ اللَّهِ`. Decide which one, then vowel it.
+- **#78 `الْخُبثِ`:** the ba is left bare. Both *al-khubuth* and *al-khubth* are reported, and the transliteration has `khubthi`.
+- **#188 `أسالُ`:** left as it was. The skeleton has a bare alif where `أسأل` needs a hamza seat (see the base-letter list below).
+- **#58 `إِن نَّسِينَا`:** the nun of `إِن` is bare on purpose, because the original's idgham shadda is on the next word.
+- **#67 `الم`:** bare on purpose (muqattaʿat).
+
+**Other choices worth a second look:**
+
+- #162 `الْحَزْنَ` ("rugged ground"); the transliteration says `al-hazana`.
+- #177 `اللَّهُمَّ أْجُرْنِي` (hamza with sukun, read *allāhumma-jurnī*).
+- #1/26/53/57 `يَؤُودُهُ`: vowelled on the file's spelling `يؤوده`. The usual imla'i spelling is `يَئُودُهُ`.
+- #91 `اَشْهَدُ`: a fatha was put on a bare alif because the hamza is missing (see below).
+
+### Base-letter typos noticed (not fixable under the "skeleton must not change" rule)
+
+- **#91:** `اشهد` is missing its hamza (`أشهد`).
+- **#188:** `أسال` should be `أسأل`.
+- **#194:** `وأحيي` has an extra ya (`وأحْيِ`). It is vowelled `وَأَحْيِي` for now.
+- **#1/26/53/57:** `يؤوده` (usually `يئوده`).
+- **#231:** `الأراضين` is usually `الأَرَضِين`; it is vowelled as the file spells it.
+- **#247:** `لا تدخلوا الجنة` is `لا تدخلون الجنة` in Muslim.
+- **#58 and #259:** `وملآئكته` and `شعآئر` use Uthmani-style madda spellings, which were kept.
+
+### Arabic source renderings to check
+
+**Style used:**
+
+- The general pattern is `البخاري، ٧/ ١٥٠، برقم ٦٣٠٦`, with Arabic-Indic digits and no final full stop (matching the English field).
+- Several numbers are joined with `و` (`برقم ٥٠٨٨ و٥٠٨٩`).
+- English phrases map as follows:
+
+| English | Arabic |
+|---|---|
+| "Also see" | `وانظر:` |
+| "p." | `ص` |
+| "the wording is his" | `واللفظ له` |
+| "declared it authentic" | `صحّحه` |
+| "authenticated its chain" | `صحّح إسناده` |
+| "declared it ḥasan" | `حسّنه` |
+| "declared it weak" | `ضعّفه` |
+| "he authenticated it and al-Dhahabī agreed with him" | `وصحّحه ووافقه الذهبي` |
+
+**Entries to check:**
+
+- **#228:** the English is the placeholder `[TO DO]`. It was copied over verbatim as `[TO DO]`, so that the non-null counts match. It needs a real source in both languages.
+- **#263:** the English has empty slots (`Muslim , , (4/1857)`). Only `ومسلم، ٤/ ١٨٥٧` was rendered.
+- **#96 and #207:** the bracketed numbers were kept in brackets (`أبو داود [٧٧٥، ٧٧٦]`, `[٢٩٦-٢٩٨]`). They were not read as hadith numbers.
+- **#162:**
+  - "Mawārid" → `(موارد)`, i.e. *Mawārid al-Ẓamʾān* numbering.
+  - "takrīj" was read as *takhrīj* → `تخريج الأذكار للإمام النووي`.
+- **#89:** the embedded Arabic was kept. "duʿā #20" → `(الدعاء رقم ٢٠)`, which is a number in the printed book, not a dataset id.
+- **#258:** the trailing "Sūrah al-Baqarah, 2:201" → `سورة البقرة (٢: ٢٠١)`.
+- **#74:** "Mukhtaṣar Shamāʾil al-Tirmidhī by Al-Albānī" → `مختصر شمائل الترمذي للألباني`. The published title is *Mukhtaṣar al-Shamāʾil al-Muḥammadiyyah*; it was rendered literally.
+- **#216:** "Muslim (… 5/2015)". Ṣaḥīḥ Muslim has 4 volumes, so this is probably 4/2015. The English value was kept.
+- **#119:** "(1/219)" stays after "al-Dhahabī agreed with him", in the English order. It is al-Ḥākim's page.
+- **#198 and #204:** "the wording is the latter's" → `واللفظ له`, placed right after the latter source.
+- **#11/#36:** "marfūʿ / mawqūf chain" → `مرفوعًا` / `موقوفًا`.
+- **#23:** "in their research of Zād al-Maʿād" → `في تحقيق زاد المعاد`.
+- **#220, #221, #224:** these share a source string with a neighbouring dhikr. Some may be attached to the wrong entry, but they were translated exactly as given.

@@ -19,7 +19,7 @@ import com.yasir.hisnalmuslim.data.local.entity.SeedStatusEntity
         ProgressEntity::class,
         SeedStatusEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 @TypeConverters(RoomConverters::class)

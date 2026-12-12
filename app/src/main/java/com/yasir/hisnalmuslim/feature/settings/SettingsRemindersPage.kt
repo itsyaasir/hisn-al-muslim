@@ -223,7 +223,6 @@ internal fun SettingsNotificationsPage(
     SettingsPageScaffold(
         contentPadding = contentPadding,
         title = stringResource(R.string.settings_reminders_title),
-        subtitle = stringResource(R.string.settings_title),
         onBack = onBack,
     ) {
         item { Spacer(Modifier.height(4.dp)) }

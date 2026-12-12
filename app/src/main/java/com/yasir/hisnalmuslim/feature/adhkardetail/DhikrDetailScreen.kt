@@ -15,6 +15,14 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.material3.LocalContentColor
+import com.yasir.hisnalmuslim.core.designsystem.ArabesqueOrnament
+import com.yasir.hisnalmuslim.core.designsystem.OrnamentAspectRatio
+import com.yasir.hisnalmuslim.core.designsystem.readerPalette
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +46,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBackIos
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -54,6 +62,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -87,6 +96,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -106,6 +116,11 @@ import com.yasir.hisnalmuslim.core.model.Dhikr
 import com.yasir.hisnalmuslim.core.model.displayCollectionTitle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import android.widget.Toast
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.ui.text.rememberTextMeasurer
 import kotlin.math.absoluteValue
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -136,6 +151,8 @@ fun DhikrDetailScreen(
     val layoutDirection = LocalLayoutDirection.current
     val expressiveShapes = LocalExpressiveShapes.current
     val motionPreferences = LocalMotionPreferences.current
+    val palette = readerPalette()
+    val shareTextMeasurer = rememberTextMeasurer()
     val pagerState = rememberPagerState(pageCount = { uiState.collectionDhikr.size })
     val pageScrollStates = remember(uiState.collectionDhikr.size) { mutableStateMapOf<Int, ScrollState>() }
     val headerTitle = uiState.dhikr?.displayCollectionTitle(uiState.settings).orEmpty()
@@ -194,8 +211,20 @@ fun DhikrDetailScreen(
     }
 
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(palette.paper),
     ) {
+        ArabesqueOrnament(
+            color = palette.ornament,
+            groove = palette.paper,
+            modifier = Modifier
+                // Always the bottom-left corner, in Arabic too.
+                .align(AbsoluteAlignment.BottomLeft)
+                .absoluteOffset(x = (-20).dp, y = 20.dp)
+                .size(width = 290.dp, height = (290 / OrnamentAspectRatio).dp),
+        )
+        CompositionLocalProvider(LocalContentColor provides palette.ink) {
         Column(
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -221,6 +250,35 @@ fun DhikrDetailScreen(
                                     ),
                                 ),
                             )
+                        }
+                    },
+                    onShareImage = {
+                        val currentDhikr = uiState.dhikr ?: return@DetailScrollableHeader
+                        val content = ShareCardContent(
+                            dhikr = currentDhikr,
+                            collectionTitle = currentDhikr.displayCollectionTitle(uiState.settings),
+                            appName = context.getString(R.string.app_name),
+                            showSource = uiState.settings.showReference,
+                            showTranslation = uiState.settings.showTranslation,
+                        )
+                        coroutineScope.launch {
+                            val image = withContext(Dispatchers.Default) {
+                                renderShareCard(content, palette, arabicFont, shareTextMeasurer)
+                            }
+                            if (image != null) {
+                                val uri = withContext(Dispatchers.IO) {
+                                    writeShareImage(context, image, currentDhikr.id)
+                                }
+                                shareImage(
+                                    context = context,
+                                    uri = uri,
+                                    caption = formatShareText(context, currentDhikr),
+                                    chooserTitle = context.getString(R.string.detail_share_chooser_title),
+                                )
+                            } else {
+                                Toast.makeText(context, R.string.detail_share_image_too_long, Toast.LENGTH_LONG).show()
+                                shareText(context, currentDhikr)
+                            }
                         }
                     },
                     onShare = {
@@ -311,119 +369,17 @@ fun DhikrDetailScreen(
                         },
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .widthIn(max = 900.dp)
-                            .verticalScroll(pageScrollState)
-                            .padding(pageInsets),
-                        verticalArrangement = Arrangement.spacedBy(20.dp),
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .animateContentSize(motionPreferences.expressiveSpatial()),
-                            verticalArrangement = Arrangement.spacedBy(28.dp),
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .widthIn(max = 760.dp)
-                                    .align(Alignment.CenterHorizontally),
-                                verticalArrangement = Arrangement.spacedBy(20.dp),
-                            ) {
-                                CompositionLocalProvider(
-                                    LocalLayoutDirection provides LayoutDirection.Rtl,
-                                ) {
-                                    SelectionContainer {
-                                        Text(
-                                            text = pageDhikr.arabicText,
-                                            modifier = Modifier.fillMaxWidth(),
-                                            textAlign = TextAlign.Center,
-                                            style = TextStyle(
-                                                fontFamily = arabicFont,
-                                                fontSize = (30.sp * uiState.settings.arabicFontScale),
-                                                lineHeight = (54.sp * uiState.settings.arabicFontScale),
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                            ),
-                                        )
-                                    }
-                                }
-                            }
-                            AnimatedVisibility(
-                                visible = uiState.settings.showTransliteration && !pageDhikr.transliteration.isNullOrBlank(),
-                            ) {
-                                DetailSupportingTextSection(
-                                    label = stringResource(R.string.detail_transliteration),
-                                    labelColor = MaterialTheme.colorScheme.secondary,
-                                    text = pageDhikr.transliteration.orEmpty(),
-                                    textStyle = MaterialTheme.typography.bodyMedium.copy(
-                                        fontStyle = FontStyle.Italic,
-                                        fontSize = MaterialTheme.typography.bodyMedium.fontSize * uiState.settings.transliterationFontScale,
-                                        lineHeight = MaterialTheme.typography.bodyMedium.lineHeight * uiState.settings.transliterationFontScale,
-                                    ),
-                                    textColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.96f),
-                                )
-                            }
-                            AnimatedVisibility(
-                                visible = uiState.settings.showTranslation && !pageDhikr.translation.isNullOrBlank(),
-                            ) {
-                                DetailSupportingTextSection(
-                                    label = stringResource(R.string.detail_translation),
-                                    labelColor = MaterialTheme.colorScheme.secondary,
-                                    text = pageDhikr.translation.orEmpty(),
-                                    textStyle = MaterialTheme.typography.bodyLarge.copy(
-                                        fontSize = MaterialTheme.typography.bodyLarge.fontSize * uiState.settings.translationFontScale,
-                                        lineHeight = MaterialTheme.typography.bodyLarge.lineHeight * uiState.settings.translationFontScale,
-                                    ),
-                                    textColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
-                                )
-                            }
-                        }
-
-                        if (uiState.settings.showReference && (!pageDhikr.notes.isNullOrBlank() || !pageDhikr.sourceReference.isNullOrBlank())) {
-                            ElevatedCard(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = expressiveShapes.actionCard,
-                                colors = CardDefaults.elevatedCardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                ),
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(20.dp),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.detail_reference),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.secondary,
-                                    )
-                                    pageDhikr.sourceReference?.let {
-                                        ContentDirection(it) {
-                                            Text(
-                                                text = it,
-                                                style = MaterialTheme.typography.bodySmall.copy(
-                                                    fontStyle = FontStyle.Italic,
-                                                ),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f),
-                                            )
-                                        }
-                                    }
-                                    pageDhikr.notes?.let {
-                                        ContentDirection(it) {
-                                            Text(
-                                                text = it,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    ReaderPage(
+                        dhikr = pageDhikr,
+                        settings = uiState.settings,
+                        arabicFont = arabicFont,
+                        scrollState = pageScrollState,
+                        contentPadding = pageInsets,
+                    )
                 }
             }
+        }
+
         }
 
         DetailFloatingActions(
@@ -471,36 +427,45 @@ private fun DetailScrollableHeader(
     onToggleFavorite: () -> Unit,
     onCopy: () -> Unit,
     onShare: () -> Unit,
+    onShareImage: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var actionsExpanded by remember { mutableStateOf(false) }
     val titleStyle = if (isArabicTitle) {
-        MaterialTheme.typography.headlineSmall.copy(
+        // Arabic fonts like Amiri draw smaller than Latin at the same size, so the Arabic
+        // title needs a larger size to look as big as the English one.
+        MaterialTheme.typography.titleLarge.copy(
             fontFamily = fontFamily,
-            fontSize = MaterialTheme.typography.headlineSmall.fontSize * 1.06f,
-            lineHeight = MaterialTheme.typography.headlineSmall.lineHeight * 1.06f,
+            fontSize = 22.sp,
+            lineHeight = 1.35.em,
         )
     } else {
         // Line height in em so it shrinks along with the auto-sized font.
-        MaterialTheme.typography.headlineSmall.copy(fontFamily = fontFamily, lineHeight = 1.15.em)
+        MaterialTheme.typography.titleMedium.copy(
+            fontFamily = fontFamily,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            lineHeight = 1.2.em,
+        )
     }
     // Collection titles can be long ("Invocations for someone who has put on new clothes"):
-    // English ones get up to three lines and shrink to fit instead of being cut off.
+    // they get up to two lines and shrink to fit instead of being cut off.
     val titleAutoSize = TextAutoSize.StepBased(
-        minFontSize = 16.sp,
+        minFontSize = if (isArabicTitle) 16.sp else 11.sp,
         maxFontSize = titleStyle.fontSize,
         stepSize = 1.sp,
     )
 
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack) {
             Icon(
-                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                imageVector = Icons.AutoMirrored.Outlined.ArrowBackIos,
                 contentDescription = stringResource(R.string.common_back),
+                modifier = Modifier.size(18.dp),
             )
         }
         if (isArabicTitle) {
@@ -522,56 +487,77 @@ private fun DetailScrollableHeader(
                     text = title,
                     modifier = Modifier.weight(1f),
                     style = titleStyle,
-                    maxLines = 3,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     autoSize = titleAutoSize,
                 )
             }
         }
-        IconButton(onClick = onToggleFavorite) {
-            Icon(
-                imageVector = if (isFavorite) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
-                contentDescription = stringResource(if (isFavorite) R.string.detail_saved else R.string.detail_save),
-            )
-        }
-        Box {
-            IconButton(onClick = { actionsExpanded = true }) {
+        // Save and More sit together as one compact group: 40dp buttons with no extra touch padding,
+        // so they sit close without overlapping each other's targets.
+        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onToggleFavorite) {
                 Icon(
-                    imageVector = Icons.Outlined.MoreVert,
-                    contentDescription = stringResource(R.string.detail_more_actions),
+                    imageVector = if (isFavorite) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
+                    contentDescription = stringResource(if (isFavorite) R.string.detail_saved else R.string.detail_save),
+                    modifier = Modifier.size(22.dp),
                 )
             }
-            DropdownMenu(
-                expanded = actionsExpanded,
-                onDismissRequest = { actionsExpanded = false },
-            ) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.detail_copy)) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Outlined.ContentCopy,
-                            contentDescription = null,
-                        )
-                    },
-                    onClick = {
-                        actionsExpanded = false
-                        onCopy()
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.detail_share)) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Outlined.Share,
-                            contentDescription = null,
-                        )
-                    },
-                    onClick = {
-                        actionsExpanded = false
-                        onShare()
-                    },
-                )
+            Box {
+                IconButton(onClick = { actionsExpanded = true }) {
+                    Icon(
+                        imageVector = Icons.Outlined.MoreVert,
+                        contentDescription = stringResource(R.string.detail_more_actions),
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                DropdownMenu(
+                    expanded = actionsExpanded,
+                    onDismissRequest = { actionsExpanded = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.detail_copy)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.ContentCopy,
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            actionsExpanded = false
+                            onCopy()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.detail_share_image)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.Image,
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            actionsExpanded = false
+                            onShareImage()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.detail_share)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.Share,
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            actionsExpanded = false
+                            onShare()
+                        },
+                    )
+                }
             }
+        }
         }
     }
 }
@@ -595,6 +581,8 @@ private fun CollectionDotsIndicator(
             )
             LinearProgressIndicator(
                 progress = { progress },
+                color = readerPalette().gold,
+                trackColor = readerPalette().track,
                 modifier = Modifier
                     .padding(horizontal = 24.dp)
                     .fillMaxWidth(),
@@ -621,11 +609,7 @@ private fun CollectionDots(
             Surface(
                 modifier = Modifier.padding(horizontal = 4.dp),
                 shape = CircleShape,
-                color = if (selected) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.outlineVariant
-                },
+                color = if (selected) readerPalette().gold else readerPalette().track,
             ) {
                 Spacer(
                     modifier = Modifier.size(
@@ -651,7 +635,7 @@ private fun CollectionProgressIndicator(
         Text(
             text = stringResource(R.string.detail_position, selectedIndex + 1, count),
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = readerPalette().muted,
         )
         CollectionDotsIndicator(
             count = count,
@@ -689,30 +673,19 @@ private fun DhikrCounterFab(
     modifier: Modifier = Modifier,
 ) {
     val motionPreferences = LocalMotionPreferences.current
+    val palette = readerPalette()
     val containerColor by animateColorAsState(
-        targetValue = if (isComplete) {
-            MaterialTheme.colorScheme.tertiaryContainer
-        } else {
-            MaterialTheme.colorScheme.secondaryContainer
-        },
+        targetValue = if (isComplete) palette.counterDoneContainer else palette.counterContainer,
         animationSpec = motionPreferences.expressiveFastEffect(),
         label = "counterFabContainerColor",
     )
     val contentColor by animateColorAsState(
-        targetValue = if (isComplete) {
-            MaterialTheme.colorScheme.onTertiaryContainer
-        } else {
-            MaterialTheme.colorScheme.onPrimaryContainer
-        },
+        targetValue = if (isComplete) palette.onCounterDone else palette.onCounter,
         animationSpec = motionPreferences.expressiveFastEffect(),
         label = "counterFabContentColor",
     )
     val borderColor by animateColorAsState(
-        targetValue = if (isComplete) {
-            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)
-        } else {
-            MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f)
-        },
+        targetValue = palette.gold.copy(alpha = 0.45f),
         animationSpec = motionPreferences.expressiveFastEffect(),
         label = "counterFabBorderColor",
     )
@@ -777,6 +750,14 @@ private fun DhikrCounterFab(
     }
 }
 
+private fun shareText(context: Context, dhikr: Dhikr) {
+    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, formatShareText(context, dhikr))
+    }
+    context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.detail_share_chooser_title)))
+}
+
 private fun formatShareText(context: Context, dhikr: Dhikr): String {
     return buildString {
         appendLine(dhikr.title)
@@ -795,39 +776,6 @@ private fun formatShareText(context: Context, dhikr: Dhikr): String {
             appendLine(context.getString(R.string.detail_share_reference, it))
         }
     }.trim()
-}
-
-@Composable
-private fun ColumnScope.DetailSupportingTextSection(
-    label: String,
-    labelColor: androidx.compose.ui.graphics.Color,
-    text: String,
-    textStyle: TextStyle,
-    textColor: androidx.compose.ui.graphics.Color,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .widthIn(max = 700.dp)
-            .align(Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = labelColor,
-        )
-        ContentDirection(text) {
-            Text(
-                text = text,
-                style = textStyle,
-                color = textColor,
-            )
-        }
-    }
 }
 
 private const val AutoAdvanceDelayMillis = 650L
