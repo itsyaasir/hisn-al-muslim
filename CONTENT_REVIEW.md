@@ -22,6 +22,8 @@ Editorial pass over the English fields (`title`, `transliteration`, `translation
 
 ## Needs your decision
 
+> **Update (seed v14):** the seed was checked against the printed Arabic book (see `BOOK_CHECK.md`) and fixed to match it. That settled items **1, 4, 5, 6, 7, 8, 9, 10, 11 and 13** below, and the tashkeel/base-letter/source lists further down where they overlap. Category titles (**14**) now use the English titles from the hisnulMuslimDB repo (seed v14). Still open: **2** (#249 narrator), **3**, **12**, **15** and **16**.
+
 These were **left unchanged** (or only their punctuation was fixed) because they need a scholar's or Arabic reader's decision. Nothing below was guessed.
 
 1. **#278 (The excellence of remembering Allah): the translation is a different hadith from the Arabic.** The Arabic is the *ten times* hadith (`…عشر مرار، كان كمن أعتق أربعة أنفس من ولد إسماعيل`, roughly: "…ten times, it is as if he freed four souls from the descendants of Ismaʿeel"), and `repeatCount` is 10. The English is the *hundred times* hadith ("…a hundred times during the day, has the reward of freeing ten slaves, a hundred good deeds…"). Only punctuation was fixed. Either replace the translation, or replace the Arabic if the hundred-times hadith was intended.
