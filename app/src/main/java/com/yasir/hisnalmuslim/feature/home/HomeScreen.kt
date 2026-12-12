@@ -1,5 +1,6 @@
 package com.yasir.hisnalmuslim.feature.home
 
+import com.yasir.hisnalmuslim.core.model.displayCollectionTitle
 import androidx.compose.ui.text.style.LineHeightStyle
 import java.text.NumberFormat
 import androidx.compose.foundation.background
@@ -216,6 +217,7 @@ private fun HomeScreenContent(
                         item {
                             DailyReflectionTile(
                                 dhikr = dhikr,
+                                settings = uiState.settings,
                                 canShowAnother = uiState.canAdvanceDailyHighlight,
                                 collapseProgress = collapseProgress,
                                 onClick = { onOpenDhikr(dhikr) },
@@ -250,6 +252,7 @@ private fun HomeScreenContent(
 @Composable
 private fun DailyReflectionTile(
     dhikr: Dhikr,
+    settings: AppSettings,
     canShowAnother: Boolean,
     collapseProgress: Float,
     onClick: () -> Unit,
@@ -266,7 +269,7 @@ private fun DailyReflectionTile(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(HomeTopRadius))
-            .clickable(onClick = onClick),
+            .clickable(onClickLabel = stringResource(R.string.home_open_dhikr), onClick = onClick),
     ) {
         Column(
             modifier = Modifier.padding(
@@ -316,24 +319,50 @@ private fun DailyReflectionTile(
                     },
                 )
             }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.graphicsLayer {
-                    alpha = 1f - (collapseProgress * 0.65f)
-                },
+            // Which collection the reflection comes from, so it isn't an unnamed quote. The
+            // whole card opens it; the arrow says so.
+            val isArabicTitle = settings.collectionTitleLanguage == CollectionTitleLanguage.ARABIC
+            val collectionTitle = dhikr.displayCollectionTitle(settings)
+            CompositionLocalProvider(
+                LocalLayoutDirection provides if (isArabicTitle) LayoutDirection.Rtl else LocalLayoutDirection.current,
             ) {
-                Icon(
-                    imageVector = AppIcons.Stories,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text(
-                    text = stringResource(R.string.home_open_dhikr),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .graphicsLayer {
+                            alpha = 1f - (collapseProgress * 0.65f)
+                        },
+                ) {
+                    Icon(
+                        imageVector = AppIcons.Stories,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = collectionTitle,
+                        style = if (isArabicTitle) {
+                            MaterialTheme.typography.labelLarge.copy(
+                                fontFamily = LocalAppFonts.current.arabic,
+                                fontSize = MaterialTheme.typography.labelLarge.fontSize * 1.3f,
+                            )
+                        } else {
+                            MaterialTheme.typography.labelLarge
+                        },
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Icon(
+                        imageVector = AppIcons.ChevronForward,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
             }
         }
     }
