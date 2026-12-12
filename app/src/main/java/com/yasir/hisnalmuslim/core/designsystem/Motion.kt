@@ -40,6 +40,21 @@ data class MotionPreferences(
         }
     }
 
+    /**
+     * The header turning into a search field. Measured from Claude Duet: done in about 0.17s,
+     * no overshoot.
+     */
+    fun <T> searchMorph(): FiniteAnimationSpec<T> {
+        return if (animationsEnabled) {
+            spring(
+                dampingRatio = 1f,
+                stiffness = 800f,
+            )
+        } else {
+            snap()
+        }
+    }
+
     fun <T> expressiveFastEffect(): FiniteAnimationSpec<T> {
         return if (animationsEnabled) {
             spring(

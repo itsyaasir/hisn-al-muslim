@@ -50,7 +50,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasir.hisnalmuslim.R
 import com.yasir.hisnalmuslim.core.designsystem.ContentDirection
-import com.yasir.hisnalmuslim.core.designsystem.EmptyStateCard
+import com.yasir.hisnalmuslim.core.designsystem.EmptyStatePage
 import com.yasir.hisnalmuslim.core.designsystem.LocalAppFonts
 import com.yasir.hisnalmuslim.core.designsystem.LocalMotionPreferences
 import com.yasir.hisnalmuslim.core.designsystem.FloatingTopBarScaffold
@@ -68,6 +68,7 @@ fun FavoritesScreen(
     contentPadding: PaddingValues,
     snackbarHostState: SnackbarHostState,
     onOpenDhikr: (Dhikr) -> Unit,
+    onBrowseCollections: () -> Unit,
     viewModel: FavoritesViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -103,6 +104,16 @@ fun FavoritesScreen(
                 PaddingValues(horizontal = 20.dp, vertical = 16.dp),
                 layoutDirection,
             )
+            if (favorites.isEmpty()) {
+                EmptyStatePage(
+                    title = stringResource(R.string.favorites_empty_title),
+                    message = stringResource(R.string.favorites_empty_subtitle),
+                    actionLabel = stringResource(R.string.empty_browse_collections),
+                    onAction = onBrowseCollections,
+                    modifier = Modifier.padding(innerPadding),
+                )
+                return@FloatingTopBarScaffold
+            }
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -111,45 +122,36 @@ fun FavoritesScreen(
                 contentPadding = listContentPadding,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                if (favorites.isEmpty()) {
-                    item {
-                        EmptyStateCard(
-                            title = stringResource(R.string.favorites_empty_title),
-                            subtitle = stringResource(R.string.favorites_empty_subtitle),
-                        )
+                itemsIndexed(
+                    items = favorites,
+                    key = { _, item -> item.id },
+                ) { index, item ->
+                    val shape = favoriteGroupShape(index, favorites.size)
+                    val dismissState = rememberFavoriteDismissState(dhikrId = item.id)
+                    LaunchedEffect(dismissState.currentValue, item.id) {
+                        if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart) {
+                            viewModel.removeFavorite(item.id)
+                            pendingRemovedFavorite = item
+                        }
                     }
-                } else {
-                    itemsIndexed(
-                        items = favorites,
-                        key = { _, item -> item.id },
-                    ) { index, item ->
-                        val shape = favoriteGroupShape(index, favorites.size)
-                        val dismissState = rememberFavoriteDismissState(dhikrId = item.id)
-                        LaunchedEffect(dismissState.currentValue, item.id) {
-                            if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart) {
-                                viewModel.removeFavorite(item.id)
-                                pendingRemovedFavorite = item
-                            }
-                        }
-                        SwipeToDismissBox(
-                            state = dismissState,
-                            enableDismissFromStartToEnd = false,
-                            enableDismissFromEndToStart = true,
-                            backgroundContent = {
-                                FavoriteDismissBackground(
-                                    state = dismissState,
-                                    shape = shape,
-                                )
-                            },
-                            modifier = Modifier,
-                        ) {
-                            FavoriteDhikrTile(
-                                dhikr = item,
-                                settings = uiState.settings,
+                    SwipeToDismissBox(
+                        state = dismissState,
+                        enableDismissFromStartToEnd = false,
+                        enableDismissFromEndToStart = true,
+                        backgroundContent = {
+                            FavoriteDismissBackground(
+                                state = dismissState,
                                 shape = shape,
-                                onClick = { onOpenDhikr(item) },
                             )
-                        }
+                        },
+                        modifier = Modifier,
+                    ) {
+                        FavoriteDhikrTile(
+                            dhikr = item,
+                            settings = uiState.settings,
+                            shape = shape,
+                            onClick = { onOpenDhikr(item) },
+                        )
                     }
                 }
             }

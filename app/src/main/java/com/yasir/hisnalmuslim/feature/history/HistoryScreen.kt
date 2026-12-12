@@ -57,7 +57,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasir.hisnalmuslim.R
 import com.yasir.hisnalmuslim.core.designsystem.ContentDirection
-import com.yasir.hisnalmuslim.core.designsystem.EmptyStateCard
+import com.yasir.hisnalmuslim.core.designsystem.EmptyStatePage
 import com.yasir.hisnalmuslim.core.designsystem.LocalAppFonts
 import com.yasir.hisnalmuslim.core.designsystem.FloatingIconButton
 import com.yasir.hisnalmuslim.core.designsystem.FloatingTopBarScaffold
@@ -76,6 +76,7 @@ fun HistoryScreen(
     contentPadding: PaddingValues,
     snackbarHostState: SnackbarHostState,
     onOpenDhikr: (Dhikr) -> Unit,
+    onBrowseCollections: () -> Unit,
     viewModel: HistoryViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -118,6 +119,16 @@ fun HistoryScreen(
                 PaddingValues(horizontal = 20.dp, vertical = 16.dp),
                 layoutDirection,
             )
+            if (uiState.isEmpty) {
+                EmptyStatePage(
+                    title = stringResource(R.string.history_empty_title),
+                    message = stringResource(R.string.history_empty_subtitle),
+                    actionLabel = stringResource(R.string.empty_browse_collections),
+                    onAction = onBrowseCollections,
+                    modifier = Modifier.padding(innerPadding),
+                )
+                return@FloatingTopBarScaffold
+            }
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -126,14 +137,6 @@ fun HistoryScreen(
                 contentPadding = listContentPadding,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                if (uiState.isEmpty) {
-                    item {
-                        EmptyStateCard(
-                            title = stringResource(R.string.history_empty_title),
-                            subtitle = stringResource(R.string.history_empty_subtitle),
-                        )
-                    }
-                }
                 uiState.days.forEachIndexed { dayIndex, day ->
                     item(key = "day-${day.dayStart}") {
                         HistoryDayHeader(day = day, isFirst = dayIndex == 0)

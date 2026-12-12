@@ -37,6 +37,7 @@ import com.adamglin.phosphoricons.regular.MagnifyingGlass
 import com.adamglin.phosphoricons.regular.Moon
 import com.adamglin.phosphoricons.regular.MusicNote
 import com.adamglin.phosphoricons.regular.Palette
+import com.adamglin.phosphoricons.regular.Question
 import com.adamglin.phosphoricons.regular.ShareNetwork
 import com.adamglin.phosphoricons.regular.SkipForward
 import com.adamglin.phosphoricons.regular.Sun
@@ -94,6 +95,7 @@ object AppIcons {
     val Visibility: ImageVector get() = PhosphorIcons.Regular.Eye
     val Person: ImageVector get() = PhosphorIcons.Regular.User
     val Info: ImageVector get() = PhosphorIcons.Regular.Info
+    val Question: ImageVector get() = PhosphorIcons.Regular.Question
     val Image: ImageVector get() = PhosphorIcons.Regular.Image
     val Music: ImageVector get() = PhosphorIcons.Regular.MusicNote
     val Sleep: ImageVector get() = PhosphorIcons.Regular.Bed

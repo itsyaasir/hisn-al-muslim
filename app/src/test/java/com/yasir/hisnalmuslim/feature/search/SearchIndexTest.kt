@@ -77,6 +77,22 @@ class SearchIndexTest {
     }
 
     @Test
+    fun titlesScopeLooksOnlyAtTitles() {
+        val result = index.search("refuge", scope = SearchScope.TITLES)
+        assertTrue(result.adhkar.isNotEmpty())
+        assertTrue(result.adhkar.all { it.field == MatchField.TITLE })
+    }
+
+    @Test
+    fun contentsScopeSkipsTitlesAndCollections() {
+        val result = index.search("morning", scope = SearchScope.CONTENTS)
+        assertTrue(result.collections.isEmpty())
+        assertTrue(result.adhkar.none { it.field == MatchField.TITLE })
+        assertEquals(listOf(refuge.id), index.search("aoothu", scope = SearchScope.CONTENTS).adhkar.map { it.dhikr.id })
+        assertTrue(index.search("aoothu", scope = SearchScope.TITLES).adhkar.isEmpty())
+    }
+
+    @Test
     fun snippetHighlightsTheMatchingWord() {
         val match = index.search("evil").adhkar.single()
         val snippet = match.snippet

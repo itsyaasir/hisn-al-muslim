@@ -39,6 +39,10 @@
     <string name="search_empty_subtitle">ابحث في المجموعات والأذكار بالإنجليزية أو بالنطق اللاتيني أو بالعربية.</string>
     <string name="search_no_results_title">لا توجد نتائج</string>
     <string name="search_no_results_subtitle">جرّب كلمات أقل أو مختلفة.</string>
+    <string name="search_nothing_for">لا شيء يطابق «%1$s»</string>
+    <string name="search_close">إغلاق البحث</string>
+    <string name="search_scope_titles">العناوين</string>
+    <string name="search_scope_contents">النصوص</string>
     <string name="search_section_collections">المجموعات</string>
     <string name="search_section_adhkar">الأذكار</string>
     <plurals name="search_collection_adhkar_count">
@@ -52,8 +56,9 @@
 
     <!-- Favorites -->
     <string name="favorites_title">المفضلة</string>
+    <string name="empty_browse_collections">تصفّح المجموعات</string>
     <string name="favorites_empty_title">لا توجد مفضلات بعد</string>
-    <string name="favorites_empty_subtitle">احفظ الأذكار التي تهمّك هنا لتعود إليها بسرعة لاحقًا.</string>
+    <string name="favorites_empty_subtitle">اضغط على علامة الحفظ في أي ذكر ليظهر هنا.</string>
     <string name="favorites_removed_message">أُزيل من المفضلة</string>
     <string name="favorites_undo">تراجع</string>
     <string name="favorites_delete">حذف</string>

@@ -1,5 +1,18 @@
 package com.yasir.hisnalmuslim.feature.home
 
+import androidx.compose.ui.text.style.LineHeightStyle
+import java.text.NumberFormat
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import com.yasir.hisnalmuslim.feature.search.searchResultItems
+import com.yasir.hisnalmuslim.feature.search.SearchViewModel
+import com.yasir.hisnalmuslim.feature.search.SearchUiState
+import com.yasir.hisnalmuslim.feature.search.SearchScopeChips
+import com.yasir.hisnalmuslim.feature.search.SearchScope
+import com.yasir.hisnalmuslim.core.designsystem.FloatingSearch
 import com.yasir.hisnalmuslim.core.designsystem.AppIcons
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
@@ -51,7 +64,6 @@ import com.yasir.hisnalmuslim.core.designsystem.ContentDirection
 import com.yasir.hisnalmuslim.core.designsystem.EmptyStateCard
 import com.yasir.hisnalmuslim.core.designsystem.HisnulMuslimTheme
 import com.yasir.hisnalmuslim.core.designsystem.LocalAppFonts
-import com.yasir.hisnalmuslim.core.designsystem.FloatingIconButton
 import com.yasir.hisnalmuslim.core.designsystem.FloatingTopBarScaffold
 import com.yasir.hisnalmuslim.core.designsystem.appTopBarContainerColor
 import com.yasir.hisnalmuslim.core.designsystem.groupedTileContainerColor
@@ -71,17 +83,33 @@ private val HomePaneMaxWidth = 600.dp
 @Composable
 fun HomeScreen(
     contentPadding: PaddingValues,
-    onOpenSearch: () -> Unit,
+    searchActive: Boolean,
+    onSearchActiveChange: (Boolean) -> Unit,
     onOpenCollection: (Collection) -> Unit,
     onOpenDhikr: (Dhikr) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
+    searchViewModel: SearchViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // Only listen to search while it is open, so its index isn't built at launch.
+    val searchState = if (searchActive) {
+        searchViewModel.uiState.collectAsStateWithLifecycle().value
+    } else {
+        null
+    }
 
     HomeScreenContent(
         uiState = uiState,
+        searchState = searchState,
         contentPadding = contentPadding,
-        onOpenSearch = onOpenSearch,
+        onOpenSearch = { onSearchActiveChange(true) },
+        onCloseSearch = {
+            searchViewModel.clear()
+            onSearchActiveChange(false)
+        },
+        onQueryChange = searchViewModel::onQueryChange,
+        onScopeToggle = searchViewModel::onScopeToggle,
+        onClearQuery = { searchViewModel.onQueryChange("") },
         onOpenCollection = onOpenCollection,
         onOpenDhikr = onOpenDhikr,
         onShowAnotherReflection = viewModel::showAnotherReflection,
@@ -92,8 +120,13 @@ fun HomeScreen(
 @Composable
 private fun HomeScreenContent(
     uiState: HomeUiState,
+    searchState: SearchUiState?,
     contentPadding: PaddingValues,
     onOpenSearch: () -> Unit,
+    onCloseSearch: () -> Unit,
+    onQueryChange: (String) -> Unit,
+    onScopeToggle: (SearchScope) -> Unit,
+    onClearQuery: () -> Unit,
     onOpenCollection: (Collection) -> Unit,
     onOpenDhikr: (Dhikr) -> Unit,
     onShowAnotherReflection: () -> Unit,
@@ -112,29 +145,66 @@ private fun HomeScreenContent(
     val collapseProgress by animateFloatAsState(targetValue = collapseTarget, label = "dailyReflectionCollapse")
 
     val topBarContainer = appTopBarContainerColor()
+    val searchQuery = searchState?.query.orEmpty()
+    val search = FloatingSearch(
+        active = searchState != null,
+        query = searchQuery,
+        onQueryChange = onQueryChange,
+        onOpen = onOpenSearch,
+        onClose = onCloseSearch,
+        placeholder = stringResource(R.string.search_placeholder),
+        openLabel = stringResource(R.string.home_open_search),
+        closeLabel = stringResource(R.string.search_close),
+        chips = {
+            SearchScopeChips(
+                scope = searchState?.scope ?: SearchScope.ALL,
+                onToggle = onScopeToggle,
+            )
+        },
+    )
 
     FloatingTopBarScaffold(
         contentPadding = contentPadding,
         title = stringResource(R.string.app_name),
         containerColor = topBarContainer,
-        actions = {
-            FloatingIconButton(
-                icon = AppIcons.Search,
-                contentDescription = stringResource(R.string.home_open_search),
-                onClick = onOpenSearch,
-            )
-        },
+        search = search,
     ) { innerPadding ->
             val listContentPadding = mergePaddingValues(
                 innerPadding,
                 PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
                 layoutDirection,
             )
+            // While a search is typed, its results take the list's place. Home's own list
+            // keeps its scroll position for when search closes.
+            val showResults = searchState != null && searchQuery.isNotBlank()
             Box(
                 modifier = Modifier
                     .fillMaxSize(),
                 contentAlignment = Alignment.TopCenter,
             ) {
+                if (showResults && searchState != null) {
+                    val resultsPadding = mergePaddingValues(
+                        listContentPadding,
+                        WindowInsets.ime.asPaddingValues(),
+                        layoutDirection,
+                    )
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .widthIn(max = HomePaneMaxWidth),
+                        contentPadding = resultsPadding,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        searchResultItems(
+                            query = searchQuery,
+                            results = searchState.results,
+                            settings = searchState.settings,
+                            onOpenCollection = onOpenCollection,
+                            onOpenDhikr = onOpenDhikr,
+                            onClearSearch = onClearQuery,
+                        )
+                    }
+                } else {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier
@@ -171,6 +241,7 @@ private fun HomeScreenContent(
                             )
                         }
                     }
+                }
                 }
             }
     }
@@ -312,6 +383,10 @@ private fun HomeCollectionTile(
             .clip(shape)
             .clickable(onClick = onClick),
     ) {
+        // With Arabic titles the whole row reads right to left, so the chapter number sits
+        // on the right, in Arabic-Indic digits.
+        val rowDirection = if (isArabicTitle) LayoutDirection.Rtl else LocalLayoutDirection.current
+        CompositionLocalProvider(LocalLayoutDirection provides rowDirection) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -319,6 +394,7 @@ private fun HomeCollectionTile(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            ChapterBadge(number = collection.orderIndex, arabicDigits = isArabicTitle)
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(0.dp),
@@ -346,8 +422,48 @@ private fun HomeCollectionTile(
                 }
             }
         }
+        }
     }
 }
+
+/** The chapter's number in the book, in a small disc of the theme colour. */
+@Composable
+private fun ChapterBadge(number: Int, arabicDigits: Boolean) {
+    Box(
+        modifier = Modifier
+            .size(30.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        // Arabic-Indic digits are drawn in the Arabic font: they are small in the UI font.
+        val style = if (arabicDigits) {
+            MaterialTheme.typography.labelMedium.copy(
+                fontFamily = LocalAppFonts.current.arabic,
+                // Three digits (chapters 100 and up) need a smaller size to fit the disc.
+                fontSize = if (number >= 100) 14.sp else 17.sp,
+                lineHeight = if (number >= 100) 14.sp else 17.sp,
+                lineHeightStyle = LineHeightStyle(
+                    alignment = LineHeightStyle.Alignment.Center,
+                    trim = LineHeightStyle.Trim.Both,
+                ),
+            )
+        } else {
+            MaterialTheme.typography.labelMedium
+        }
+        Text(
+            text = if (arabicDigits) number.toArabicIndicDigits() else NumberFormat.getIntegerInstance().format(number),
+            style = style,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            maxLines = 1,
+        )
+    }
+}
+
+/** ١٢٣ rather than 123; spelled out so it doesn't depend on the device's locale data. */
+private fun Int.toArabicIndicDigits(): String =
+    toString().map { c -> if (c in '0'..'9') '\u0660' + (c - '0') else c }.joinToString("")
 
 @Composable
 private fun homeTileColor(): Color {
@@ -416,8 +532,13 @@ private fun HomeScreenPreview() {
                     tags = listOf("morning"),
                 ),
             ),
+            searchState = null,
             contentPadding = PaddingValues(),
             onOpenSearch = {},
+            onCloseSearch = {},
+            onQueryChange = {},
+            onScopeToggle = {},
+            onClearQuery = {},
             onOpenCollection = {},
             onOpenDhikr = {},
             onShowAnotherReflection = {},

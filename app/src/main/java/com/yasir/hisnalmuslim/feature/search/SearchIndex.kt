@@ -13,6 +13,19 @@ enum class MatchField {
     REFERENCE,
 }
 
+/**
+ * Where the words are looked for, picked with the chips under the search field: everywhere,
+ * only in titles (collection and dhikr names), or only in the text itself (Arabic,
+ * translation, transliteration and source).
+ */
+enum class SearchScope { ALL, TITLES, CONTENTS }
+
+private fun SearchScope.includes(field: MatchField): Boolean = when (this) {
+    SearchScope.ALL -> true
+    SearchScope.TITLES -> field == MatchField.TITLE
+    SearchScope.CONTENTS -> field != MatchField.TITLE
+}
+
 /** A short excerpt of the matched field, with the matching words' character ranges. */
 @Immutable
 data class Snippet(
@@ -49,7 +62,11 @@ class SearchIndex(
     private class IndexedField(val field: MatchField, val original: String, val normalized: String)
 
     private class IndexedDhikr(val dhikr: Dhikr, val fields: List<IndexedField>) {
-        val haystack: String = fields.joinToString(" ") { it.normalized }
+        private val haystacks: Map<SearchScope, String> = SearchScope.entries.associateWith { scope ->
+            fields.filter { scope.includes(it.field) }.joinToString(" ") { it.normalized }
+        }
+
+        fun haystack(scope: SearchScope): String = haystacks.getValue(scope)
     }
 
     private val indexedCollections = collections.map { collection ->
@@ -72,19 +89,28 @@ class SearchIndex(
         )
     }
 
-    fun search(query: String, maxAdhkar: Int = MAX_DHIKR_RESULTS): SearchResults {
+    fun search(
+        query: String,
+        maxAdhkar: Int = MAX_DHIKR_RESULTS,
+        scope: SearchScope = SearchScope.ALL,
+    ): SearchResults {
         val tokens = SearchNormalizer.tokens(query)
         if (tokens.isEmpty()) return SearchResults()
 
-        val collections = indexedCollections
-            .filter { indexed -> tokens.all(indexed.haystack::contains) }
-            .map { it.collection }
+        // Collections only have titles, so a contents search leaves them out.
+        val collections = if (scope == SearchScope.CONTENTS) {
+            emptyList()
+        } else {
+            indexedCollections
+                .filter { indexed -> tokens.all(indexed.haystack::contains) }
+                .map { it.collection }
+        }
 
         val adhkar = indexedAdhkar.asSequence()
-            .filter { indexed -> tokens.all(indexed.haystack::contains) }
+            .filter { indexed -> tokens.all(indexed.haystack(scope)::contains) }
             .mapNotNull { indexed ->
                 // Prefer the highest-priority field matching the most tokens.
-                val best = indexed.fields.maxWithOrNull(
+                val best = indexed.fields.filter { scope.includes(it.field) }.maxWithOrNull(
                     compareBy<IndexedField> { field -> tokens.count(field.normalized::contains) }
                         .thenByDescending { field -> field.field.ordinal },
                 ) ?: return@mapNotNull null

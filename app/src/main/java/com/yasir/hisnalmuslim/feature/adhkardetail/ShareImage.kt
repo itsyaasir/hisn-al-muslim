@@ -173,7 +173,7 @@ private fun measureCard(
             fontSize = arabicSize.sp,
             lineHeight = (arabicSize * 1.95f).sp,
             color = palette.ink,
-            textAlign = TextAlign.Start,
+            textAlign = TextAlign.Justify,
         ),
         contentWidth,
         LayoutDirection.Rtl,

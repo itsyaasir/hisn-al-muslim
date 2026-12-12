@@ -1,12 +1,14 @@
 package com.yasir.hisnalmuslim.navigation
 
+import com.yasir.hisnalmuslim.core.designsystem.floatingBorder
+import kotlin.math.ceil
+import kotlin.math.floor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -100,12 +102,9 @@ fun TopLevelFloatingNavigationBar(
         val colors = MaterialTheme.colorScheme
         val dark = colors.background.luminance() < 0.5f
         val containerColor = floatingSurfaceColor()
-        val indicatorColor = if (dark) {
-            colors.onSurface.copy(alpha = 0.14f).compositeOver(containerColor)
-        } else {
-            colors.surfaceContainerHigh
-        }
-        val indicatorOutline = colors.outline.copy(alpha = if (dark) 0.55f else 0.45f)
+        // The selected tab is marked in the theme colour.
+        val indicatorColor = colors.primaryContainer
+        val indicatorOutline = colors.primary.copy(alpha = if (dark) 0.35f else 0.18f)
         val haptics = LocalHapticFeedback.current
         val itemWidthPx = with(LocalDensity.current) { ItemWidth.toPx() }
         val currentOnScrub by rememberUpdatedState(onScrub)
@@ -125,8 +124,9 @@ fun TopLevelFloatingNavigationBar(
             Surface(
                 shape = CircleShape,
                 color = containerColor,
-                shadowElevation = 6.dp,
-                border = BorderStroke(0.5.dp, colors.outlineVariant.copy(alpha = 0.6f)),
+                // A touch more lift than the header buttons: the pill sits over moving content.
+                shadowElevation = 3.dp,
+                border = floatingBorder(),
             ) {
                 Box(
                     modifier = Modifier
@@ -137,22 +137,38 @@ fun TopLevelFloatingNavigationBar(
                             val lastIndex = destinations.lastIndex
                             val direction = if (layoutDirection == LayoutDirection.Ltr) 1f else -1f
                             var position = 0f
-                            var tickedPage = 0
+                            var nearestPage = 0
+                            // Haptics follow Claude Duet: a tick as the drag starts, a light
+                            // tick at each halfway point, a firmer one on reaching a tab, and a
+                            // confirm on letting go.
                             detectHorizontalDragGestures(
                                 onDragStart = {
                                     position = pagerState.currentPage + pagerState.currentPageOffsetFraction
-                                    tickedPage = pagerState.currentPage
+                                    nearestPage = pagerState.currentPage
+                                    haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
                                 },
-                                onDragEnd = { currentOnScrubEnd() },
+                                onDragEnd = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                                    currentOnScrubEnd()
+                                },
                                 onDragCancel = { currentOnScrubEnd() },
                                 onHorizontalDrag = { change, dragAmount ->
                                     change.consume()
+                                    val previous = position
                                     position = (position + direction * dragAmount / itemWidthPx)
                                         .coerceIn(0f, lastIndex.toFloat())
                                     currentOnScrub(position)
                                     val nearest = position.roundToInt()
-                                    if (nearest != tickedPage) {
-                                        tickedPage = nearest
+                                    if (nearest != nearestPage) {
+                                        nearestPage = nearest
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
+                                    val reachedTab = if (position > previous) {
+                                        floor(position) != floor(previous)
+                                    } else {
+                                        ceil(position) != ceil(previous)
+                                    }
+                                    if (reachedTab) {
                                         haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                                     }
                                 },
@@ -176,6 +192,7 @@ fun TopLevelFloatingNavigationBar(
                                 destination = destination,
                                 selected = index == selectedIndex,
                                 onClick = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.GestureEnd)
                                     if (index == selectedIndex) onReselect(index) else onSelect(index)
                                 },
                             )
@@ -217,7 +234,7 @@ private fun NavItem(
                     imageVector = if (isSelected) destination.selectedIcon else destination.icon,
                     contentDescription = label,
                     tint = if (isSelected) {
-                        MaterialTheme.colorScheme.onSurface
+                        MaterialTheme.colorScheme.onPrimaryContainer
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },

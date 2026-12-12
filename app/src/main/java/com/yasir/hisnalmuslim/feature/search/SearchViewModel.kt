@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.stateIn
 @Immutable
 data class SearchUiState(
     val query: String = "",
+    val scope: SearchScope = SearchScope.ALL,
     val results: SearchResults = SearchResults(),
     val settings: AppSettings = AppSettings(),
 )
@@ -32,6 +33,7 @@ class SearchViewModel @Inject constructor(
     settingsRepository: SettingsRepository,
 ) : ViewModel() {
     private val query = MutableStateFlow("")
+    private val scope = MutableStateFlow(SearchScope.ALL)
 
     private val index = combine(
         repository.observeCollections(),
@@ -41,18 +43,21 @@ class SearchViewModel @Inject constructor(
 
     private val results = combine(
         query.debounce { if (it.isBlank()) 0L else QUERY_DEBOUNCE_MILLIS },
+        scope,
         index,
-    ) { currentQuery, currentIndex ->
-        currentIndex.search(currentQuery)
+    ) { currentQuery, currentScope, currentIndex ->
+        currentIndex.search(currentQuery, scope = currentScope)
     }.flowOn(Dispatchers.Default)
 
     val uiState: StateFlow<SearchUiState> = combine(
         query,
+        scope,
         results,
         settingsRepository.observeSettings(),
-    ) { currentQuery, currentResults, settings ->
+    ) { currentQuery, currentScope, currentResults, settings ->
         SearchUiState(
             query = currentQuery,
+            scope = currentScope,
             results = currentResults,
             settings = settings,
         )
@@ -64,6 +69,16 @@ class SearchViewModel @Inject constructor(
 
     fun onQueryChange(newValue: String) {
         query.value = newValue
+    }
+
+    /** Tapping the selected chip again goes back to showing everything. */
+    fun onScopeToggle(newScope: SearchScope) {
+        scope.value = if (scope.value == newScope) SearchScope.ALL else newScope
+    }
+
+    fun clear() {
+        query.value = ""
+        scope.value = SearchScope.ALL
     }
 
     private companion object {

@@ -1,5 +1,9 @@
 package com.yasir.hisnalmuslim.feature.adhkardetail
 
+import com.yasir.hisnalmuslim.core.designsystem.FloatingGroupDivider
+import com.yasir.hisnalmuslim.core.designsystem.FloatingGroupIconButton
+import com.yasir.hisnalmuslim.core.designsystem.FloatingButtonGroup
+import com.yasir.hisnalmuslim.core.designsystem.FloatingIconButton
 import com.yasir.hisnalmuslim.core.designsystem.AppIcons
 import androidx.compose.ui.unit.em
 import androidx.compose.foundation.text.TextAutoSize
@@ -10,14 +14,12 @@ import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.material3.LocalContentColor
@@ -25,7 +27,6 @@ import com.yasir.hisnalmuslim.core.designsystem.ArabesqueOrnament
 import com.yasir.hisnalmuslim.core.designsystem.OrnamentAspectRatio
 import com.yasir.hisnalmuslim.core.designsystem.readerPalette
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -43,19 +44,12 @@ import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -86,8 +80,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -98,7 +90,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasir.hisnalmuslim.R
-import com.yasir.hisnalmuslim.core.designsystem.ContentDirection
 import com.yasir.hisnalmuslim.core.designsystem.EmptyStateCard
 import com.yasir.hisnalmuslim.core.designsystem.LocalAppFonts
 import com.yasir.hisnalmuslim.core.designsystem.LocalExpressiveShapes
@@ -450,16 +441,16 @@ private fun DetailScrollableHeader(
 
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                imageVector = AppIcons.ChevronBack,
-                contentDescription = stringResource(R.string.common_back),
-                modifier = Modifier.size(18.dp),
-            )
-        }
+        // The same round floating buttons as every other screen's header.
+        FloatingIconButton(
+            icon = AppIcons.ChevronBack,
+            contentDescription = stringResource(R.string.common_back),
+            onClick = onBack,
+            iconSize = 18.dp,
+        )
         if (isArabicTitle) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Text(
@@ -485,25 +476,20 @@ private fun DetailScrollableHeader(
                 )
             }
         }
-        // Save and More sit together as one compact group: 40dp buttons with no extra touch padding,
-        // so they sit close without overlapping each other's targets.
-        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onToggleFavorite) {
-                Icon(
-                    imageVector = if (isFavorite) AppIcons.BookmarkFilled else AppIcons.Bookmark,
-                    contentDescription = stringResource(if (isFavorite) R.string.detail_saved else R.string.detail_save),
-                    modifier = Modifier.size(22.dp),
-                )
-            }
+        // Save and More share one pill, as Claude Duet groups its header actions.
+        FloatingButtonGroup {
+            FloatingGroupIconButton(
+                icon = if (isFavorite) AppIcons.BookmarkFilled else AppIcons.Bookmark,
+                contentDescription = stringResource(if (isFavorite) R.string.detail_saved else R.string.detail_save),
+                onClick = onToggleFavorite,
+            )
+            FloatingGroupDivider()
             Box {
-                IconButton(onClick = { actionsExpanded = true }) {
-                    Icon(
-                        imageVector = AppIcons.More,
-                        contentDescription = stringResource(R.string.detail_more_actions),
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
+                FloatingGroupIconButton(
+                    icon = AppIcons.More,
+                    contentDescription = stringResource(R.string.detail_more_actions),
+                    onClick = { actionsExpanded = true },
+                )
                 DropdownMenu(
                     expanded = actionsExpanded,
                     onDismissRequest = { actionsExpanded = false },
@@ -549,7 +535,6 @@ private fun DetailScrollableHeader(
                     )
                 }
             }
-        }
         }
     }
 }

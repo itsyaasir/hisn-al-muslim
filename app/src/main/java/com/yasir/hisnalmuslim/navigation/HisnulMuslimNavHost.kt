@@ -20,6 +20,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -40,7 +42,6 @@ import com.yasir.hisnalmuslim.feature.adhkardetail.DhikrDetailScreen
 import com.yasir.hisnalmuslim.feature.favorites.FavoritesScreen
 import com.yasir.hisnalmuslim.feature.history.HistoryScreen
 import com.yasir.hisnalmuslim.feature.home.HomeScreen
-import com.yasir.hisnalmuslim.feature.search.SearchScreen
 import com.yasir.hisnalmuslim.feature.settings.SettingsScreen
 import com.yasir.hisnalmuslim.notifications.NotificationOpenTarget
 import kotlinx.coroutines.launch
@@ -60,6 +61,8 @@ fun HisnulMuslimNavHost(
     val currentDestination = backStack.lastOrNull()
     val snackbarHostState = remember { SnackbarHostState() }
     var settingsResetSignal by remember { mutableIntStateOf(0) }
+    // Search opens in place on Home; the navigation pill hides while it is open, as in Duet.
+    var homeSearchActive by rememberSaveable { mutableStateOf(false) }
     val entryDecorators = listOf<NavEntryDecorator<AppDestination>>(
         rememberSaveableStateHolderNavEntryDecorator<AppDestination>(),
         rememberViewModelStoreNavEntryDecorator<AppDestination>(viewModelStoreOwner),
@@ -71,16 +74,6 @@ fun HisnulMuslimNavHost(
     val pagerState = rememberPagerState { tabs.size }
     val scope = rememberCoroutineScope()
     val tabSlide = motionPreferences.tabSlide<Float>()
-
-    LaunchedEffect(Unit) {
-        // Older builds pushed tabs onto the back stack; a restored stack may still hold them.
-        if (backStack.any { it.isTab() }) {
-            val kept = backStack.filterNot { it.isTab() || it == AppDestination.Home }
-            backStack.clear()
-            backStack.add(AppDestination.Home)
-            backStack.addAll(kept)
-        }
-    }
 
     LaunchedEffect(pendingNotificationTarget) {
         val target = pendingNotificationTarget ?: return@LaunchedEffect
@@ -111,7 +104,7 @@ fun HisnulMuslimNavHost(
         },
         bottomBar = {
             TopLevelFloatingNavigationBar(
-                visible = currentDestination == AppDestination.Home,
+                visible = currentDestination == AppDestination.Home && !homeSearchActive,
                 pagerState = pagerState,
                 onSelect = { index ->
                     scope.launch { pagerState.animateScrollToPage(index, animationSpec = tabSlide) }
@@ -157,11 +150,15 @@ fun HisnulMuslimNavHost(
                         TabPager(
                             pagerState = pagerState,
                             contentPadding = innerPadding,
-                            onOpenSearch = { backStack.add(AppDestination.Search) },
+                            homeSearchActive = homeSearchActive,
+                            onHomeSearchActiveChange = { homeSearchActive = it },
                             onOpenDhikr = openDhikr,
                             onOpenCollection = openCollection,
                             snackbarHostState = snackbarHostState,
                             settingsResetSignal = settingsResetSignal,
+                            onBrowseCollections = {
+                                scope.launch { pagerState.animateScrollToPage(0, animationSpec = tabSlide) }
+                            },
                         )
                     }
                     entry<AppDestination.DhikrDetail> { destination ->
@@ -172,14 +169,13 @@ fun HisnulMuslimNavHost(
                             onBack = { backStack.onBack(activity::finish) },
                         )
                     }
-                    entry<AppDestination.Search> { _ ->
-                        SearchScreen(
-                            contentPadding = innerPadding,
-                            onBack = { backStack.onBack(activity::finish) },
-                            onOpenCollection = openCollection,
-                            onOpenDhikr = openDhikr,
-                        )
-                    }
+                    // Search now opens in place on Home, and tabs are pages of the pager. A
+                    // back stack restored from an older build may still hold these keys:
+                    // drop them rather than fail.
+                    entry<AppDestination.Search> { _ -> DropStaleEntry(backStack, AppDestination.Search) }
+                    entry<AppDestination.History> { _ -> DropStaleEntry(backStack, AppDestination.History) }
+                    entry<AppDestination.Favorites> { _ -> DropStaleEntry(backStack, AppDestination.Favorites) }
+                    entry<AppDestination.Settings> { _ -> DropStaleEntry(backStack, AppDestination.Settings) }
                 },
             )
         }
@@ -190,11 +186,13 @@ fun HisnulMuslimNavHost(
 private fun TabPager(
     pagerState: PagerState,
     contentPadding: PaddingValues,
-    onOpenSearch: () -> Unit,
+    homeSearchActive: Boolean,
+    onHomeSearchActiveChange: (Boolean) -> Unit,
     onOpenDhikr: (Dhikr) -> Unit,
     onOpenCollection: (Collection) -> Unit,
     snackbarHostState: SnackbarHostState,
     settingsResetSignal: Int,
+    onBrowseCollections: () -> Unit,
 ) {
     HorizontalPager(
         state = pagerState,
@@ -216,7 +214,8 @@ private fun TabPager(
             when (TopLevelDestination.entries[page]) {
                 TopLevelDestination.Home -> HomeScreen(
                     contentPadding = contentPadding,
-                    onOpenSearch = onOpenSearch,
+                    searchActive = homeSearchActive,
+                    onSearchActiveChange = onHomeSearchActiveChange,
                     onOpenCollection = onOpenCollection,
                     onOpenDhikr = onOpenDhikr,
                 )
@@ -224,11 +223,13 @@ private fun TabPager(
                     contentPadding = contentPadding,
                     snackbarHostState = snackbarHostState,
                     onOpenDhikr = onOpenDhikr,
+                    onBrowseCollections = onBrowseCollections,
                 )
                 TopLevelDestination.Favorites -> FavoritesScreen(
                     contentPadding = contentPadding,
                     snackbarHostState = snackbarHostState,
                     onOpenDhikr = onOpenDhikr,
+                    onBrowseCollections = onBrowseCollections,
                 )
                 TopLevelDestination.Settings -> SettingsScreen(
                     contentPadding = contentPadding,
@@ -247,8 +248,13 @@ private fun PagerState.scrubTo(position: Float) {
     requestScrollToPage(page, pageOffsetFraction = clamped - page)
 }
 
-private fun AppDestination.isTab(): Boolean =
-    this == AppDestination.History || this == AppDestination.Favorites || this == AppDestination.Settings
+@Composable
+private fun DropStaleEntry(backStack: MutableList<AppDestination>, key: AppDestination) {
+    LaunchedEffect(key) {
+        backStack.remove(key)
+        if (backStack.isEmpty()) backStack.add(AppDestination.Home)
+    }
+}
 
 private fun MutableList<AppDestination>.onBack(finish: () -> Unit) {
     if (size > 1) removeLastOrNull() else finish()

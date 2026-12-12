@@ -1,43 +1,29 @@
 package com.yasir.hisnalmuslim.feature.search
 
+import com.yasir.hisnalmuslim.core.designsystem.floatingSurfaceColor
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.lazy.LazyListScope
 import com.yasir.hisnalmuslim.core.designsystem.AppIcons
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -47,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,16 +41,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasir.hisnalmuslim.R
 import com.yasir.hisnalmuslim.core.designsystem.ContentDirection
-import com.yasir.hisnalmuslim.core.designsystem.EmptyStateCard
 import com.yasir.hisnalmuslim.core.designsystem.LocalAppFonts
-import com.yasir.hisnalmuslim.core.designsystem.appTopBarColors
-import com.yasir.hisnalmuslim.core.designsystem.appTopBarContainerColor
 import com.yasir.hisnalmuslim.core.designsystem.groupedTileContainerColor
-import com.yasir.hisnalmuslim.core.designsystem.mergePaddingValues
 import com.yasir.hisnalmuslim.core.model.AppSettings
 import com.yasir.hisnalmuslim.core.model.Collection
 import com.yasir.hisnalmuslim.core.model.CollectionTitleLanguage
@@ -76,193 +55,90 @@ import com.yasir.hisnalmuslim.core.model.displayTitle
 private val SearchTopRadius = 28.dp
 private val SearchInnerRadius = 8.dp
 private val SearchBottomRadius = 28.dp
-private val SearchPaneMaxWidth = 600.dp
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun SearchScreen(
-    contentPadding: PaddingValues,
-    onBack: () -> Unit,
+/**
+ * The search results as list items, for the in-place search on Home: a "Collections" and an
+ * "Adhkar" section, or a no-matches message.
+ */
+fun LazyListScope.searchResultItems(
+    query: String,
+    results: SearchResults,
+    settings: AppSettings,
     onOpenCollection: (Collection) -> Unit,
     onOpenDhikr: (Dhikr) -> Unit,
-    viewModel: SearchViewModel = hiltViewModel(),
+    onClearSearch: () -> Unit,
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val layoutDirection = LocalLayoutDirection.current
-    val topBarTitleFont = LocalAppFonts.current.topBarTitle
-    val topBarContainer = appTopBarContainerColor()
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(topBarContainer),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        Scaffold(
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-            containerColor = topBarContainer,
-            topBar = {
-                TopAppBar(
-                    navigationIcon = {
-                        IconButton(
-                            onClick = onBack,
-                            modifier = Modifier.padding(top = contentPadding.calculateTopPadding()),
-                        ) {
-                            Icon(
-                                imageVector = AppIcons.Back,
-                                contentDescription = stringResource(R.string.common_back),
-                            )
-                        }
-                    },
-                    title = {
-                        Text(
-                            text = stringResource(R.string.search_title),
-                            style = MaterialTheme.typography.headlineLarge.copy(
-                                fontSize = MaterialTheme.typography.headlineLarge.fontSize,
-                                lineHeight = MaterialTheme.typography.headlineLarge.lineHeight,
-                                fontWeight = FontWeight.SemiBold,
-                                fontFamily = topBarTitleFont,
-                            ),
-                            modifier = Modifier
-                                .padding(top = contentPadding.calculateTopPadding())
-                                .padding(vertical = 14.dp),
-                        )
-                    },
-                    subtitle = {},
-                    titleHorizontalAlignment = Alignment.CenterHorizontally,
-                    scrollBehavior = scrollBehavior,
-                    windowInsets = WindowInsets(),
-                    colors = appTopBarColors(),
-                )
-            },
-        ) { innerPadding ->
-            // innerPadding already includes the status bar via the top bar's title padding.
-            val listInsets = mergePaddingValues(
-                innerPadding,
-                PaddingValues(bottom = contentPadding.calculateBottomPadding()),
-                layoutDirection,
+    val collections = results.collections
+    val adhkar = results.adhkar
+    if (collections.isEmpty() && adhkar.isEmpty()) {
+        item(key = "search_no_matches") {
+            SearchNoMatches(query = query, onClearSearch = onClearSearch)
+        }
+        return
+    }
+    if (collections.isNotEmpty()) {
+        item(key = "search_label_collections") { SearchSectionLabel(stringResource(R.string.search_section_collections)) }
+        item(key = "search_collections") {
+            SearchResultsGroup(
+                items = collections,
+                settings = settings,
+                onOpenCollection = onOpenCollection,
             )
-            val listContentPadding = mergePaddingValues(
-                listInsets,
-                PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-                layoutDirection,
+        }
+    }
+    if (adhkar.isNotEmpty()) {
+        item(key = "search_label_adhkar") { SearchSectionLabel(stringResource(R.string.search_section_adhkar)) }
+        itemsIndexed(
+            items = adhkar,
+            key = { _, match -> "search_dhikr_${match.dhikr.id}" },
+        ) { index, match ->
+            SearchDhikrTile(
+                match = match,
+                settings = settings,
+                shape = searchGroupShape(index, adhkar.size),
+                onClick = { onOpenDhikr(match.dhikr) },
             )
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = SearchPaneMaxWidth)
-                    .background(topBarContainer),
-                contentPadding = listContentPadding,
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                item {
-                    SearchField(
-                        query = uiState.query,
-                        onQueryChange = viewModel::onQueryChange,
-                    )
-                }
-
-                val results = uiState.results
-                if (uiState.query.isBlank()) {
-                    item {
-                        EmptyStateCard(
-                            title = stringResource(R.string.search_empty_title),
-                            subtitle = stringResource(R.string.search_empty_subtitle),
-                            modifier = Modifier.padding(top = 12.dp),
-                        )
-                    }
-                } else if (results.isEmpty) {
-                    item {
-                        EmptyStateCard(
-                            title = stringResource(R.string.search_no_results_title),
-                            subtitle = stringResource(R.string.search_no_results_subtitle),
-                            modifier = Modifier.padding(top = 12.dp),
-                        )
-                    }
-                } else {
-                    if (results.collections.isNotEmpty()) {
-                        item { SearchSectionLabel(stringResource(R.string.search_section_collections)) }
-                        item {
-                            SearchResultsGroup(
-                                items = results.collections,
-                                settings = uiState.settings,
-                                onOpenCollection = onOpenCollection,
-                            )
-                        }
-                    }
-                    if (results.adhkar.isNotEmpty()) {
-                        item { SearchSectionLabel(stringResource(R.string.search_section_adhkar)) }
-                        itemsIndexed(
-                            items = results.adhkar,
-                            key = { _, match -> match.dhikr.id },
-                        ) { index, match ->
-                            SearchDhikrTile(
-                                match = match,
-                                settings = uiState.settings,
-                                shape = searchGroupShape(index, results.adhkar.size),
-                                onClick = { onOpenDhikr(match.dhikr) },
-                            )
-                        }
-                    }
-                }
-            }
         }
     }
 }
 
+/** Duet-style empty result: a question mark, what was searched for, and a way out. */
 @Composable
-private fun SearchField(
+private fun SearchNoMatches(
     query: String,
-    onQueryChange: (String) -> Unit,
+    onClearSearch: () -> Unit,
 ) {
-    val focusRequester = remember { FocusRequester() }
-    var requestedInitialFocus by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        if (!requestedInitialFocus) {
-            requestedInitialFocus = true
-            focusRequester.requestFocus()
-        }
-    }
-
-    Surface(
-        color = searchTileColor(),
-        shape = RoundedCornerShape(SearchTopRadius),
-        modifier = Modifier.fillMaxWidth(),
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 48.dp, bottom = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        OutlinedTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusRequester(focusRequester),
-            trailingIcon = {
-                if (query.isNotEmpty()) {
-                    IconButton(onClick = { onQueryChange("") }) {
-                        Icon(
-                            imageVector = AppIcons.Close,
-                            contentDescription = stringResource(R.string.search_clear),
-                        )
-                    }
-                }
-            },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            shape = RoundedCornerShape(SearchTopRadius),
-            singleLine = true,
-            leadingIcon = {
-                Icon(
-                    imageVector = AppIcons.Search,
-                    contentDescription = null,
-                )
-            },
-            placeholder = { Text(stringResource(R.string.search_placeholder)) },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color.Transparent,
-                unfocusedBorderColor = Color.Transparent,
-                disabledBorderColor = Color.Transparent,
-                errorBorderColor = Color.Transparent,
-            ),
+        Icon(
+            imageVector = AppIcons.Question,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(40.dp),
         )
+        Text(
+            text = stringResource(R.string.search_no_results_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+        Text(
+            text = stringResource(R.string.search_nothing_for, query.trim()),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        OutlinedButton(
+            onClick = onClearSearch,
+            modifier = Modifier.padding(top = 10.dp),
+        ) {
+            Text(stringResource(R.string.search_clear))
+        }
     }
 }
 
@@ -470,5 +346,30 @@ private fun searchGroupShape(index: Int, count: Int): RoundedCornerShape {
         )
 
         else -> RoundedCornerShape(SearchInnerRadius)
+    }
+}
+
+/** The chips under the search field: look only in titles, or only in the text itself. */
+@Composable
+fun SearchScopeChips(
+    scope: SearchScope,
+    onToggle: (SearchScope) -> Unit,
+) {
+    listOf(
+        SearchScope.TITLES to R.string.search_scope_titles,
+        SearchScope.CONTENTS to R.string.search_scope_contents,
+    ).forEach { (chipScope, labelRes) ->
+        val selected = scope == chipScope
+        FilterChip(
+            selected = selected,
+            onClick = { onToggle(chipScope) },
+            label = { Text(stringResource(labelRes)) },
+            shape = CircleShape,
+            colors = FilterChipDefaults.filterChipColors(
+                containerColor = floatingSurfaceColor(),
+                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ),
+        )
     }
 }

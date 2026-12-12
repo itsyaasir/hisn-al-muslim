@@ -171,10 +171,12 @@ private fun ArabicText(
         Column {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 SelectionContainer {
+                    // Justified like the printed book: every line but the last runs edge to
+                    // edge, so short lines don't leave a gap that looks like missing text.
                     Text(
                         text = text,
                         modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Start,
+                        textAlign = TextAlign.Justify,
                         style = TextStyle(
                             fontFamily = arabicFont,
                             fontSize = 28.sp * settings.arabicFontScale,
