@@ -5,6 +5,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
 import com.yasir.hisnalmuslim.data.local.seed.AssetSeedDataSource
+import com.yasir.hisnalmuslim.data.local.seed.SeedDataSource
+import com.yasir.hisnalmuslim.data.local.seed.SeedDataset
 import com.yasir.hisnalmuslim.data.local.seed.SeedImporter
 import com.yasir.hisnalmuslim.data.repository.DhikrRepository
 import com.yasir.hisnalmuslim.testing.dataset
@@ -49,10 +51,19 @@ class SeedImporterTest {
     }
 
     @Test
-    fun sameVersionDoesNotReapplyContent() = runBlocking {
+    fun sameVersionDoesNotReapplyOrLoadAsset() = runBlocking {
         database.importer(dataset(1, seedDhikr(1, translation = "Original"))).importIfNeeded()
-        database.importer(dataset(1, seedDhikr(1, translation = "Changed"))).importIfNeeded()
+        var loaded = false
+        val trackingSource = object : SeedDataSource {
+            override fun seedVersion(): Int = 1
+            override fun loadDataset(): SeedDataset {
+                loaded = true
+                return dataset(1, seedDhikr(1, translation = "Changed"))
+            }
+        }
+        SeedImporter(database, trackingSource, TimeProvider { 2L }).importIfNeeded()
 
+        assertFalse(loaded)
         assertEquals("Original", repository.observeCollectionDhikr(1).first().single().translation)
     }
 

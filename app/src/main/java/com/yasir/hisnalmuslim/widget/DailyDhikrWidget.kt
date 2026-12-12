@@ -88,7 +88,7 @@ class DailyDhikrWidgetReceiver : GlanceAppWidgetReceiver() {
 /** Lets app code (e.g. Home's shuffle button) push a new daily dhikr to placed widgets. */
 @Singleton
 class DailyDhikrWidgetUpdater @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
 ) {
     suspend fun refresh() {
         DailyDhikrWidget().updateAll(context)

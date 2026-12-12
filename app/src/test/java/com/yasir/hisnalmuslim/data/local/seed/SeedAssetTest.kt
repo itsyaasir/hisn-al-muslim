@@ -9,15 +9,22 @@ import org.junit.Test
 /** Guards the bundled content against the encoding artifacts and gaps the dataset used to have. */
 class SeedAssetTest {
 
+    private val json = Json { ignoreUnknownKeys = true }
+
     private val dataset: SeedDataset by lazy {
         val file = listOf("src/main/assets/hisnul_muslim_seed.json", "app/src/main/assets/hisnul_muslim_seed.json")
             .map(::File)
             .first { it.exists() }
-        Json { ignoreUnknownKeys = true }.decodeFromString(SeedDataset.serializer(), file.readText())
+        json.decodeFromString(SeedDataset.serializer(), file.readText())
     }
 
     private val englishFields get() = dataset.adhkar.flatMap { listOfNotNull(it.title, it.transliteration, it.translation) } +
         dataset.collections.map { it.title }
+
+    @Test
+    fun bundledSeedVersionMatchesAsset() {
+        assertEquals(AssetSeedDataSource.BUNDLED_SEED_VERSION, dataset.seedVersion)
+    }
 
     @Test
     fun idsAreUnique() {

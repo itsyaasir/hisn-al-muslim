@@ -31,7 +31,6 @@ class HistorySectionsTest {
             notes = null,
             sourceReference = null,
             orderIndex = 1,
-            tags = emptyList(),
         ),
         openedAt = openedAt,
         position = 1,

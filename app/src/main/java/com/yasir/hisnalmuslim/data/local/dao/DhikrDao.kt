@@ -3,61 +3,30 @@ package com.yasir.hisnalmuslim.data.local.dao
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
-import com.yasir.hisnalmuslim.data.local.entity.CollectionRow
 import com.yasir.hisnalmuslim.data.local.entity.DhikrEntity
-import com.yasir.hisnalmuslim.data.local.entity.DhikrRow
+import com.yasir.hisnalmuslim.data.local.model.CollectionRow
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface DhikrDao {
     @Query(
         """
-        SELECT
-            adhkar.id,
-            adhkar.collectionId,
-            adhkar.collectionTitle,
-            adhkar.collectionSubtitle,
-            adhkar.collectionOrderIndex,
-            adhkar.title,
-            adhkar.arabicText,
-            adhkar.transliteration,
-            adhkar.translation,
-            adhkar.repeatCount,
-            adhkar.notes,
-            adhkar.sourceReference,
-            adhkar.sourceReferenceArabic,
-            adhkar.orderIndex,
-            adhkar.tags
+        SELECT *
         FROM adhkar
-        ORDER BY adhkar.collectionOrderIndex, adhkar.orderIndex, adhkar.title
+        ORDER BY collectionOrderIndex, orderIndex, title
         """,
     )
-    fun observeAllOrdered(): Flow<List<DhikrRow>>
+    fun observeAllOrdered(): Flow<List<DhikrEntity>>
 
     @Query(
         """
-        SELECT
-            adhkar.id,
-            adhkar.collectionId,
-            adhkar.collectionTitle,
-            adhkar.collectionSubtitle,
-            adhkar.collectionOrderIndex,
-            adhkar.title,
-            adhkar.arabicText,
-            adhkar.transliteration,
-            adhkar.translation,
-            adhkar.repeatCount,
-            adhkar.notes,
-            adhkar.sourceReference,
-            adhkar.sourceReferenceArabic,
-            adhkar.orderIndex,
-            adhkar.tags
+        SELECT adhkar.*
         FROM adhkar
         INNER JOIN favorites ON favorites.dhikrId = adhkar.id
         ORDER BY favorites.createdAt DESC
         """,
     )
-    fun observeFavorites(): Flow<List<DhikrRow>>
+    fun observeFavorites(): Flow<List<DhikrEntity>>
 
     @Query(
         """
@@ -115,53 +84,23 @@ interface DhikrDao {
 
     @Query(
         """
-        SELECT
-            adhkar.id,
-            adhkar.collectionId,
-            adhkar.collectionTitle,
-            adhkar.collectionSubtitle,
-            adhkar.collectionOrderIndex,
-            adhkar.title,
-            adhkar.arabicText,
-            adhkar.transliteration,
-            adhkar.translation,
-            adhkar.repeatCount,
-            adhkar.notes,
-            adhkar.sourceReference,
-            adhkar.sourceReferenceArabic,
-            adhkar.orderIndex,
-            adhkar.tags
+        SELECT *
         FROM adhkar
-        WHERE adhkar.collectionId = :collectionId
-        ORDER BY adhkar.orderIndex, adhkar.title
+        WHERE collectionId = :collectionId
+        ORDER BY orderIndex, title
         """,
     )
-    fun observeCollectionDhikr(collectionId: Long): Flow<List<DhikrRow>>
+    fun observeCollectionDhikr(collectionId: Long): Flow<List<DhikrEntity>>
 
     @Query(
         """
-        SELECT
-            adhkar.id,
-            adhkar.collectionId,
-            adhkar.collectionTitle,
-            adhkar.collectionSubtitle,
-            adhkar.collectionOrderIndex,
-            adhkar.title,
-            adhkar.arabicText,
-            adhkar.transliteration,
-            adhkar.translation,
-            adhkar.repeatCount,
-            adhkar.notes,
-            adhkar.sourceReference,
-            adhkar.sourceReferenceArabic,
-            adhkar.orderIndex,
-            adhkar.tags
+        SELECT *
         FROM adhkar
         ORDER BY RANDOM()
         LIMIT 1
         """,
     )
-    suspend fun getRandomDhikr(): DhikrRow?
+    suspend fun getRandomDhikr(): DhikrEntity?
 
     @Query("SELECT COUNT(*) FROM adhkar")
     suspend fun count(): Int

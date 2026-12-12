@@ -22,8 +22,13 @@ class SeedImporter @Inject constructor(
     private val timeProvider: TimeProvider,
 ) {
     suspend fun importIfNeeded() {
-        val dataset = withContext(Dispatchers.IO) { seedDataSource.loadDataset() }
         val storedVersion = database.seedStatusDao().getStatus()?.version
+        val expectedVersion = seedDataSource.seedVersion()
+        if (expectedVersion != null && storedVersion == expectedVersion && database.dhikrDao().count() > 0) {
+            return
+        }
+
+        val dataset = withContext(Dispatchers.IO) { seedDataSource.loadDataset() }
         if (storedVersion == dataset.seedVersion && database.dhikrDao().count() > 0) {
             return
         }

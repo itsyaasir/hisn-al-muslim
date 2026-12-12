@@ -1,6 +1,6 @@
 package com.yasir.hisnalmuslim.navigation
 
-import com.yasir.hisnalmuslim.core.designsystem.floatingBorder
+import com.yasir.hisnalmuslim.core.designsystem.component.floatingBorder
 import kotlin.math.ceil
 import kotlin.math.floor
 import androidx.compose.animation.AnimatedVisibility
@@ -46,8 +46,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -58,8 +56,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.yasir.hisnalmuslim.core.designsystem.LocalMotionPreferences
-import com.yasir.hisnalmuslim.core.designsystem.floatingSurfaceColor
+import com.yasir.hisnalmuslim.core.designsystem.component.floatingSurfaceColor
+import com.yasir.hisnalmuslim.core.designsystem.theme.LocalMotionPreferences
+import com.yasir.hisnalmuslim.core.designsystem.theme.isLight
 import kotlin.math.roundToInt
 
 // Sized after Claude Duet's bar: a 60dp pill, a 50dp selected pill inset 5dp, icons only.
@@ -100,7 +99,7 @@ fun TopLevelFloatingNavigationBar(
         modifier = modifier.fillMaxWidth(),
     ) {
         val colors = MaterialTheme.colorScheme
-        val dark = colors.background.luminance() < 0.5f
+        val dark = !colors.isLight()
         val containerColor = floatingSurfaceColor()
         // The selected tab is marked in the theme colour.
         val indicatorColor = colors.primaryContainer

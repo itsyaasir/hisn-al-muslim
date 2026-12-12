@@ -1,6 +1,6 @@
 package com.yasir.hisnalmuslim.feature.history
 
-import com.yasir.hisnalmuslim.core.designsystem.AppIcons
+import com.yasir.hisnalmuslim.core.designsystem.component.AppIcons
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,14 +56,15 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasir.hisnalmuslim.R
-import com.yasir.hisnalmuslim.core.designsystem.ContentDirection
-import com.yasir.hisnalmuslim.core.designsystem.EmptyStatePage
-import com.yasir.hisnalmuslim.core.designsystem.LocalAppFonts
-import com.yasir.hisnalmuslim.core.designsystem.FloatingIconButton
-import com.yasir.hisnalmuslim.core.designsystem.FloatingTopBarScaffold
-import com.yasir.hisnalmuslim.core.designsystem.appTopBarContainerColor
-import com.yasir.hisnalmuslim.core.designsystem.groupedTileContainerColor
-import com.yasir.hisnalmuslim.core.designsystem.mergePaddingValues
+import com.yasir.hisnalmuslim.core.designsystem.component.ContentDirection
+import com.yasir.hisnalmuslim.core.designsystem.component.EmptyStatePage
+import com.yasir.hisnalmuslim.core.designsystem.component.FloatingIconButton
+import com.yasir.hisnalmuslim.core.designsystem.component.FloatingTopBarScaffold
+import com.yasir.hisnalmuslim.core.designsystem.component.mergePaddingValues
+import com.yasir.hisnalmuslim.core.designsystem.theme.LocalAppFonts
+import com.yasir.hisnalmuslim.core.designsystem.theme.appTopBarContainerColor
+import com.yasir.hisnalmuslim.core.designsystem.theme.groupedItemShape
+import com.yasir.hisnalmuslim.core.designsystem.theme.groupedTileContainerColor
 import com.yasir.hisnalmuslim.core.model.AppSettings
 import com.yasir.hisnalmuslim.core.model.CollectionTitleLanguage
 import com.yasir.hisnalmuslim.core.model.Dhikr
@@ -132,20 +133,20 @@ fun HistoryScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .widthIn(max = 840.dp)
-                    .background(topBarContainer),
+                    .widthIn(max = 840.dp),
                 contentPadding = listContentPadding,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 uiState.days.forEachIndexed { dayIndex, day ->
-                    item(key = "day-${day.dayStart}") {
+                    item(key = "day-${day.dayStart}", contentType = "day_header") {
                         HistoryDayHeader(day = day, isFirst = dayIndex == 0)
                     }
                     itemsIndexed(
                         items = day.entries,
                         key = { _, entry -> entry.dhikr.collectionId },
+                        contentType = { _, _ -> "history_entry" },
                     ) { index, entry ->
-                        val shape = historyGroupShape(index, day.entries.size)
+                        val shape = groupedItemShape(index, day.entries.size)
                         val dismissState = remember(entry.dhikr.collectionId) {
                             SwipeToDismissBoxState(
                                 initialValue = SwipeToDismissBoxValue.Settled,
@@ -207,11 +208,13 @@ private fun HistoryDayHeader(day: HistoryDay, isFirst: Boolean) {
     val label = when (day.kind) {
         HistoryDayKind.TODAY -> stringResource(R.string.history_today)
         HistoryDayKind.YESTERDAY -> stringResource(R.string.history_yesterday)
-        HistoryDayKind.EARLIER -> DateUtils.formatDateTime(
-            context,
-            day.dayStart,
-            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_ALL,
-        )
+        HistoryDayKind.EARLIER -> remember(context, day.dayStart) {
+            DateUtils.formatDateTime(
+                context,
+                day.dayStart,
+                DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_ALL,
+            )
+        }
     }
     Text(
         text = label,
@@ -246,7 +249,9 @@ private fun HistoryTile(
     } else {
         MaterialTheme.typography.bodyLarge
     }
-    val time = DateUtils.formatDateTime(context, entry.openedAt, DateUtils.FORMAT_SHOW_TIME)
+    val time = remember(context, entry.openedAt) {
+        DateUtils.formatDateTime(context, entry.openedAt, DateUtils.FORMAT_SHOW_TIME)
+    }
     val showsPosition = entry.itemCount > 1
 
     Surface(
@@ -356,24 +361,4 @@ private fun HistoryDismissBackground(shape: RoundedCornerShape) {
             )
         }
     }
-}
-
-private val OuterRadius = 28.dp
-private val InnerRadius = 8.dp
-
-private fun historyGroupShape(index: Int, count: Int): RoundedCornerShape = when {
-    count == 1 -> RoundedCornerShape(OuterRadius)
-    index == 0 -> RoundedCornerShape(
-        topStart = OuterRadius,
-        topEnd = OuterRadius,
-        bottomStart = InnerRadius,
-        bottomEnd = InnerRadius,
-    )
-    index == count - 1 -> RoundedCornerShape(
-        topStart = InnerRadius,
-        topEnd = InnerRadius,
-        bottomStart = OuterRadius,
-        bottomEnd = OuterRadius,
-    )
-    else -> RoundedCornerShape(InnerRadius)
 }

@@ -4,7 +4,7 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
 import com.yasir.hisnalmuslim.data.local.entity.HistoryEntity
-import com.yasir.hisnalmuslim.data.local.entity.HistoryRow
+import com.yasir.hisnalmuslim.data.local.model.HistoryRow
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -30,7 +30,6 @@ interface HistoryDao {
             adhkar.sourceReference,
             adhkar.sourceReferenceArabic,
             adhkar.orderIndex,
-            adhkar.tags,
             history.openedAt,
             (
                 SELECT COUNT(*) FROM adhkar AS earlier

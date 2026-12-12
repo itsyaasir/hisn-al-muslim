@@ -32,8 +32,14 @@ fun HisnulMuslimDatabase.repository() = DhikrRepository(
     timeProvider = fixedClock,
 )
 
-fun HisnulMuslimDatabase.importer(dataset: SeedDataset) =
-    SeedImporter(this, SeedDataSource { dataset }, fixedClock)
+fun HisnulMuslimDatabase.importer(dataset: SeedDataset) = SeedImporter(
+    database = this,
+    seedDataSource = object : SeedDataSource {
+        override fun seedVersion(): Int = dataset.seedVersion
+        override fun loadDataset(): SeedDataset = dataset
+    },
+    timeProvider = fixedClock,
+)
 
 fun tempPreferencesDataStore(context: Context): DataStore<Preferences> {
     val file = File(context.cacheDir, "test-${UUID.randomUUID()}.preferences_pb")

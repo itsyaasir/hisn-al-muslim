@@ -94,3 +94,56 @@ fun AppSettings.reminderPreferences(kind: ReminderKind): ReminderPreferences {
 fun AppSettings.shouldDeliverReminder(kind: ReminderKind): Boolean {
     return notificationsEnabled && reminderPreferences(kind).enabled
 }
+
+@Immutable
+data class ThemeSettings(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val dynamicColorEnabled: Boolean = true,
+    val pureBlackThemeEnabled: Boolean = false,
+    val themeSeedColor: Long = DefaultThemeSeedColor,
+    val fontScale: Float = 1.0f,
+    val arabicFontFamily: ArabicFontFamily = ArabicFontFamily.AMIRI,
+)
+
+fun AppSettings.toThemeSettings(): ThemeSettings = ThemeSettings(
+    themeMode = themeMode,
+    dynamicColorEnabled = dynamicColorEnabled,
+    pureBlackThemeEnabled = pureBlackThemeEnabled,
+    themeSeedColor = themeSeedColor,
+    fontScale = fontScale,
+    arabicFontFamily = arabicFontFamily,
+)
+
+data class ReminderSyncConfig(
+    val notificationsEnabled: Boolean,
+    val collectionTitleLanguage: CollectionTitleLanguage,
+    val morningReminderEnabled: Boolean,
+    val morningReminderMinutes: Int,
+    val morningReminderRingtoneUri: String?,
+    val eveningReminderEnabled: Boolean,
+    val eveningReminderMinutes: Int,
+    val eveningReminderRingtoneUri: String?,
+    val sleepingReminderEnabled: Boolean,
+    val sleepingReminderMinutes: Int,
+    val sleepingReminderRingtoneUri: String?,
+    val repeatableReminderEnabled: Boolean,
+    val repeatableReminderPattern: RepeatableReminderPattern,
+    val repeatableReminderRingtoneUri: String?,
+)
+
+fun AppSettings.toReminderSyncConfig(): ReminderSyncConfig = ReminderSyncConfig(
+    notificationsEnabled = notificationsEnabled,
+    collectionTitleLanguage = collectionTitleLanguage,
+    morningReminderEnabled = morningReminderEnabled,
+    morningReminderMinutes = morningReminderMinutes,
+    morningReminderRingtoneUri = morningReminderRingtoneUri,
+    eveningReminderEnabled = eveningReminderEnabled,
+    eveningReminderMinutes = eveningReminderMinutes,
+    eveningReminderRingtoneUri = eveningReminderRingtoneUri,
+    sleepingReminderEnabled = sleepingReminderEnabled,
+    sleepingReminderMinutes = sleepingReminderMinutes,
+    sleepingReminderRingtoneUri = sleepingReminderRingtoneUri,
+    repeatableReminderEnabled = repeatableReminderEnabled,
+    repeatableReminderPattern = repeatableReminderPattern,
+    repeatableReminderRingtoneUri = repeatableReminderRingtoneUri,
+)

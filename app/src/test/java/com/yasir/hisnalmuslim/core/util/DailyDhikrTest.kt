@@ -70,7 +70,6 @@ class DailyDhikrTest {
         notes = null,
         sourceReference = null,
         orderIndex = id.toInt(),
-        tags = emptyList(),
     )
 
     private companion object {

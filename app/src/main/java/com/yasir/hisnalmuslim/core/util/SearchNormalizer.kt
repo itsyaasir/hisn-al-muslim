@@ -8,32 +8,39 @@ import java.text.Normalizer
  * case, and the ‘ ' - marks used in transliteration ("a‘oothu" ~ "aoothu").
  */
 object SearchNormalizer {
-    private val combiningMarks = Regex("\\p{Mn}+")
-    private val whitespace = Regex("\\s+")
-
     fun normalize(text: String): String {
+        if (text.isEmpty()) return ""
         val decomposed = Normalizer.normalize(text, Normalizer.Form.NFD)
         val builder = StringBuilder(decomposed.length)
+        var pendingSpace = false
         for (char in decomposed) {
-            when (char) {
-                // Arabic letter variants
-                'أ', 'إ', 'آ', 'ٱ' -> builder.append('ا')
-                'ى', 'ئ' -> builder.append('ي')
-                'ؤ' -> builder.append('و')
-                'ة' -> builder.append('ه')
-                // Tatweel and transliteration marks
-                'ـ', '‘', '’', '\'', 'ʿ', 'ʾ', '`', '-' -> Unit
-                else -> builder.append(char.lowercaseChar())
+            if (Character.getType(char) == Character.NON_SPACING_MARK.toInt()) continue
+            if (char.isWhitespace()) {
+                if (builder.isNotEmpty()) pendingSpace = true
+                continue
             }
+            val folded = when (char) {
+                // Arabic letter variants
+                'أ', 'إ', 'آ', 'ٱ' -> 'ا'
+                'ى', 'ئ' -> 'ي'
+                'ؤ' -> 'و'
+                'ة' -> 'ه'
+                // Tatweel and transliteration marks
+                'ـ', '‘', '’', '\'', 'ʿ', 'ʾ', '`', '-' -> continue
+                else -> char.lowercaseChar()
+            }
+            if (pendingSpace) {
+                builder.append(' ')
+                pendingSpace = false
+            }
+            builder.append(folded)
         }
         return builder.toString()
-            .replace(combiningMarks, "")
-            .replace(whitespace, " ")
-            .trim()
     }
 
     /** Splits a query into normalized tokens; every token must match for a hit. */
     fun tokens(query: String): List<String> {
-        return normalize(query).split(' ').filter { it.isNotEmpty() }
+        val normalized = normalize(query)
+        return if (normalized.isEmpty()) emptyList() else normalized.split(' ')
     }
 }

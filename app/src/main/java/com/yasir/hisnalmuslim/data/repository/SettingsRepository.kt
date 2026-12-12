@@ -17,6 +17,7 @@ import com.yasir.hisnalmuslim.core.model.ReminderKind
 import com.yasir.hisnalmuslim.core.model.ThemeMode
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 class SettingsRepository @Inject constructor(
@@ -58,7 +59,7 @@ class SettingsRepository @Inject constructor(
                     ?: RepeatableReminderPattern.EVERY_4_HOURS,
                 repeatableReminderRingtoneUri = preferences[REPEATABLE_REMINDER_RINGTONE_URI],
             )
-        }
+        }.distinctUntilChanged()
     }
 
     suspend fun setThemeMode(mode: ThemeMode) {
@@ -66,7 +67,12 @@ class SettingsRepository @Inject constructor(
     }
 
     suspend fun setDynamicColor(enabled: Boolean) {
-        dataStore.edit { it[DYNAMIC_COLOR] = enabled }
+        dataStore.edit { preferences ->
+            preferences[DYNAMIC_COLOR] = enabled
+            if (enabled) {
+                preferences[THEME_SEED_COLOR] = DefaultThemeSeedColor
+            }
+        }
     }
 
     suspend fun setPureBlackTheme(enabled: Boolean) {
@@ -74,7 +80,10 @@ class SettingsRepository @Inject constructor(
     }
 
     suspend fun setThemeSeedColor(color: Long) {
-        dataStore.edit { it[THEME_SEED_COLOR] = color }
+        dataStore.edit { preferences ->
+            preferences[DYNAMIC_COLOR] = false
+            preferences[THEME_SEED_COLOR] = color
+        }
     }
 
     suspend fun setFontScale(scale: Float) {
@@ -158,7 +167,7 @@ class SettingsRepository @Inject constructor(
     fun observeNotificationPermissionPrompted(): Flow<Boolean> {
         return dataStore.data.map { preferences ->
             preferences[NOTIFICATION_PERMISSION_PROMPTED] ?: false
-        }
+        }.distinctUntilChanged()
     }
 
     suspend fun markNotificationPermissionPrompted() {
@@ -168,7 +177,7 @@ class SettingsRepository @Inject constructor(
     fun observeDailyReflectionOffset(): Flow<Long> {
         return dataStore.data.map { preferences ->
             preferences[DAILY_REFLECTION_OFFSET] ?: 0L
-        }
+        }.distinctUntilChanged()
     }
 
     suspend fun advanceDailyReflection() {

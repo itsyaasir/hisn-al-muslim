@@ -1,9 +1,16 @@
 package com.yasir.hisnalmuslim.data.local.entity
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "adhkar")
+@Entity(
+    tableName = "adhkar",
+    indices = [
+        Index(value = ["collectionId", "orderIndex"]),
+        Index(value = ["collectionOrderIndex", "orderIndex"]),
+    ],
+)
 data class DhikrEntity(
     @PrimaryKey val id: Long,
     val collectionId: Long,
@@ -19,5 +26,4 @@ data class DhikrEntity(
     val sourceReference: String?,
     val sourceReferenceArabic: String?,
     val orderIndex: Int,
-    val tags: List<String>,
 )

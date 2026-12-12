@@ -2,7 +2,6 @@ package com.yasir.hisnalmuslim.data.local.db
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
-import androidx.room.TypeConverters
 import com.yasir.hisnalmuslim.data.local.dao.DhikrDao
 import com.yasir.hisnalmuslim.data.local.dao.FavoriteDao
 import com.yasir.hisnalmuslim.data.local.dao.HistoryDao
@@ -22,10 +21,9 @@ import com.yasir.hisnalmuslim.data.local.entity.SeedStatusEntity
         ProgressEntity::class,
         SeedStatusEntity::class,
     ],
-    version = 6,
+    version = 1,
     exportSchema = true,
 )
-@TypeConverters(RoomConverters::class)
 abstract class HisnulMuslimDatabase : RoomDatabase() {
     abstract fun dhikrDao(): DhikrDao
     abstract fun favoriteDao(): FavoriteDao

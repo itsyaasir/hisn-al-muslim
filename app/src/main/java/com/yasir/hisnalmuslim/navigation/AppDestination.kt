@@ -8,19 +8,7 @@ sealed interface AppDestination : NavKey {
     object Home : AppDestination
 
     @Serializable
-    object Search : AppDestination
-
-    @Serializable
-    object History : AppDestination
-
-    @Serializable
-    object Favorites : AppDestination
-
-    @Serializable
-    object Settings : AppDestination
-
-    @Serializable
-    data class DhikrDetail(
+    data class Reader(
         val dhikrId: Long,
         val collectionId: Long,
     ) : AppDestination

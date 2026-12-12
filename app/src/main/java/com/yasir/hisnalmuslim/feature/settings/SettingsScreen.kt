@@ -1,27 +1,32 @@
 package com.yasir.hisnalmuslim.feature.settings
 
-import android.content.pm.PackageManager
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yasir.hisnalmuslim.BuildConfig
+import com.yasir.hisnalmuslim.feature.settings.pages.AboutPage
+import com.yasir.hisnalmuslim.feature.settings.pages.AppearancePage
+import com.yasir.hisnalmuslim.feature.settings.pages.LocaleBottomSheet
+import com.yasir.hisnalmuslim.feature.settings.pages.MainPage
+import com.yasir.hisnalmuslim.feature.settings.pages.ReadingPage
+import com.yasir.hisnalmuslim.feature.settings.pages.RemindersPage
 
 internal enum class SettingsPage {
     Main,
     Appearance,
     Reading,
-    Notifications,
+    Reminders,
     About,
 }
 
@@ -33,7 +38,6 @@ fun SettingsScreen(
     isActivePage: Boolean = true,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
-    val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val settings by viewModel.uiState.collectAsStateWithLifecycle()
     var currentPage by rememberSaveable { mutableStateOf(SettingsPage.Main) }
@@ -71,50 +75,29 @@ fun SettingsScreen(
         }
     }
 
-    val packageInfo = remember(context) {
-        runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                context.packageManager.getPackageInfo(
-                    context.packageName,
-                    PackageManager.PackageInfoFlags.of(0),
-                )
-            } else {
-                @Suppress("DEPRECATION")
-                context.packageManager.getPackageInfo(context.packageName, 0)
-            }
-        }.getOrNull()
-    }
-    val versionLabel = packageInfo?.versionName ?: "1.0"
-    val versionCodeLabel = remember(packageInfo) {
-        val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            packageInfo?.longVersionCode ?: 1L
-        } else {
-            @Suppress("DEPRECATION")
-            packageInfo?.versionCode?.toLong() ?: 1L
-        }
-        versionCode.toString()
-    }
+    val versionLabel = BuildConfig.VERSION_NAME
+    val versionCodeLabel = BuildConfig.VERSION_CODE.toString()
 
     if (showLocaleSheet && localeSelectorEnabled) {
-        SettingsLocaleBottomSheet(
+        LocaleBottomSheet(
             onDismiss = ::hideLanguageSheet,
         )
     }
 
     when (currentPage) {
-        SettingsPage.Main -> SettingsMainPage(
+        SettingsPage.Main -> MainPage(
             contentPadding = contentPadding,
             localeLabel = localeLabel.takeIf { localeSelectorEnabled },
             versionLabel = versionLabel,
             onOpenAppearance = { navigateTo(SettingsPage.Appearance) },
             onOpenReading = { navigateTo(SettingsPage.Reading) },
-            onOpenNotifications = { navigateTo(SettingsPage.Notifications) },
+            onOpenReminders = { navigateTo(SettingsPage.Reminders) },
             onOpenLanguage = ::showLanguageSheet,
             onOpenAbout = { navigateTo(SettingsPage.About) },
             onResetFavorites = viewModel::clearFavorites,
         )
 
-        SettingsPage.Appearance -> SettingsAppearancePage(
+        SettingsPage.Appearance -> AppearancePage(
             contentPadding = contentPadding,
             settings = settings,
             onBack = { navigateTo(SettingsPage.Main) },
@@ -125,7 +108,7 @@ fun SettingsScreen(
             onThemeSeedColorChange = viewModel::setThemeSeedColor,
         )
 
-        SettingsPage.Reading -> SettingsReadingPage(
+        SettingsPage.Reading -> ReadingPage(
             contentPadding = contentPadding,
             settings = settings,
             onBack = { navigateTo(SettingsPage.Main) },
@@ -140,7 +123,7 @@ fun SettingsScreen(
             onAutoAdvanceAfterCountChange = viewModel::setAutoAdvanceAfterCount,
         )
 
-        SettingsPage.Notifications -> SettingsNotificationsPage(
+        SettingsPage.Reminders -> RemindersPage(
             contentPadding = contentPadding,
             settings = settings,
             onBack = { navigateTo(SettingsPage.Main) },
@@ -151,7 +134,7 @@ fun SettingsScreen(
             onRepeatableReminderPatternChange = viewModel::setRepeatableReminderPattern,
         )
 
-        SettingsPage.About -> SettingsAboutPage(
+        SettingsPage.About -> AboutPage(
             contentPadding = contentPadding,
             versionLabel = versionLabel,
             versionCodeLabel = versionCodeLabel,

@@ -24,14 +24,15 @@ fun groupHistoryByDay(
     now: Long,
     timeZone: TimeZone = TimeZone.getDefault(),
 ): List<HistoryDay> {
-    val today = startOfDay(now, timeZone)
-    val yesterday = Calendar.getInstance(timeZone).apply {
-        timeInMillis = today
-        add(Calendar.DAY_OF_YEAR, -1)
-    }.timeInMillis
+    if (entries.isEmpty()) return emptyList()
+    val calendar = Calendar.getInstance(timeZone)
+    val today = calendar.startOfDay(now)
+    calendar.timeInMillis = today
+    calendar.add(Calendar.DAY_OF_YEAR, -1)
+    val yesterday = calendar.timeInMillis
 
     return entries
-        .groupBy { startOfDay(it.openedAt, timeZone) }
+        .groupBy { calendar.startOfDay(it.openedAt) }
         .map { (dayStart, dayEntries) ->
             HistoryDay(
                 dayStart = dayStart,
@@ -45,12 +46,11 @@ fun groupHistoryByDay(
         }
 }
 
-private fun startOfDay(time: Long, timeZone: TimeZone): Long {
-    return Calendar.getInstance(timeZone).apply {
-        timeInMillis = time
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }.timeInMillis
+private fun Calendar.startOfDay(time: Long): Long {
+    timeInMillis = time
+    set(Calendar.HOUR_OF_DAY, 0)
+    set(Calendar.MINUTE, 0)
+    set(Calendar.SECOND, 0)
+    set(Calendar.MILLISECOND, 0)
+    return timeInMillis
 }

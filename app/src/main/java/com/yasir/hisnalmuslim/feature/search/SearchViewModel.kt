@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 
 @Immutable
@@ -39,7 +40,13 @@ class SearchViewModel @Inject constructor(
         repository.observeCollections(),
         repository.observeAllDhikrOrdered(),
         ::SearchIndex,
-    ).flowOn(Dispatchers.Default)
+    )
+        .flowOn(Dispatchers.Default)
+        .shareIn(
+            scope = viewModelScope,
+            started = SharingStarted.Lazily,
+            replay = 1,
+        )
 
     private val results = combine(
         query.debounce { if (it.isBlank()) 0L else QUERY_DEBOUNCE_MILLIS },

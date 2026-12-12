@@ -13,8 +13,8 @@ import com.yasir.hisnalmuslim.feature.search.SearchViewModel
 import com.yasir.hisnalmuslim.feature.search.SearchUiState
 import com.yasir.hisnalmuslim.feature.search.SearchScopeChips
 import com.yasir.hisnalmuslim.feature.search.SearchScope
-import com.yasir.hisnalmuslim.core.designsystem.FloatingSearch
-import com.yasir.hisnalmuslim.core.designsystem.AppIcons
+import com.yasir.hisnalmuslim.core.designsystem.component.FloatingSearch
+import com.yasir.hisnalmuslim.core.designsystem.component.AppIcons
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,8 +49,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -61,23 +63,23 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasir.hisnalmuslim.R
-import com.yasir.hisnalmuslim.core.designsystem.ContentDirection
-import com.yasir.hisnalmuslim.core.designsystem.EmptyStateCard
-import com.yasir.hisnalmuslim.core.designsystem.HisnulMuslimTheme
-import com.yasir.hisnalmuslim.core.designsystem.LocalAppFonts
-import com.yasir.hisnalmuslim.core.designsystem.FloatingTopBarScaffold
-import com.yasir.hisnalmuslim.core.designsystem.appTopBarContainerColor
-import com.yasir.hisnalmuslim.core.designsystem.groupedTileContainerColor
-import com.yasir.hisnalmuslim.core.designsystem.mergePaddingValues
+import com.yasir.hisnalmuslim.core.designsystem.component.ContentDirection
+import com.yasir.hisnalmuslim.core.designsystem.component.EmptyStateCard
+import com.yasir.hisnalmuslim.core.designsystem.component.FloatingTopBarScaffold
+import com.yasir.hisnalmuslim.core.designsystem.component.mergePaddingValues
+import com.yasir.hisnalmuslim.core.designsystem.theme.HisnulMuslimTheme
+import com.yasir.hisnalmuslim.core.designsystem.theme.LocalAppFonts
+import com.yasir.hisnalmuslim.core.designsystem.theme.appTopBarContainerColor
+import com.yasir.hisnalmuslim.core.designsystem.theme.groupedItemShape
+import com.yasir.hisnalmuslim.core.designsystem.theme.groupedTileContainerColor
 import com.yasir.hisnalmuslim.core.model.AppSettings
 import com.yasir.hisnalmuslim.core.model.Collection
 import com.yasir.hisnalmuslim.core.model.CollectionTitleLanguage
 import com.yasir.hisnalmuslim.core.model.Dhikr
+import com.yasir.hisnalmuslim.core.model.ThemeSettings
 import com.yasir.hisnalmuslim.core.model.displayTitle
 
 private val HomeTopRadius = 28.dp
-private val HomeInnerRadius = 8.dp
-private val HomeBottomRadius = 28.dp
 private val HomePaneMaxWidth = 600.dp
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -135,16 +137,6 @@ private fun HomeScreenContent(
     val listState = rememberLazyListState()
     val layoutDirection = LocalLayoutDirection.current
 
-    val collapseTarget by remember(listState) {
-        derivedStateOf {
-            when {
-                listState.firstVisibleItemIndex > 0 -> 1f
-                else -> (listState.firstVisibleItemScrollOffset / 160f).coerceIn(0f, 1f)
-            }
-        }
-    }
-    val collapseProgress by animateFloatAsState(targetValue = collapseTarget, label = "dailyReflectionCollapse")
-
     val topBarContainer = appTopBarContainerColor()
     val searchQuery = searchState?.query.orEmpty()
     val search = FloatingSearch(
@@ -183,7 +175,7 @@ private fun HomeScreenContent(
                     .fillMaxSize(),
                 contentAlignment = Alignment.TopCenter,
             ) {
-                if (showResults && searchState != null) {
+                if (showResults) {
                     val resultsPadding = mergePaddingValues(
                         listContentPadding,
                         WindowInsets.ime.asPaddingValues(),
@@ -206,44 +198,53 @@ private fun HomeScreenContent(
                         )
                     }
                 } else {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .widthIn(max = HomePaneMaxWidth),
-                    contentPadding = listContentPadding,
-                ) {
-                    uiState.dailyHighlight?.let { dhikr ->
-                        item {
-                            DailyReflectionTile(
-                                dhikr = dhikr,
-                                settings = uiState.settings,
-                                canShowAnother = uiState.canAdvanceDailyHighlight,
-                                collapseProgress = collapseProgress,
-                                onClick = { onOpenDhikr(dhikr) },
-                                onShowAnotherReflection = onShowAnotherReflection,
-                            )
+                    val collections = uiState.collections
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .widthIn(max = HomePaneMaxWidth),
+                        contentPadding = listContentPadding,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        uiState.dailyHighlight?.let { dhikr ->
+                            item(key = "daily_reflection", contentType = "daily_reflection") {
+                                DailyReflectionTile(
+                                    dhikr = dhikr,
+                                    settings = uiState.settings,
+                                    canShowAnother = uiState.canAdvanceDailyHighlight,
+                                    listState = listState,
+                                    onClick = { onOpenDhikr(dhikr) },
+                                    onShowAnotherReflection = onShowAnotherReflection,
+                                )
+                            }
+                            item(key = "daily_reflection_spacer", contentType = "spacer") {
+                                Spacer(Modifier.height(8.dp))
+                            }
                         }
-                        item { Spacer(Modifier.height(12.dp)) }
-                    }
 
-                    if (uiState.collections.isEmpty()) {
-                        item {
-                            EmptyStateCard(
-                                title = stringResource(R.string.home_empty_title),
-                                subtitle = stringResource(R.string.home_empty_subtitle),
-                            )
-                        }
-                    } else {
-                        item {
-                            HomeCollectionGroup(
-                                items = uiState.collections,
-                                settings = uiState.settings,
-                                onOpenCollection = onOpenCollection,
-                            )
+                        if (collections.isEmpty()) {
+                            item(key = "home_empty", contentType = "empty") {
+                                EmptyStateCard(
+                                    title = stringResource(R.string.home_empty_title),
+                                    subtitle = stringResource(R.string.home_empty_subtitle),
+                                )
+                            }
+                        } else {
+                            itemsIndexed(
+                                items = collections,
+                                key = { _, item -> item.id },
+                                contentType = { _, _ -> "collection" },
+                            ) { index, item ->
+                                HomeCollectionTile(
+                                    collection = item,
+                                    settings = uiState.settings,
+                                    shape = groupedItemShape(index, collections.size),
+                                    onClick = { onOpenCollection(item) },
+                                )
+                            }
                         }
                     }
-                }
                 }
             }
     }
@@ -254,10 +255,19 @@ private fun DailyReflectionTile(
     dhikr: Dhikr,
     settings: AppSettings,
     canShowAnother: Boolean,
-    collapseProgress: Float,
+    listState: LazyListState,
     onClick: () -> Unit,
     onShowAnotherReflection: () -> Unit,
 ) {
+    val collapseTarget by remember(listState) {
+        derivedStateOf {
+            when {
+                listState.firstVisibleItemIndex > 0 -> 1f
+                else -> (listState.firstVisibleItemScrollOffset / 160f).coerceIn(0f, 1f)
+            }
+        }
+    }
+    val collapseProgress by animateFloatAsState(targetValue = collapseTarget, label = "dailyReflectionCollapse")
     val compactPadding = 14.dp
     val expandedPadding = 20.dp
     val horizontalPadding = expandedPadding - ((expandedPadding - compactPadding) * collapseProgress)
@@ -369,24 +379,6 @@ private fun DailyReflectionTile(
 }
 
 @Composable
-private fun HomeCollectionGroup(
-    items: List<Collection>,
-    settings: AppSettings,
-    onOpenCollection: (Collection) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        items.forEachIndexed { index, item ->
-            HomeCollectionTile(
-                collection = item,
-                settings = settings,
-                shape = homeGroupShape(index, items.size),
-                onClick = { onOpenCollection(item) },
-            )
-        }
-    }
-}
-
-@Composable
 private fun HomeCollectionTile(
     collection: Collection,
     settings: AppSettings,
@@ -405,7 +397,7 @@ private fun HomeCollectionTile(
         MaterialTheme.typography.bodyLarge
     }
     Surface(
-        color = homeTileColor(),
+        color = groupedTileContainerColor(),
         shape = shape,
         modifier = Modifier
             .fillMaxWidth()
@@ -458,6 +450,10 @@ private fun HomeCollectionTile(
 /** The chapter's number in the book, in a small disc of the theme colour. */
 @Composable
 private fun ChapterBadge(number: Int, arabicDigits: Boolean) {
+    val locale = LocalConfiguration.current.locales[0]
+    val label = remember(number, arabicDigits, locale) {
+        if (arabicDigits) number.toArabicIndicDigits() else NumberFormat.getIntegerInstance(locale).format(number)
+    }
     Box(
         modifier = Modifier
             .size(30.dp)
@@ -481,7 +477,7 @@ private fun ChapterBadge(number: Int, arabicDigits: Boolean) {
             MaterialTheme.typography.labelMedium
         }
         Text(
-            text = if (arabicDigits) number.toArabicIndicDigits() else NumberFormat.getIntegerInstance().format(number),
+            text = label,
             style = style,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -491,39 +487,19 @@ private fun ChapterBadge(number: Int, arabicDigits: Boolean) {
 }
 
 /** ١٢٣ rather than 123; spelled out so it doesn't depend on the device's locale data. */
-private fun Int.toArabicIndicDigits(): String =
-    toString().map { c -> if (c in '0'..'9') '\u0660' + (c - '0') else c }.joinToString("")
-
-@Composable
-private fun homeTileColor(): Color {
-    return groupedTileContainerColor()
-}
-
-private fun homeGroupShape(index: Int, count: Int): RoundedCornerShape {
-    return when {
-        count == 1 -> RoundedCornerShape(HomeTopRadius)
-        index == 0 -> RoundedCornerShape(
-            topStart = HomeTopRadius,
-            topEnd = HomeTopRadius,
-            bottomStart = HomeInnerRadius,
-            bottomEnd = HomeInnerRadius,
-        )
-
-        index == count - 1 -> RoundedCornerShape(
-            topStart = HomeInnerRadius,
-            topEnd = HomeInnerRadius,
-            bottomStart = HomeBottomRadius,
-            bottomEnd = HomeBottomRadius,
-        )
-
-        else -> RoundedCornerShape(HomeInnerRadius)
+private fun Int.toArabicIndicDigits(): String {
+    val raw = toString()
+    val chars = CharArray(raw.length) { i ->
+        val c = raw[i]
+        if (c in '0'..'9') '\u0660' + (c - '0') else c
     }
+    return String(chars)
 }
 
 @Preview
 @Composable
 private fun HomeScreenPreview() {
-    HisnulMuslimTheme(settings = com.yasir.hisnalmuslim.core.model.AppSettings()) {
+    HisnulMuslimTheme(settings = ThemeSettings()) {
         HomeScreenContent(
             uiState = HomeUiState(
                 collections = listOf(
@@ -558,7 +534,6 @@ private fun HomeScreenPreview() {
                     notes = null,
                     sourceReference = "Abu Dawud",
                     orderIndex = 1,
-                    tags = listOf("morning"),
                 ),
             ),
             searchState = null,

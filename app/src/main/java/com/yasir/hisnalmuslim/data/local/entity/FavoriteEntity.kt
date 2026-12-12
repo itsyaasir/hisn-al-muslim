@@ -2,7 +2,6 @@ package com.yasir.hisnalmuslim.data.local.entity
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
-import androidx.room.Index
 
 @Entity(
     tableName = "favorites",
@@ -15,7 +14,6 @@ import androidx.room.Index
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index("dhikrId")],
 )
 data class FavoriteEntity(
     val dhikrId: Long,

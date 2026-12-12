@@ -85,8 +85,8 @@ class AdhkarWidgetReceiver : GlanceAppWidgetReceiver() {
 
 internal enum class WidgetShortcut(
     val collectionId: Long,
-    @StringRes val label: Int,
-    @DrawableRes val icon: Int,
+    @param:StringRes val label: Int,
+    @param:DrawableRes val icon: Int,
 ) {
     MORNING(collectionId = 1L, label = R.string.widget_morning, icon = R.drawable.ic_widget_morning),
     EVENING(collectionId = 2L, label = R.string.widget_evening, icon = R.drawable.ic_widget_evening),

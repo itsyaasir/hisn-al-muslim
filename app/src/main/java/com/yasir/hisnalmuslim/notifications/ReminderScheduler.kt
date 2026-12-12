@@ -100,7 +100,10 @@ class ReminderScheduler @Inject constructor(
             kind: ReminderKind,
         ) {
             val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
-            alarmManager.cancel(alarmPendingIntent(context, kind))
+            existingAlarmPendingIntent(context, kind)?.let { existing ->
+                alarmManager.cancel(existing)
+                existing.cancel()
+            }
             NotificationManagerCompat.from(context).cancel(kind.notificationId)
         }
 
@@ -132,15 +135,15 @@ class ReminderScheduler @Inject constructor(
             )
         }
 
-        private fun alarmPendingIntent(
+        private fun existingAlarmPendingIntent(
             context: Context,
             kind: ReminderKind,
-        ): PendingIntent {
+        ): PendingIntent? {
             return PendingIntent.getBroadcast(
                 context,
                 kind.requestCode,
                 ReminderContract.createAlarmIntent(context),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
             )
         }
 

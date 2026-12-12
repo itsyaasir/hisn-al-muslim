@@ -1,6 +1,6 @@
 package com.yasir.hisnalmuslim.feature.settings
 
-import com.yasir.hisnalmuslim.core.designsystem.AppIcons
+import com.yasir.hisnalmuslim.core.designsystem.component.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +29,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,16 +46,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.yasir.hisnalmuslim.R
-import com.yasir.hisnalmuslim.core.designsystem.FloatingIconButton
-import com.yasir.hisnalmuslim.core.designsystem.FloatingTopBarScaffold
-import com.yasir.hisnalmuslim.core.designsystem.appTopBarContainerColor
-import com.yasir.hisnalmuslim.core.designsystem.detailTopBarContainerColor
-import com.yasir.hisnalmuslim.core.designsystem.groupedTileContainerColor
-import com.yasir.hisnalmuslim.core.designsystem.mergePaddingValues
+import com.yasir.hisnalmuslim.core.designsystem.component.FloatingIconButton
+import com.yasir.hisnalmuslim.core.designsystem.component.FloatingTopBarScaffold
+import com.yasir.hisnalmuslim.core.designsystem.component.mergePaddingValues
+import com.yasir.hisnalmuslim.core.designsystem.theme.appTopBarContainerColor
+import com.yasir.hisnalmuslim.core.designsystem.theme.groupedItemShape
+import com.yasir.hisnalmuslim.core.designsystem.theme.groupedTileContainerColor
 
-internal val TopGroupRadius = 28.dp
-internal val InnerGroupRadius = 8.dp
-internal val BottomGroupRadius = 28.dp
 internal val PaneMaxWidth = 600.dp
 
 @Composable
@@ -69,11 +70,10 @@ internal fun SettingsSectionLabel(text: String) {
 internal fun SettingsPageScaffold(
     contentPadding: PaddingValues,
     title: String,
-    rootPage: Boolean = false,
     onBack: (() -> Unit)? = null,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
-    val topBarContainer = if (rootPage) appTopBarContainerColor() else detailTopBarContainerColor()
+    val topBarContainer = appTopBarContainerColor()
     val layoutDirection = LocalLayoutDirection.current
 
     FloatingTopBarScaffold(
@@ -170,7 +170,7 @@ internal fun SettingsSwitchTile(
                 thumbContent = {
                     if (checked) {
                         Icon(
-                            painter = painterResource(R.drawable.check),
+                            painter = painterResource(R.drawable.ic_check),
                             contentDescription = null,
                             modifier = Modifier.size(SwitchDefaults.IconSize),
                         )
@@ -292,10 +292,11 @@ internal fun SettingsSliderTile(
     subtitle: String,
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
-    valueLabel: String,
+    valueLabel: @Composable (Float) -> String,
     enabled: Boolean = true,
     onValueChange: (Float) -> Unit,
 ) {
+    var sliderValue by remember(value) { mutableFloatStateOf(value) }
     SettingsStaticTile(shape = shape) {
         Column(
             modifier = Modifier
@@ -324,7 +325,7 @@ internal fun SettingsSliderTile(
                     )
                 }
                 Text(
-                    text = valueLabel,
+                    text = valueLabel(sliderValue),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -335,8 +336,13 @@ internal fun SettingsSliderTile(
             ) {
                 Spacer(Modifier.width(40.dp))
                 Slider(
-                    value = value,
-                    onValueChange = onValueChange,
+                    value = sliderValue,
+                    onValueChange = { sliderValue = it },
+                    onValueChangeFinished = {
+                        if (sliderValue != value) {
+                            onValueChange(sliderValue)
+                        }
+                    },
                     enabled = enabled,
                     valueRange = valueRange,
                     modifier = Modifier.weight(1f),
@@ -444,46 +450,29 @@ internal fun SettingsIcon(imageVector: androidx.compose.ui.graphics.vector.Image
     )
 }
 
-internal fun settingsGroupShape(index: Int, count: Int): RoundedCornerShape {
-    return when {
-        count == 1 -> RoundedCornerShape(TopGroupRadius)
-        index == 0 -> RoundedCornerShape(
-            topStart = TopGroupRadius,
-            topEnd = TopGroupRadius,
-            bottomStart = InnerGroupRadius,
-            bottomEnd = InnerGroupRadius,
-        )
+internal fun settingsGroupShape(index: Int, count: Int): RoundedCornerShape =
+    groupedItemShape(index, count)
 
-        index == count - 1 -> RoundedCornerShape(
-            topStart = InnerGroupRadius,
-            topEnd = InnerGroupRadius,
-            bottomStart = BottomGroupRadius,
-            bottomEnd = BottomGroupRadius,
-        )
+private val ConnectedSingleShape = RoundedCornerShape(18.dp)
+private val ConnectedStartShape = RoundedCornerShape(
+    topStart = 18.dp,
+    bottomStart = 18.dp,
+    topEnd = 10.dp,
+    bottomEnd = 10.dp,
+)
+private val ConnectedMiddleShape = RoundedCornerShape(10.dp)
+private val ConnectedEndShape = RoundedCornerShape(
+    topStart = 10.dp,
+    bottomStart = 10.dp,
+    topEnd = 18.dp,
+    bottomEnd = 18.dp,
+)
 
-        else -> RoundedCornerShape(InnerGroupRadius)
-    }
-}
-
-internal fun connectedChoiceShape(index: Int, count: Int): RoundedCornerShape {
-    return when {
-        count == 1 -> RoundedCornerShape(18.dp)
-        index == 0 -> RoundedCornerShape(
-            topStart = 18.dp,
-            bottomStart = 18.dp,
-            topEnd = 10.dp,
-            bottomEnd = 10.dp,
-        )
-
-        index == count - 1 -> RoundedCornerShape(
-            topStart = 10.dp,
-            bottomStart = 10.dp,
-            topEnd = 18.dp,
-            bottomEnd = 18.dp,
-        )
-
-        else -> RoundedCornerShape(10.dp)
-    }
+internal fun connectedChoiceShape(index: Int, count: Int): RoundedCornerShape = when {
+    count <= 1 -> ConnectedSingleShape
+    index == 0 -> ConnectedStartShape
+    index == count - 1 -> ConnectedEndShape
+    else -> ConnectedMiddleShape
 }
 
 @Composable

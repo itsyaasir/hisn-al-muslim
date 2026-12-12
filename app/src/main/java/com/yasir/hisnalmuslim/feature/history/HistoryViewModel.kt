@@ -10,9 +10,12 @@ import com.yasir.hisnalmuslim.data.repository.DhikrRepository
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -30,12 +33,16 @@ class HistoryViewModel @Inject constructor(
     settingsRepository: SettingsRepository,
     private val timeProvider: TimeProvider,
 ) : ViewModel() {
+    private val groupedDays = repository.observeHistory()
+        .map { history -> groupHistoryByDay(history, now = timeProvider.now()) }
+        .flowOn(Dispatchers.Default)
+
     val uiState: StateFlow<HistoryUiState> = combine(
-        repository.observeHistory(),
+        groupedDays,
         settingsRepository.observeSettings(),
-    ) { history, settings ->
+    ) { days, settings ->
         HistoryUiState(
-            days = groupHistoryByDay(history, now = timeProvider.now()),
+            days = days,
             settings = settings,
         )
     }.stateIn(

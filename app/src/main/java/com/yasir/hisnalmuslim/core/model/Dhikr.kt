@@ -18,5 +18,4 @@ data class Dhikr(
     val sourceReference: String?,
     val sourceReferenceArabic: String? = null,
     val orderIndex: Int,
-    val tags: List<String>,
 )

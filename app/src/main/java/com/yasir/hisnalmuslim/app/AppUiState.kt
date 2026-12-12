@@ -1,11 +1,11 @@
 package com.yasir.hisnalmuslim.app
 
 import androidx.compose.runtime.Immutable
-import com.yasir.hisnalmuslim.core.model.AppSettings
+import com.yasir.hisnalmuslim.core.model.ThemeSettings
 
 @Immutable
 data class AppUiState(
     val isReady: Boolean = false,
-    val settings: AppSettings = AppSettings(),
+    val themeSettings: ThemeSettings = ThemeSettings(),
     val shouldPromptNotificationPermission: Boolean = false,
 )

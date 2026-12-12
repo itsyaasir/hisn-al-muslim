@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
                 onPromptHandled = appViewModel::markNotificationPermissionPrompted,
             )
             HisnulMuslimRoot(
-                appViewModel = appViewModel,
+                themeSettings = uiState.themeSettings,
                 pendingNotificationTarget = pendingNotificationTarget,
                 onPendingNotificationTargetConsumed = {
                     notificationOpenTarget.value = null

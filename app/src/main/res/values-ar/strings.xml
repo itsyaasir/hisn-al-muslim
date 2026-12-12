@@ -32,13 +32,9 @@
     <string name="home_empty_subtitle">لا تتوفر مجموعات أذكار في الوقت الحالي.</string>
 
     <!-- Search -->
-    <string name="search_title">البحث</string>
     <string name="search_placeholder">ابحث في الأذكار</string>
     <string name="search_clear">مسح البحث</string>
-    <string name="search_empty_title">ابدأ البحث</string>
-    <string name="search_empty_subtitle">ابحث في المجموعات والأذكار بالإنجليزية أو بالنطق اللاتيني أو بالعربية.</string>
     <string name="search_no_results_title">لا توجد نتائج</string>
-    <string name="search_no_results_subtitle">جرّب كلمات أقل أو مختلفة.</string>
     <string name="search_nothing_for">لا شيء يطابق «%1$s»</string>
     <string name="search_close">إغلاق البحث</string>
     <string name="search_scope_titles">العناوين</string>
@@ -87,8 +83,6 @@
     <string name="detail_clipboard_label">ذِكر</string>
     <string name="detail_share_reference">المصدر: %1$s</string>
     <string name="detail_transliteration">النطق اللاتيني</string>
-    <string name="detail_translation">الترجمة</string>
-    <string name="detail_reference">المصدر</string>
     <string name="detail_position">%1$d من %2$d</string>
     <string name="detail_counter_complete">اكتمل العدّ. اضغط للبدء من جديد</string>
     <string name="reader_meaning">المعنى</string>

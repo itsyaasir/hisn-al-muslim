@@ -114,14 +114,17 @@ class SearchIndex(
                     compareBy<IndexedField> { field -> tokens.count(field.normalized::contains) }
                         .thenByDescending { field -> field.field.ordinal },
                 ) ?: return@mapNotNull null
+                indexed.dhikr to best
+            }
+            .sortedWith(compareBy({ it.second.field.ordinal }, { it.first.collectionOrderIndex }, { it.first.orderIndex }))
+            .take(maxAdhkar)
+            .map { (dhikr, best) ->
                 DhikrMatch(
-                    dhikr = indexed.dhikr,
+                    dhikr = dhikr,
                     field = best.field,
                     snippet = buildSnippet(best, tokens),
                 )
             }
-            .sortedWith(compareBy({ it.field.ordinal }, { it.dhikr.collectionOrderIndex }, { it.dhikr.orderIndex }))
-            .take(maxAdhkar)
             .toList()
 
         return SearchResults(collections = collections, adhkar = adhkar)
@@ -133,39 +136,58 @@ class SearchIndex(
     }
 
     private fun buildSnippet(field: IndexedField, tokens: List<String>): Snippet {
-        val words = WORD.findAll(field.original).toList()
-        val matching = words.indices.filter { index ->
-            val normalizedWord = SearchNormalizer.normalize(words[index].value)
-            normalizedWord.isNotEmpty() && tokens.any { token ->
-                normalizedWord.contains(token) || token.contains(normalizedWord) && normalizedWord.length > 2
+        val original = field.original
+        val words = findWordRanges(original)
+        if (words.isEmpty()) {
+            return Snippet(original, emptyList(), field.field == MatchField.ARABIC)
+        }
+        val matching = ArrayList<Int>()
+        for (index in words.indices) {
+            val range = words[index]
+            val normalizedWord = SearchNormalizer.normalize(original.substring(range.first, range.last + 1))
+            if (normalizedWord.isNotEmpty() && tokens.any { token ->
+                    normalizedWord.contains(token) || (token.contains(normalizedWord) && normalizedWord.length > 2)
+                }
+            ) {
+                matching.add(index)
             }
         }
         val firstMatch = matching.firstOrNull() ?: 0
         val startWord = (firstMatch - CONTEXT_WORDS_BEFORE).coerceAtLeast(0)
         val endWord = (startWord + SNIPPET_WORDS).coerceAtMost(words.size)
-        if (words.isEmpty()) {
-            return Snippet(field.original, emptyList(), field.field == MatchField.ARABIC)
-        }
 
-        val startChar = words[startWord].range.first
-        val endChar = words[endWord - 1].range.last + 1
+        val startChar = words[startWord].first
+        val endChar = words[endWord - 1].last + 1
         val prefix = if (startWord > 0) "… " else ""
         val suffix = if (endWord < words.size) " …" else ""
-        val text = prefix + field.original.substring(startChar, endChar) + suffix
+        val text = prefix + original.substring(startChar, endChar) + suffix
+        val shift = prefix.length - startChar
         val highlights = matching
             .filter { it in startWord until endWord }
             .map { index ->
-                val range = words[index].range
-                val shift = prefix.length - startChar
+                val range = words[index]
                 (range.first + shift)..(range.last + shift)
             }
         return Snippet(text, highlights, field.field == MatchField.ARABIC)
+    }
+
+    private fun findWordRanges(text: String): List<IntRange> {
+        val ranges = ArrayList<IntRange>()
+        var i = 0
+        val len = text.length
+        while (i < len) {
+            while (i < len && text[i].isWhitespace()) i++
+            if (i >= len) break
+            val start = i
+            while (i < len && !text[i].isWhitespace()) i++
+            ranges.add(start until i)
+        }
+        return ranges
     }
 
     companion object {
         const val MAX_DHIKR_RESULTS = 100
         private const val CONTEXT_WORDS_BEFORE = 4
         private const val SNIPPET_WORDS = 22
-        private val WORD = Regex("\\S+")
     }
 }

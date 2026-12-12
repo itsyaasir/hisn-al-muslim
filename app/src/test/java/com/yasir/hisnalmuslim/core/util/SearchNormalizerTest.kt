@@ -36,5 +36,7 @@ class SearchNormalizerTest {
     fun collapsesWhitespaceIntoTokens() {
         assertEquals(listOf("morning", "remembrance"), SearchNormalizer.tokens("  Morning \n  remembrance "))
         assertTrue(SearchNormalizer.tokens("  ").isEmpty())
+        assertEquals("foo bar", SearchNormalizer.normalize("  foo - bar  "))
+        assertEquals("", SearchNormalizer.normalize(""))
     }
 }

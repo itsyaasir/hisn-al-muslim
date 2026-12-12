@@ -13,11 +13,14 @@ import com.yasir.hisnalmuslim.data.repository.SettingsRepository
 import com.yasir.hisnalmuslim.widget.DailyDhikrWidgetUpdater
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 @Immutable
 data class HomeUiState(
@@ -35,16 +38,20 @@ class HomeViewModel @Inject constructor(
     private val dailyDhikrWidgetUpdater: DailyDhikrWidgetUpdater,
 ) : ViewModel() {
 
+    private val dailyCandidates = repository.observeAllDhikrOrdered()
+        .map(DailyDhikr::candidates)
+        .flowOn(Dispatchers.Default)
+
     val uiState: StateFlow<HomeUiState> = combine(
         repository.observeCollections(),
-        repository.observeAllDhikrOrdered(),
+        dailyCandidates,
         settingsRepository.observeDailyReflectionOffset(),
         settingsRepository.observeSettings(),
-    ) { collections, allDhikr, dailyReflectionOffset, settings ->
+    ) { collections, candidates, dailyReflectionOffset, settings ->
         HomeUiState(
             collections = collections,
-            dailyHighlight = DailyDhikr.pick(allDhikr, timeProvider.now(), dailyReflectionOffset),
-            canAdvanceDailyHighlight = DailyDhikr.candidates(allDhikr).size > 1,
+            dailyHighlight = DailyDhikr.pickFromCandidates(candidates, timeProvider.now(), dailyReflectionOffset),
+            canAdvanceDailyHighlight = candidates.size > 1,
             settings = settings,
         )
     }.stateIn(

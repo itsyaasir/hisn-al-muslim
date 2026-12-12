@@ -45,8 +45,14 @@ object DailyDhikr {
         nowMillis: Long,
         offset: Long,
         zone: TimeZone = TimeZone.getDefault(),
+    ): Dhikr? = pickFromCandidates(candidates(items), nowMillis, offset, zone)
+
+    fun pickFromCandidates(
+        pool: List<Dhikr>,
+        nowMillis: Long,
+        offset: Long,
+        zone: TimeZone = TimeZone.getDefault(),
     ): Dhikr? {
-        val pool = candidates(items)
         if (pool.isEmpty()) return null
         val index = Math.floorMod(localEpochDay(nowMillis, zone) + offset, pool.size.toLong()).toInt()
         return pool[index]

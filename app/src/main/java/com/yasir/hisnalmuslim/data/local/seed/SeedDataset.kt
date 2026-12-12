@@ -33,5 +33,4 @@ data class SeedDhikr(
     val sourceReference: String? = null,
     val sourceReferenceArabic: String? = null,
     val orderIndex: Int,
-    val tags: List<String> = emptyList(),
 )

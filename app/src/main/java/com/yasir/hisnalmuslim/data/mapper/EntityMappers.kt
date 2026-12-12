@@ -5,14 +5,13 @@ import com.yasir.hisnalmuslim.core.model.DhikrProgress
 import com.yasir.hisnalmuslim.core.model.HistoryEntry
 import com.yasir.hisnalmuslim.core.model.Collection
 import com.yasir.hisnalmuslim.data.local.entity.DhikrEntity
-import com.yasir.hisnalmuslim.data.local.entity.DhikrRow
-import com.yasir.hisnalmuslim.data.local.entity.CollectionRow
-import com.yasir.hisnalmuslim.data.local.entity.HistoryRow
 import com.yasir.hisnalmuslim.data.local.entity.ProgressEntity
-import com.yasir.hisnalmuslim.data.local.seed.SeedDhikr
+import com.yasir.hisnalmuslim.data.local.model.CollectionRow
+import com.yasir.hisnalmuslim.data.local.model.HistoryRow
 import com.yasir.hisnalmuslim.data.local.seed.SeedCollection
+import com.yasir.hisnalmuslim.data.local.seed.SeedDhikr
 
-fun DhikrRow.toModel(): Dhikr = Dhikr(
+fun DhikrEntity.toModel(): Dhikr = Dhikr(
     id = id,
     collectionId = collectionId,
     collectionTitle = collectionTitle,
@@ -27,7 +26,6 @@ fun DhikrRow.toModel(): Dhikr = Dhikr(
     sourceReference = sourceReference,
     sourceReferenceArabic = sourceReferenceArabic,
     orderIndex = orderIndex,
-    tags = tags,
 )
 
 fun CollectionRow.toModel(): Collection = Collection(
@@ -64,7 +62,6 @@ fun SeedDhikr.toEntity(
     sourceReference = sourceReference,
     sourceReferenceArabic = sourceReferenceArabic,
     orderIndex = orderIndex,
-    tags = tags,
 )
 
 fun HistoryRow.toModel(): HistoryEntry = HistoryEntry(

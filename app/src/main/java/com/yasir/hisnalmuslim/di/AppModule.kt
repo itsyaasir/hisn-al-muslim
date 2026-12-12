@@ -27,7 +27,7 @@ private val Context.settingsDataStore: DataStore<Preferences> by preferencesData
 
 @Module
 @InstallIn(SingletonComponent::class)
-object AppProvidesModule {
+object AppModule {
 
     @Provides
     @Singleton
@@ -38,7 +38,7 @@ object AppProvidesModule {
             context,
             HisnulMuslimDatabase::class.java,
             "hisnul_muslim.db",
-        ).fallbackToDestructiveMigration(dropAllTables = true).build()
+        ).fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true).build()
     }
 
     @Provides

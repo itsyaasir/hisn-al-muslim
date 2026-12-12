@@ -2,7 +2,6 @@ package com.yasir.hisnalmuslim.navigation
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -34,14 +33,14 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.yasir.hisnalmuslim.core.designsystem.LocalMotionPreferences
-import com.yasir.hisnalmuslim.core.designsystem.LocalTabPageOffset
+import com.yasir.hisnalmuslim.core.designsystem.component.LocalTabPageOffset
+import com.yasir.hisnalmuslim.core.designsystem.theme.LocalMotionPreferences
 import com.yasir.hisnalmuslim.core.model.Collection
 import com.yasir.hisnalmuslim.core.model.Dhikr
-import com.yasir.hisnalmuslim.feature.adhkardetail.DhikrDetailScreen
 import com.yasir.hisnalmuslim.feature.favorites.FavoritesScreen
 import com.yasir.hisnalmuslim.feature.history.HistoryScreen
 import com.yasir.hisnalmuslim.feature.home.HomeScreen
+import com.yasir.hisnalmuslim.feature.reader.ReaderScreen
 import com.yasir.hisnalmuslim.feature.settings.SettingsScreen
 import com.yasir.hisnalmuslim.notifications.NotificationOpenTarget
 import kotlinx.coroutines.launch
@@ -63,24 +62,25 @@ fun HisnulMuslimNavHost(
     var settingsResetSignal by remember { mutableIntStateOf(0) }
     // Search opens in place on Home; the navigation pill hides while it is open, as in Duet.
     var homeSearchActive by rememberSaveable { mutableStateOf(false) }
-    val entryDecorators = listOf<NavEntryDecorator<AppDestination>>(
-        rememberSaveableStateHolderNavEntryDecorator<AppDestination>(),
-        rememberViewModelStoreNavEntryDecorator<AppDestination>(viewModelStoreOwner),
-    )
+    val saveableDecorator = rememberSaveableStateHolderNavEntryDecorator<AppDestination>()
+    val viewModelDecorator = rememberViewModelStoreNavEntryDecorator<AppDestination>(viewModelStoreOwner)
+    val entryDecorators = remember(saveableDecorator, viewModelDecorator) {
+        listOf<NavEntryDecorator<AppDestination>>(saveableDecorator, viewModelDecorator)
+    }
 
     // The four tabs are pages of one pager that lives in the Home entry. The state sits up
     // here so the navigation pill can drive it and it survives a trip to the reader.
     val tabs = TopLevelDestination.entries
     val pagerState = rememberPagerState { tabs.size }
     val scope = rememberCoroutineScope()
-    val tabSlide = motionPreferences.tabSlide<Float>()
+    val tabSlide = remember(motionPreferences) { motionPreferences.tabSlide<Float>() }
 
     LaunchedEffect(pendingNotificationTarget) {
         val target = pendingNotificationTarget ?: return@LaunchedEffect
         backStack.clear()
         backStack.add(AppDestination.Home)
         backStack.add(
-            AppDestination.DhikrDetail(
+            AppDestination.Reader(
                 dhikrId = target.dhikrId,
                 collectionId = target.collectionId,
             ),
@@ -88,13 +88,17 @@ fun HisnulMuslimNavHost(
         onPendingNotificationTargetConsumed()
     }
 
-    val openDhikr: (Dhikr) -> Unit = { dhikr ->
-        backStack.add(AppDestination.DhikrDetail(dhikrId = dhikr.id, collectionId = dhikr.collectionId))
+    val openDhikr: (Dhikr) -> Unit = remember(backStack) {
+        { dhikr ->
+            backStack.add(AppDestination.Reader(dhikrId = dhikr.id, collectionId = dhikr.collectionId))
+        }
     }
-    val openCollection: (Collection) -> Unit = { collection ->
-        backStack.add(
-            AppDestination.DhikrDetail(dhikrId = collection.firstDhikrId, collectionId = collection.id),
-        )
+    val openCollection: (Collection) -> Unit = remember(backStack) {
+        { collection ->
+            backStack.add(
+                AppDestination.Reader(dhikrId = collection.firstDhikrId, collectionId = collection.id),
+            )
+        }
     }
 
     Scaffold(
@@ -121,64 +125,55 @@ fun HisnulMuslimNavHost(
             )
         },
     ) { innerPadding ->
-        SharedTransitionLayout {
-            NavDisplay(
-                backStack = backStack,
-                modifier = Modifier.fillMaxSize(),
-                onBack = { backStack.onBack(activity::finish) },
-                entryDecorators = entryDecorators,
-                transitionSpec = {
-                    fadeIn(animationSpec = motionPreferences.expressiveFastEffect())
-                        .togetherWith(fadeOut(animationSpec = motionPreferences.expressiveFastEffect()))
-                },
-                popTransitionSpec = {
-                    fadeIn(animationSpec = motionPreferences.expressiveFastEffect())
-                        .togetherWith(fadeOut(animationSpec = motionPreferences.expressiveFastEffect()))
-                },
-                predictivePopTransitionSpec = { _ ->
-                    fadeIn(animationSpec = motionPreferences.expressiveFastEffect())
-                        .togetherWith(fadeOut(animationSpec = motionPreferences.expressiveFastEffect()))
-                },
-                entryProvider = entryProvider<AppDestination> {
-                    entry<AppDestination.Home> { _ ->
-                        // Back from another tab returns to Home, as it did when tabs were
-                        // separate destinations.
-                        val onFirstTab by remember { derivedStateOf { pagerState.currentPage == 0 } }
-                        BackHandler(enabled = !onFirstTab) {
+        NavDisplay(
+            backStack = backStack,
+            modifier = Modifier.fillMaxSize(),
+            onBack = { backStack.onBack(activity::finish) },
+            entryDecorators = entryDecorators,
+            transitionSpec = {
+                fadeIn(animationSpec = motionPreferences.expressiveFastEffect())
+                    .togetherWith(fadeOut(animationSpec = motionPreferences.expressiveFastEffect()))
+            },
+            popTransitionSpec = {
+                fadeIn(animationSpec = motionPreferences.expressiveFastEffect())
+                    .togetherWith(fadeOut(animationSpec = motionPreferences.expressiveFastEffect()))
+            },
+            predictivePopTransitionSpec = { _ ->
+                fadeIn(animationSpec = motionPreferences.expressiveFastEffect())
+                    .togetherWith(fadeOut(animationSpec = motionPreferences.expressiveFastEffect()))
+            },
+            entryProvider = entryProvider<AppDestination> {
+                entry<AppDestination.Home> { _ ->
+                    // Back from another tab returns to Home, as it did when tabs were
+                    // separate destinations.
+                    val onFirstTab by remember { derivedStateOf { pagerState.currentPage == 0 } }
+                    BackHandler(enabled = !onFirstTab) {
+                        scope.launch { pagerState.animateScrollToPage(0, animationSpec = tabSlide) }
+                    }
+                    TabPager(
+                        pagerState = pagerState,
+                        contentPadding = innerPadding,
+                        homeSearchActive = homeSearchActive,
+                        onHomeSearchActiveChange = { homeSearchActive = it },
+                        onOpenDhikr = openDhikr,
+                        onOpenCollection = openCollection,
+                        snackbarHostState = snackbarHostState,
+                        settingsResetSignal = settingsResetSignal,
+                        onBrowseCollections = {
                             scope.launch { pagerState.animateScrollToPage(0, animationSpec = tabSlide) }
-                        }
-                        TabPager(
-                            pagerState = pagerState,
-                            contentPadding = innerPadding,
-                            homeSearchActive = homeSearchActive,
-                            onHomeSearchActiveChange = { homeSearchActive = it },
-                            onOpenDhikr = openDhikr,
-                            onOpenCollection = openCollection,
-                            snackbarHostState = snackbarHostState,
-                            settingsResetSignal = settingsResetSignal,
-                            onBrowseCollections = {
-                                scope.launch { pagerState.animateScrollToPage(0, animationSpec = tabSlide) }
-                            },
-                        )
-                    }
-                    entry<AppDestination.DhikrDetail> { destination ->
-                        DhikrDetailScreen(
-                            dhikrId = destination.dhikrId,
-                            collectionId = destination.collectionId,
-                            contentPadding = innerPadding,
-                            onBack = { backStack.onBack(activity::finish) },
-                        )
-                    }
-                    // Search now opens in place on Home, and tabs are pages of the pager. A
-                    // back stack restored from an older build may still hold these keys:
-                    // drop them rather than fail.
-                    entry<AppDestination.Search> { _ -> DropStaleEntry(backStack, AppDestination.Search) }
-                    entry<AppDestination.History> { _ -> DropStaleEntry(backStack, AppDestination.History) }
-                    entry<AppDestination.Favorites> { _ -> DropStaleEntry(backStack, AppDestination.Favorites) }
-                    entry<AppDestination.Settings> { _ -> DropStaleEntry(backStack, AppDestination.Settings) }
-                },
-            )
-        }
+                        },
+                    )
+                }
+                entry<AppDestination.Reader> { destination ->
+                    ReaderScreen(
+                        dhikrId = destination.dhikrId,
+                        collectionId = destination.collectionId,
+                        contentPadding = innerPadding,
+                        onBack = { backStack.onBack(activity::finish) },
+                    )
+                }
+            },
+        )
     }
 }
 
@@ -246,14 +241,6 @@ private fun PagerState.scrubTo(position: Float) {
     val clamped = position.coerceIn(0f, (pageCount - 1).toFloat())
     val page = floor(clamped + 0.5f).toInt().coerceIn(0, pageCount - 1)
     requestScrollToPage(page, pageOffsetFraction = clamped - page)
-}
-
-@Composable
-private fun DropStaleEntry(backStack: MutableList<AppDestination>, key: AppDestination) {
-    LaunchedEffect(key) {
-        backStack.remove(key)
-        if (backStack.isEmpty()) backStack.add(AppDestination.Home)
-    }
 }
 
 private fun MutableList<AppDestination>.onBack(finish: () -> Unit) {

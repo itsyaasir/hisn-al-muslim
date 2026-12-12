@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.yasir.hisnalmuslim.core.model.AppSettings
 import com.yasir.hisnalmuslim.core.model.ArabicFontFamily
 import com.yasir.hisnalmuslim.core.model.CollectionTitleLanguage
-import com.yasir.hisnalmuslim.core.model.DefaultThemeSeedColor
 import com.yasir.hisnalmuslim.core.model.RepeatableReminderPattern
 import com.yasir.hisnalmuslim.core.model.ReminderKind
 import com.yasir.hisnalmuslim.core.model.ThemeMode
@@ -35,12 +34,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setDynamicColor(enabled: Boolean) {
-        viewModelScope.launch {
-            repository.setDynamicColor(enabled)
-            if (enabled) {
-                repository.setThemeSeedColor(DefaultThemeSeedColor)
-            }
-        }
+        viewModelScope.launch { repository.setDynamicColor(enabled) }
     }
 
     fun setPureBlackTheme(enabled: Boolean) {
@@ -48,10 +42,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setThemeSeedColor(color: Long) {
-        viewModelScope.launch {
-            repository.setDynamicColor(false)
-            repository.setThemeSeedColor(color)
-        }
+        viewModelScope.launch { repository.setThemeSeedColor(color) }
     }
 
     fun setFontScale(scale: Float) {

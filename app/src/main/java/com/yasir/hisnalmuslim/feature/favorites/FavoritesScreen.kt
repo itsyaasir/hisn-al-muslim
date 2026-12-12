@@ -1,8 +1,7 @@
 package com.yasir.hisnalmuslim.feature.favorites
 
-import com.yasir.hisnalmuslim.core.designsystem.AppIcons
+import com.yasir.hisnalmuslim.core.designsystem.component.AppIcons
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,14 +48,15 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasir.hisnalmuslim.R
-import com.yasir.hisnalmuslim.core.designsystem.ContentDirection
-import com.yasir.hisnalmuslim.core.designsystem.EmptyStatePage
-import com.yasir.hisnalmuslim.core.designsystem.LocalAppFonts
-import com.yasir.hisnalmuslim.core.designsystem.LocalMotionPreferences
-import com.yasir.hisnalmuslim.core.designsystem.FloatingTopBarScaffold
-import com.yasir.hisnalmuslim.core.designsystem.appTopBarContainerColor
-import com.yasir.hisnalmuslim.core.designsystem.groupedTileContainerColor
-import com.yasir.hisnalmuslim.core.designsystem.mergePaddingValues
+import com.yasir.hisnalmuslim.core.designsystem.component.ContentDirection
+import com.yasir.hisnalmuslim.core.designsystem.component.EmptyStatePage
+import com.yasir.hisnalmuslim.core.designsystem.component.FloatingTopBarScaffold
+import com.yasir.hisnalmuslim.core.designsystem.component.mergePaddingValues
+import com.yasir.hisnalmuslim.core.designsystem.theme.LocalAppFonts
+import com.yasir.hisnalmuslim.core.designsystem.theme.LocalMotionPreferences
+import com.yasir.hisnalmuslim.core.designsystem.theme.appTopBarContainerColor
+import com.yasir.hisnalmuslim.core.designsystem.theme.groupedItemShape
+import com.yasir.hisnalmuslim.core.designsystem.theme.groupedTileContainerColor
 import com.yasir.hisnalmuslim.core.model.AppSettings
 import com.yasir.hisnalmuslim.core.model.CollectionTitleLanguage
 import com.yasir.hisnalmuslim.core.model.Dhikr
@@ -117,16 +117,16 @@ fun FavoritesScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .widthIn(max = 840.dp)
-                    .background(topBarContainer),
+                    .widthIn(max = 840.dp),
                 contentPadding = listContentPadding,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 itemsIndexed(
                     items = favorites,
                     key = { _, item -> item.id },
+                    contentType = { _, _ -> "favorite" },
                 ) { index, item ->
-                    val shape = favoriteGroupShape(index, favorites.size)
+                    val shape = groupedItemShape(index, favorites.size)
                     val dismissState = rememberFavoriteDismissState(dhikrId = item.id)
                     LaunchedEffect(dismissState.currentValue, item.id) {
                         if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart) {
@@ -295,30 +295,5 @@ private fun FavoriteDhikrTile(
                 }
             }
         }
-    }
-}
-
-private val FavoritesTopRadius = 28.dp
-private val FavoritesInnerRadius = 8.dp
-private val FavoritesBottomRadius = 28.dp
-
-private fun favoriteGroupShape(index: Int, count: Int): RoundedCornerShape {
-    return when {
-        count == 1 -> RoundedCornerShape(FavoritesTopRadius)
-        index == 0 -> RoundedCornerShape(
-            topStart = FavoritesTopRadius,
-            topEnd = FavoritesTopRadius,
-            bottomStart = FavoritesInnerRadius,
-            bottomEnd = FavoritesInnerRadius,
-        )
-
-        index == count - 1 -> RoundedCornerShape(
-            topStart = FavoritesInnerRadius,
-            topEnd = FavoritesInnerRadius,
-            bottomStart = FavoritesBottomRadius,
-            bottomEnd = FavoritesBottomRadius,
-        )
-
-        else -> RoundedCornerShape(FavoritesInnerRadius)
     }
 }

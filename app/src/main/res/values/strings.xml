@@ -32,13 +32,9 @@
     <string name="home_empty_subtitle">No remembrance collections are available right now.</string>
 
     <!-- Search -->
-    <string name="search_title">Search</string>
     <string name="search_placeholder">Search adhkar</string>
     <string name="search_clear">Clear search</string>
-    <string name="search_empty_title">Start searching</string>
-    <string name="search_empty_subtitle">Search collections and adhkar in English, transliteration or Arabic.</string>
     <string name="search_no_results_title">No matches yet</string>
-    <string name="search_no_results_subtitle">Try fewer or different words.</string>
     <string name="search_nothing_for">Nothing for “%1$s”</string>
     <string name="search_close">Close search</string>
     <string name="search_scope_titles">Titles</string>
@@ -83,8 +79,6 @@
     <string name="detail_clipboard_label">Dhikr</string>
     <string name="detail_share_reference">Reference: %1$s</string>
     <string name="detail_transliteration">Transliteration</string>
-    <string name="detail_translation">Translation</string>
-    <string name="detail_reference">Reference</string>
     <string name="detail_position">%1$d of %2$d</string>
     <string name="detail_counter_complete">Count complete. Tap to start again</string>
     <string name="reader_meaning">Meaning</string>
