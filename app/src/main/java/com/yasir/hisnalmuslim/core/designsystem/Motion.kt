@@ -24,6 +24,22 @@ data class MotionPreferences(
         }
     }
 
+    /**
+     * Sliding between tabs. Measured from Claude Duet: a critically damped spring that covers
+     * about 40% of the way in the first 80ms and settles in about a third of a second, with no
+     * overshoot (which would show the next page's edge at the first and last tab).
+     */
+    fun <T> tabSlide(): FiniteAnimationSpec<T> {
+        return if (animationsEnabled) {
+            spring(
+                dampingRatio = 1f,
+                stiffness = 300f,
+            )
+        } else {
+            snap()
+        }
+    }
+
     fun <T> expressiveFastEffect(): FiniteAnimationSpec<T> {
         return if (animationsEnabled) {
             spring(

@@ -1,14 +1,13 @@
 package com.yasir.hisnalmuslim.feature.favorites
 
+import com.yasir.hisnalmuslim.core.designsystem.AppIcons
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -18,13 +17,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -33,20 +29,17 @@ import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -60,7 +53,7 @@ import com.yasir.hisnalmuslim.core.designsystem.ContentDirection
 import com.yasir.hisnalmuslim.core.designsystem.EmptyStateCard
 import com.yasir.hisnalmuslim.core.designsystem.LocalAppFonts
 import com.yasir.hisnalmuslim.core.designsystem.LocalMotionPreferences
-import com.yasir.hisnalmuslim.core.designsystem.appTopBarColors
+import com.yasir.hisnalmuslim.core.designsystem.FloatingTopBarScaffold
 import com.yasir.hisnalmuslim.core.designsystem.appTopBarContainerColor
 import com.yasir.hisnalmuslim.core.designsystem.groupedTileContainerColor
 import com.yasir.hisnalmuslim.core.designsystem.mergePaddingValues
@@ -79,10 +72,8 @@ fun FavoritesScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val favorites = uiState.favorites
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val layoutDirection = LocalLayoutDirection.current
     val topBarContainer = appTopBarContainerColor()
-    val topBarTitleFont = LocalAppFonts.current.topBarTitle
     var pendingRemovedFavorite by remember { mutableStateOf<Dhikr?>(null) }
     val removedMessage = stringResource(R.string.favorites_removed_message)
     val undoLabel = stringResource(R.string.favorites_undo)
@@ -102,42 +93,13 @@ fun FavoritesScreen(
         pendingRemovedFavorite = null
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(topBarContainer),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        Scaffold(
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-            containerColor = topBarContainer,
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = stringResource(R.string.favorites_title),
-                            style = MaterialTheme.typography.headlineLarge.copy(
-                                fontSize = MaterialTheme.typography.headlineLarge.fontSize,
-                                lineHeight = MaterialTheme.typography.headlineLarge.lineHeight,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                                fontFamily = topBarTitleFont,
-                            ),
-                            modifier = Modifier
-                                .padding(top = contentPadding.calculateTopPadding())
-                                .padding(vertical = 14.dp),
-                        )
-                    },
-                    subtitle = {},
-                    titleHorizontalAlignment = Alignment.CenterHorizontally,
-                    scrollBehavior = scrollBehavior,
-                    windowInsets = WindowInsets(),
-                    colors = appTopBarColors(),
-                )
-            },
-        ) { innerPadding ->
-            val listInsets = mergePaddingValues(innerPadding, contentPadding, layoutDirection)
+    FloatingTopBarScaffold(
+        contentPadding = contentPadding,
+        title = stringResource(R.string.favorites_title),
+        containerColor = topBarContainer,
+    ) { innerPadding ->
             val listContentPadding = mergePaddingValues(
-                listInsets,
+                innerPadding,
                 PaddingValues(horizontal = 20.dp, vertical = 16.dp),
                 layoutDirection,
             )
@@ -191,7 +153,6 @@ fun FavoritesScreen(
                     }
                 }
             }
-        }
     }
 }
 
@@ -250,7 +211,7 @@ private fun FavoriteDismissBackground(
                     color = MaterialTheme.colorScheme.onErrorContainer,
                 )
                 Icon(
-                    imageVector = Icons.Outlined.Delete,
+                    imageVector = AppIcons.Delete,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onErrorContainer,
                     modifier = Modifier

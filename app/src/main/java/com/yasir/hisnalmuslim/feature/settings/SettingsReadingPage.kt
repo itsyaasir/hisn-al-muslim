@@ -1,5 +1,6 @@
 package com.yasir.hisnalmuslim.feature.settings
 
+import com.yasir.hisnalmuslim.core.designsystem.AppIcons
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,11 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.TextFields
-import androidx.compose.material.icons.outlined.Translate
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -28,7 +24,6 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.material.icons.outlined.SkipNext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -116,14 +111,14 @@ internal fun SettingsReadingPage(
             SettingsGroup {
                 SettingsNavigationTile(
                     shape = settingsGroupShape(0, 2),
-                    icon = { SettingsIcon(Icons.AutoMirrored.Outlined.MenuBook) },
+                    icon = { SettingsIcon(AppIcons.Read) },
                     title = stringResource(R.string.settings_arabic_font_title),
                     subtitle = settings.arabicFontFamily.label(),
                     onClick = ::openArabicFontSheet,
                 )
                 SettingsSliderTile(
                     shape = settingsGroupShape(1, 2),
-                    icon = { SettingsIcon(Icons.Outlined.TextFields) },
+                    icon = { SettingsIcon(AppIcons.TextSize) },
                     title = stringResource(R.string.settings_arabic_text_size_title),
                     subtitle = stringResource(R.string.settings_arabic_text_size_summary),
                     value = settings.arabicFontScale,
@@ -146,7 +141,7 @@ internal fun SettingsReadingPage(
             SettingsGroup {
                 SettingsSwitchTile(
                     shape = settingsGroupShape(0, 2),
-                    icon = { SettingsIcon(Icons.Outlined.Translate) },
+                    icon = { SettingsIcon(AppIcons.Translate) },
                     title = stringResource(R.string.settings_transliteration_title),
                     subtitle = stringResource(R.string.settings_transliteration_summary),
                     checked = settings.showTransliteration,
@@ -154,7 +149,7 @@ internal fun SettingsReadingPage(
                 )
                 SettingsSliderTile(
                     shape = settingsGroupShape(1, 2),
-                    icon = { SettingsIcon(Icons.Outlined.Translate) },
+                    icon = { SettingsIcon(AppIcons.Translate) },
                     title = stringResource(R.string.settings_transliteration_size_title),
                     subtitle = stringResource(R.string.settings_transliteration_size_summary),
                     value = settings.transliterationFontScale,
@@ -178,7 +173,7 @@ internal fun SettingsReadingPage(
             SettingsGroup {
                 SettingsSwitchTile(
                     shape = settingsGroupShape(0, 2),
-                    icon = { SettingsIcon(Icons.Outlined.Translate) },
+                    icon = { SettingsIcon(AppIcons.Translate) },
                     title = stringResource(R.string.settings_translation_title),
                     subtitle = stringResource(R.string.settings_translation_summary),
                     checked = settings.showTranslation,
@@ -186,7 +181,7 @@ internal fun SettingsReadingPage(
                 )
                 SettingsSliderTile(
                     shape = settingsGroupShape(1, 2),
-                    icon = { SettingsIcon(Icons.Outlined.Translate) },
+                    icon = { SettingsIcon(AppIcons.Translate) },
                     title = stringResource(R.string.settings_translation_size_title),
                     subtitle = stringResource(R.string.settings_translation_size_summary),
                     value = settings.translationFontScale,
@@ -210,7 +205,7 @@ internal fun SettingsReadingPage(
             SettingsGroup {
                 SettingsSwitchTile(
                     shape = settingsGroupShape(0, 1),
-                    icon = { SettingsIcon(Icons.Outlined.Visibility) },
+                    icon = { SettingsIcon(AppIcons.Visibility) },
                     title = stringResource(R.string.settings_reference_title),
                     subtitle = stringResource(R.string.settings_reference_summary),
                     checked = settings.showReference,
@@ -231,7 +226,7 @@ internal fun SettingsReadingPage(
             SettingsGroup {
                 SettingsSwitchTile(
                     shape = settingsGroupShape(0, 1),
-                    icon = { SettingsIcon(Icons.Outlined.SkipNext) },
+                    icon = { SettingsIcon(AppIcons.Next) },
                     title = stringResource(R.string.settings_auto_advance_title),
                     subtitle = stringResource(R.string.settings_auto_advance_summary),
                     checked = settings.autoAdvanceAfterCount,
@@ -327,7 +322,7 @@ internal fun SettingsCollectionTitleLanguageTile(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SettingsIcon(Icons.AutoMirrored.Outlined.MenuBook)
+                SettingsIcon(AppIcons.Read)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = stringResource(R.string.settings_collection_titles_title),

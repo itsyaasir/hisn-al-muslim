@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +30,7 @@ internal enum class SettingsPage {
 fun SettingsScreen(
     contentPadding: PaddingValues,
     resetToMainSignal: Int = 0,
+    isActivePage: Boolean = true,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -42,6 +44,12 @@ fun SettingsScreen(
         if (resetToMainSignal > 0) {
             currentPage = SettingsPage.Main
         }
+    }
+
+    // System back on a sub-page returns to the main Settings page, but only while Settings is
+    // the tab on screen (the tab pager keeps it composed behind the others).
+    BackHandler(enabled = isActivePage && currentPage != SettingsPage.Main) {
+        currentPage = SettingsPage.Main
     }
 
     fun navigateTo(page: SettingsPage) {

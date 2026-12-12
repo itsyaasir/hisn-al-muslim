@@ -20,6 +20,7 @@
     <!-- Top-level navigation bar -->
     <string name="nav_home">Home</string>
     <string name="nav_favorites">Favorites</string>
+    <string name="nav_history">History</string>
     <string name="nav_settings">Settings</string>
 
     <!-- Home -->
@@ -52,6 +53,16 @@
     <string name="favorites_removed_message">Removed from favorites</string>
     <string name="favorites_undo">Undo</string>
     <string name="favorites_delete">Delete</string>
+    <string name="history_title">History</string>
+    <string name="history_empty_title">Nothing read yet</string>
+    <string name="history_empty_subtitle">Collections you open show up here, so you can pick up where you left off.</string>
+    <string name="history_today">Today</string>
+    <string name="history_yesterday">Yesterday</string>
+    <string name="history_position">%1$d of %2$d</string>
+    <string name="history_removed_message">Removed from history</string>
+    <string name="history_clear">Clear history</string>
+    <string name="history_clear_message">Remove every collection from your reading history?</string>
+    <string name="history_clear_confirm">Clear</string>
 
     <!-- Dhikr detail -->
     <string name="detail_not_found_title">Dhikr not found</string>

@@ -11,6 +11,9 @@ sealed interface AppDestination : NavKey {
     object Search : AppDestination
 
     @Serializable
+    object History : AppDestination
+
+    @Serializable
     object Favorites : AppDestination
 
     @Serializable

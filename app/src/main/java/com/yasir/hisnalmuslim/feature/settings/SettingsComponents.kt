@@ -1,17 +1,14 @@
 package com.yasir.hisnalmuslim.feature.settings
 
-import androidx.compose.foundation.background
+import com.yasir.hisnalmuslim.core.designsystem.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,25 +17,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBackIos
-import androidx.compose.material.icons.automirrored.outlined.ArrowForwardIos
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Alignment
@@ -46,21 +35,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.yasir.hisnalmuslim.R
+import com.yasir.hisnalmuslim.core.designsystem.FloatingIconButton
+import com.yasir.hisnalmuslim.core.designsystem.FloatingTopBarScaffold
 import com.yasir.hisnalmuslim.core.designsystem.appTopBarContainerColor
-import com.yasir.hisnalmuslim.core.designsystem.appTopBarColors
 import com.yasir.hisnalmuslim.core.designsystem.detailTopBarContainerColor
-import com.yasir.hisnalmuslim.core.designsystem.detailTopBarColors
 import com.yasir.hisnalmuslim.core.designsystem.groupedTileContainerColor
-import com.yasir.hisnalmuslim.core.designsystem.LocalAppFonts
 import com.yasir.hisnalmuslim.core.designsystem.mergePaddingValues
 
 internal val TopGroupRadius = 28.dp
@@ -87,105 +73,40 @@ internal fun SettingsPageScaffold(
     onBack: (() -> Unit)? = null,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
-    val scrollBehavior = if (rootPage) {
-        TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    } else {
-        TopAppBarDefaults.pinnedScrollBehavior()
-    }
     val topBarContainer = if (rootPage) appTopBarContainerColor() else detailTopBarContainerColor()
     val layoutDirection = LocalLayoutDirection.current
-    val topBarTitleFont = LocalAppFonts.current.topBarTitle
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(topBarContainer),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        Scaffold(
-            containerColor = topBarContainer,
-            topBar = {
-                if (rootPage) {
-                    TopAppBar(
-                        title = {
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.headlineLarge.copy(
-                                    fontSize = 32.sp,
-                                    lineHeight = 32.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontFamily = topBarTitleFont,
-                                ),
-                                modifier = Modifier
-                                    .padding(top = contentPadding.calculateTopPadding())
-                                    .padding(vertical = 14.dp),
-                            )
-                        },
-                        subtitle = {},
-                        titleHorizontalAlignment = Alignment.CenterHorizontally,
-                        colors = appTopBarColors(),
-                        scrollBehavior = scrollBehavior,
-                        windowInsets = WindowInsets(),
-                    )
-                } else {
-                    // Same compact header as the reader: a small chevron and a one-line title.
-                    TopAppBar(
-                        title = {
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontFamily = topBarTitleFont,
-                                ),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        },
-                        navigationIcon = {
-                            if (onBack != null) {
-                                IconButton(onClick = onBack) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Outlined.ArrowBackIos,
-                                        contentDescription = stringResource(R.string.common_back),
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                }
-                            }
-                        },
-                        colors = detailTopBarColors(),
-                        scrollBehavior = scrollBehavior,
-                    )
-                }
-            },
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        ) { innerPadding ->
-            // innerPadding already covers the status bar via the top bar, so take only
-            // the outer padding's sides and bottom to avoid doubling the top inset.
-            val outerPadding = PaddingValues(
-                start = contentPadding.calculateStartPadding(layoutDirection),
-                end = contentPadding.calculateEndPadding(layoutDirection),
-                bottom = contentPadding.calculateBottomPadding(),
-            )
-            val listInsets = mergePaddingValues(innerPadding, outerPadding, layoutDirection)
-            val listContentPadding = mergePaddingValues(
-                listInsets,
-                PaddingValues(horizontal = 16.dp),
-                layoutDirection,
-            )
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .widthIn(max = PaneMaxWidth)
-                        .background(topBarContainer),
-                    contentPadding = listContentPadding,
-                    content = content,
+    FloatingTopBarScaffold(
+        contentPadding = contentPadding,
+        title = title,
+        containerColor = topBarContainer,
+        navigation = onBack?.let { back ->
+            {
+                FloatingIconButton(
+                    icon = AppIcons.ChevronBack,
+                    contentDescription = stringResource(R.string.common_back),
+                    onClick = back,
+                    iconSize = 18.dp,
                 )
             }
+        },
+    ) { innerPadding ->
+        val listContentPadding = mergePaddingValues(
+            innerPadding,
+            PaddingValues(horizontal = 16.dp),
+            layoutDirection,
+        )
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = PaneMaxWidth),
+                contentPadding = listContentPadding,
+                content = content,
+            )
         }
     }
 }
@@ -214,7 +135,7 @@ internal fun SettingsNavigationTile(
         subtitle = subtitle,
         trailingContent = {
             Icon(
-                imageVector = Icons.AutoMirrored.Outlined.ArrowForwardIos,
+                imageVector = AppIcons.ChevronForward,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
@@ -255,7 +176,7 @@ internal fun SettingsSwitchTile(
                         )
                     } else {
                         Icon(
-                            imageVector = Icons.Outlined.Close,
+                            imageVector = AppIcons.Close,
                             contentDescription = null,
                             modifier = Modifier.size(SwitchDefaults.IconSize),
                         )
@@ -355,7 +276,7 @@ internal fun SettingsCardNavigationRow(
             )
         }
         Icon(
-            imageVector = Icons.AutoMirrored.Outlined.ArrowForwardIos,
+            imageVector = AppIcons.ChevronForward,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp),

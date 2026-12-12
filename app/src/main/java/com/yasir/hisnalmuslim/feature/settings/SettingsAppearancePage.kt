@@ -1,5 +1,6 @@
 package com.yasir.hisnalmuslim.feature.settings
 
+import com.yasir.hisnalmuslim.core.designsystem.AppIcons
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,10 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -76,7 +73,7 @@ internal fun SettingsAppearancePage(
             SettingsGroup {
                 SettingsSwitchTile(
                     shape = settingsGroupShape(0, 2),
-                    icon = { SettingsIcon(Icons.Outlined.Palette) },
+                    icon = { SettingsIcon(AppIcons.Palette) },
                     title = stringResource(R.string.settings_dynamic_color_title),
                     subtitle = stringResource(R.string.settings_dynamic_color_summary),
                     checked = settings.dynamicColorEnabled,
@@ -84,7 +81,7 @@ internal fun SettingsAppearancePage(
                 )
                 SettingsSwitchTile(
                     shape = settingsGroupShape(1, 2),
-                    icon = { SettingsIcon(Icons.Outlined.DarkMode) },
+                    icon = { SettingsIcon(AppIcons.DarkMode) },
                     title = stringResource(R.string.settings_black_theme_title),
                     subtitle = stringResource(R.string.settings_black_theme_summary),
                     checked = settings.pureBlackThemeEnabled,
@@ -99,7 +96,7 @@ internal fun SettingsAppearancePage(
             SettingsGroup {
                 SettingsSliderTile(
                     shape = settingsGroupShape(0, 1),
-                    icon = { SettingsIcon(Icons.Outlined.TextFields) },
+                    icon = { SettingsIcon(AppIcons.TextSize) },
                     title = stringResource(R.string.settings_interface_size_title),
                     subtitle = stringResource(R.string.settings_interface_size_summary),
                     value = settings.fontScale,
@@ -143,7 +140,7 @@ internal fun SettingsAppearanceModeTile(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SettingsIcon(Icons.Outlined.Palette)
+                SettingsIcon(AppIcons.Palette)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = stringResource(R.string.settings_theme_title),
@@ -201,7 +198,7 @@ internal fun SettingsThemeColorTile(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SettingsIcon(Icons.Outlined.Palette)
+                SettingsIcon(AppIcons.Palette)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = stringResource(R.string.settings_color_scheme_title),

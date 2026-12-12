@@ -8,6 +8,7 @@ import androidx.room.Room
 import com.yasir.hisnalmuslim.core.util.TimeProvider
 import com.yasir.hisnalmuslim.data.local.dao.DhikrDao
 import com.yasir.hisnalmuslim.data.local.dao.FavoriteDao
+import com.yasir.hisnalmuslim.data.local.dao.HistoryDao
 import com.yasir.hisnalmuslim.data.local.dao.ProgressDao
 import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
 import com.yasir.hisnalmuslim.data.local.seed.AssetSeedDataSource
@@ -45,6 +46,9 @@ object AppProvidesModule {
 
     @Provides
     fun provideFavoriteDao(database: HisnulMuslimDatabase): FavoriteDao = database.favoriteDao()
+
+    @Provides
+    fun provideHistoryDao(database: HisnulMuslimDatabase): HistoryDao = database.historyDao()
 
     @Provides
     fun provideProgressDao(database: HisnulMuslimDatabase): ProgressDao = database.progressDao()

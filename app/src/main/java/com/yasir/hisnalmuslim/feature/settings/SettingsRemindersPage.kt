@@ -1,5 +1,6 @@
 package com.yasir.hisnalmuslim.feature.settings
 
+import com.yasir.hisnalmuslim.core.designsystem.AppIcons
 import android.Manifest
 import android.app.TimePickerDialog
 import android.content.Context
@@ -27,16 +28,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Autorenew
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.Hotel
-import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.NotificationsNone
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -230,7 +221,7 @@ internal fun SettingsNotificationsPage(
         if (!systemNotificationsEnabled) {
             item {
                 SettingsReminderNotice(
-                    icon = Icons.Outlined.NotificationsNone,
+                    icon = AppIcons.Notifications,
                     title = stringResource(R.string.settings_reminders_system_off_title),
                     body = stringResource(
                         R.string.settings_reminders_system_off_body,
@@ -245,7 +236,7 @@ internal fun SettingsNotificationsPage(
         } else if (notificationsEnabled && !exactAlarmsAllowed && ExactAlarms.isUserGrantable()) {
             item {
                 SettingsReminderNotice(
-                    icon = Icons.Outlined.Schedule,
+                    icon = AppIcons.Schedule,
                     title = stringResource(R.string.settings_reminders_exact_alarm_title),
                     body = stringResource(R.string.settings_reminders_exact_alarm_body),
                     actionLabel = stringResource(R.string.settings_reminders_allow),
@@ -260,7 +251,7 @@ internal fun SettingsNotificationsPage(
             SettingsGroup {
                 SettingsSwitchTile(
                     shape = settingsGroupShape(0, 1),
-                    icon = { SettingsIcon(Icons.Outlined.NotificationsActive) },
+                    icon = { SettingsIcon(AppIcons.NotificationsActive) },
                     title = stringResource(R.string.settings_reminders_enable),
                     checked = notificationsEnabled,
                     onCheckedChange = ::requestNotificationsEnabled,
@@ -278,7 +269,7 @@ internal fun SettingsNotificationsPage(
             SettingsReminderGroup(
                 title = stringResource(R.string.settings_reminders_morning_title),
                 description = stringResource(R.string.settings_reminders_morning_summary),
-                enabledIcon = { SettingsIcon(Icons.Outlined.WbSunny) },
+                enabledIcon = { SettingsIcon(AppIcons.Sun) },
                 notificationsEnabled = notificationsEnabled,
                 enabled = settings.morningReminderEnabled,
                 detailLabel = formatReminderTime(context, settings.morningReminderMinutes),
@@ -305,7 +296,7 @@ internal fun SettingsNotificationsPage(
             SettingsReminderGroup(
                 title = stringResource(R.string.settings_reminders_evening_title),
                 description = stringResource(R.string.settings_reminders_evening_summary),
-                enabledIcon = { SettingsIcon(Icons.Outlined.DarkMode) },
+                enabledIcon = { SettingsIcon(AppIcons.DarkMode) },
                 notificationsEnabled = notificationsEnabled,
                 enabled = settings.eveningReminderEnabled,
                 detailLabel = formatReminderTime(context, settings.eveningReminderMinutes),
@@ -332,7 +323,7 @@ internal fun SettingsNotificationsPage(
             SettingsReminderGroup(
                 title = stringResource(R.string.settings_reminders_sleeping_title),
                 description = stringResource(R.string.settings_reminders_sleeping_summary),
-                enabledIcon = { SettingsIcon(Icons.Outlined.Hotel) },
+                enabledIcon = { SettingsIcon(AppIcons.Sleep) },
                 notificationsEnabled = notificationsEnabled,
                 enabled = settings.sleepingReminderEnabled,
                 detailLabel = formatReminderTime(context, settings.sleepingReminderMinutes),
@@ -357,7 +348,7 @@ internal fun SettingsNotificationsPage(
 
         item {
             SettingsRepeatableReminderGroup(
-                enabledIcon = { SettingsIcon(Icons.Outlined.Autorenew) },
+                enabledIcon = { SettingsIcon(AppIcons.Refresh) },
                 notificationsEnabled = notificationsEnabled,
                 enabled = settings.repeatableReminderEnabled,
                 patternLabel = repeatableReminderPatternLabel(settings.repeatableReminderPattern),
@@ -549,7 +540,7 @@ internal fun SettingsReminderCard(
                             )
                         } else {
                             Icon(
-                                imageVector = Icons.Outlined.Close,
+                                imageVector = AppIcons.Close,
                                 contentDescription = null,
                                 modifier = Modifier.size(SwitchDefaults.IconSize),
                             )
@@ -566,14 +557,14 @@ internal fun SettingsReminderCard(
             )
 
             SettingsCardNavigationRow(
-                icon = Icons.Outlined.Schedule,
+                icon = AppIcons.Schedule,
                 title = primaryDetailTitle,
                 subtitle = primaryDetailLabel,
                 enabled = controlsEnabled,
                 onClick = onPickPrimaryDetail,
             )
             SettingsCardNavigationRow(
-                icon = Icons.Outlined.MusicNote,
+                icon = AppIcons.Music,
                 title = stringResource(R.string.settings_reminders_ringtone),
                 subtitle = secondaryDetailLabel,
                 enabled = controlsEnabled,

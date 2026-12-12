@@ -1,5 +1,6 @@
 package com.yasir.hisnalmuslim.feature.adhkardetail
 
+import com.yasir.hisnalmuslim.core.designsystem.AppIcons
 import androidx.compose.ui.unit.em
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LinearProgressIndicator
@@ -45,14 +46,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBackIos
-import androidx.compose.material.icons.outlined.Bookmark
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -119,7 +112,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import android.widget.Toast
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.ui.text.rememberTextMeasurer
 import kotlin.math.absoluteValue
 
@@ -463,7 +455,7 @@ private fun DetailScrollableHeader(
     ) {
         IconButton(onClick = onBack) {
             Icon(
-                imageVector = Icons.AutoMirrored.Outlined.ArrowBackIos,
+                imageVector = AppIcons.ChevronBack,
                 contentDescription = stringResource(R.string.common_back),
                 modifier = Modifier.size(18.dp),
             )
@@ -499,7 +491,7 @@ private fun DetailScrollableHeader(
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onToggleFavorite) {
                 Icon(
-                    imageVector = if (isFavorite) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
+                    imageVector = if (isFavorite) AppIcons.BookmarkFilled else AppIcons.Bookmark,
                     contentDescription = stringResource(if (isFavorite) R.string.detail_saved else R.string.detail_save),
                     modifier = Modifier.size(22.dp),
                 )
@@ -507,7 +499,7 @@ private fun DetailScrollableHeader(
             Box {
                 IconButton(onClick = { actionsExpanded = true }) {
                     Icon(
-                        imageVector = Icons.Outlined.MoreVert,
+                        imageVector = AppIcons.More,
                         contentDescription = stringResource(R.string.detail_more_actions),
                         modifier = Modifier.size(22.dp),
                     )
@@ -520,7 +512,7 @@ private fun DetailScrollableHeader(
                         text = { Text(stringResource(R.string.detail_copy)) },
                         leadingIcon = {
                             Icon(
-                                imageVector = Icons.Outlined.ContentCopy,
+                                imageVector = AppIcons.Copy,
                                 contentDescription = null,
                             )
                         },
@@ -533,7 +525,7 @@ private fun DetailScrollableHeader(
                         text = { Text(stringResource(R.string.detail_share_image)) },
                         leadingIcon = {
                             Icon(
-                                imageVector = Icons.Outlined.Image,
+                                imageVector = AppIcons.Image,
                                 contentDescription = null,
                             )
                         },
@@ -546,7 +538,7 @@ private fun DetailScrollableHeader(
                         text = { Text(stringResource(R.string.detail_share)) },
                         leadingIcon = {
                             Icon(
-                                imageVector = Icons.Outlined.Share,
+                                imageVector = AppIcons.Share,
                                 contentDescription = null,
                             )
                         },
@@ -735,7 +727,7 @@ private fun DhikrCounterFab(
         ) { complete ->
             if (complete) {
                 Icon(
-                    imageVector = Icons.Outlined.RestartAlt,
+                    imageVector = AppIcons.Reset,
                     contentDescription = null,
                     modifier = Modifier.size(30.dp),
                 )

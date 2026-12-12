@@ -28,6 +28,7 @@ fun HisnulMuslimDatabase.repository() = DhikrRepository(
     dhikrDao = dhikrDao(),
     favoriteDao = favoriteDao(),
     progressDao = progressDao(),
+    historyDao = historyDao(),
     timeProvider = fixedClock,
 )
 

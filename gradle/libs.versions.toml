@@ -1,4 +1,5 @@
 [versions]
+phosphorIcons = "1.0.0"
 agp = "9.5.3"
 kotlin = "2.3.20"
 ksp = "2.3.6"
@@ -44,7 +45,7 @@ androidx-compose-ui-graphics = { module = "androidx.compose.ui:ui-graphics" }
 androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 androidx-compose-material3-window-size = { module = "androidx.compose.material3:material3-window-size-class", version.ref = "material3WindowSizeClass" }
-androidx-compose-material-icons = { module = "androidx.compose.material:material-icons-extended" }
+phosphor-icons = { module = "com.adamglin:phosphor-icon", version.ref = "phosphorIcons" }
 material-kolor = { module = "com.materialkolor:material-kolor", version.ref = "materialKolor" }
 androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
 androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }

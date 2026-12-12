@@ -1,5 +1,6 @@
 package com.yasir.hisnalmuslim.feature.search
 
+import com.yasir.hisnalmuslim.core.designsystem.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,9 +14,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -37,7 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
@@ -113,7 +110,7 @@ fun SearchScreen(
                             modifier = Modifier.padding(top = contentPadding.calculateTopPadding()),
                         ) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                imageVector = AppIcons.Back,
                                 contentDescription = stringResource(R.string.common_back),
                             )
                         }
@@ -243,7 +240,7 @@ private fun SearchField(
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { onQueryChange("") }) {
                         Icon(
-                            imageVector = Icons.Outlined.Close,
+                            imageVector = AppIcons.Close,
                             contentDescription = stringResource(R.string.search_clear),
                         )
                     }
@@ -254,7 +251,7 @@ private fun SearchField(
             singleLine = true,
             leadingIcon = {
                 Icon(
-                    imageVector = Icons.Outlined.Search,
+                    imageVector = AppIcons.Search,
                     contentDescription = null,
                 )
             },

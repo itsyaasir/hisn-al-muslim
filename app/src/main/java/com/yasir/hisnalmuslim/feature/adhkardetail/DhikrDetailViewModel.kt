@@ -93,11 +93,20 @@ class DhikrDetailViewModel @Inject constructor(
         if (this.dhikrId.value == dhikrId && this.collectionId.value == collectionId) return
         this.collectionId.value = collectionId
         this.dhikrId.value = dhikrId
+        recordReading(dhikrId)
     }
 
     fun selectDhikr(dhikrId: Long) {
         if (this.dhikrId.value == dhikrId) return
         this.dhikrId.value = dhikrId
+        recordReading(dhikrId)
+    }
+
+    private fun recordReading(dhikrId: Long) {
+        val collectionId = collectionId.value ?: return
+        viewModelScope.launch {
+            repository.recordReading(collectionId = collectionId, dhikrId = dhikrId)
+        }
     }
 
     fun toggleFavorite() {

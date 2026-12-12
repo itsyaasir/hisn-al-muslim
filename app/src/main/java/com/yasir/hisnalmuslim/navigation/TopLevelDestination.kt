@@ -1,13 +1,7 @@
 package com.yasir.hisnalmuslim.navigation
 
+import com.yasir.hisnalmuslim.core.designsystem.AppIcons
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmarks
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.Bookmarks
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.yasir.hisnalmuslim.R
 
@@ -20,19 +14,25 @@ enum class TopLevelDestination(
     Home(
         destination = AppDestination.Home,
         labelRes = R.string.nav_home,
-        icon = Icons.Outlined.Home,
-        selectedIcon = Icons.Filled.Home,
+        icon = AppIcons.Home,
+        selectedIcon = AppIcons.HomeSelected,
+    ),
+    History(
+        destination = AppDestination.History,
+        labelRes = R.string.nav_history,
+        icon = AppIcons.History,
+        selectedIcon = AppIcons.HistorySelected,
     ),
     Favorites(
         destination = AppDestination.Favorites,
         labelRes = R.string.nav_favorites,
-        icon = Icons.Outlined.Bookmarks,
-        selectedIcon = Icons.Filled.Bookmarks,
+        icon = AppIcons.Favorites,
+        selectedIcon = AppIcons.FavoritesSelected,
     ),
     Settings(
         destination = AppDestination.Settings,
         labelRes = R.string.nav_settings,
-        icon = Icons.Outlined.Settings,
-        selectedIcon = Icons.Filled.Settings,
+        icon = AppIcons.Settings,
+        selectedIcon = AppIcons.SettingsSelected,
     ),
 }

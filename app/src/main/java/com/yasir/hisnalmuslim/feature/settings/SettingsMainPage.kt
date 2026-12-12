@@ -1,5 +1,6 @@
 package com.yasir.hisnalmuslim.feature.settings
 
+import com.yasir.hisnalmuslim.core.designsystem.AppIcons
 import android.app.LocaleConfig
 import android.app.LocaleManager
 import android.os.Build
@@ -18,11 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.TextFields
-import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.AlertDialog
@@ -93,21 +89,21 @@ internal fun SettingsMainPage(
             SettingsGroup {
                 SettingsNavigationTile(
                     shape = settingsGroupShape(0, 3),
-                    icon = { SettingsIcon(Icons.Outlined.Palette) },
+                    icon = { SettingsIcon(AppIcons.Palette) },
                     title = stringResource(R.string.settings_appearance_title),
                     subtitle = stringResource(R.string.settings_appearance_summary),
                     onClick = onOpenAppearance,
                 )
                 SettingsNavigationTile(
                     shape = settingsGroupShape(1, 3),
-                    icon = { SettingsIcon(Icons.Outlined.TextFields) },
+                    icon = { SettingsIcon(AppIcons.TextSize) },
                     title = stringResource(R.string.settings_reading_title),
                     subtitle = stringResource(R.string.settings_reading_summary),
                     onClick = onOpenReading,
                 )
                 SettingsNavigationTile(
                     shape = settingsGroupShape(2, 3),
-                    icon = { SettingsIcon(Icons.Outlined.NotificationsNone) },
+                    icon = { SettingsIcon(AppIcons.Notifications) },
                     title = stringResource(R.string.settings_reminders_title),
                     subtitle = stringResource(R.string.settings_reminders_summary),
                     onClick = onOpenNotifications,
@@ -137,7 +133,7 @@ internal fun SettingsMainPage(
                 }
                 SettingsNavigationTile(
                     shape = settingsGroupShape(appGroupCount - 1, appGroupCount),
-                    icon = { SettingsIcon(Icons.Outlined.Info) },
+                    icon = { SettingsIcon(AppIcons.Info) },
                     title = stringResource(R.string.settings_about_title),
                     subtitle = stringResource(R.string.settings_about_summary, versionLabel),
                     onClick = onOpenAbout,

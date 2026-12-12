@@ -2,10 +2,12 @@ package com.yasir.hisnalmuslim.data.mapper
 
 import com.yasir.hisnalmuslim.core.model.Dhikr
 import com.yasir.hisnalmuslim.core.model.DhikrProgress
+import com.yasir.hisnalmuslim.core.model.HistoryEntry
 import com.yasir.hisnalmuslim.core.model.Collection
 import com.yasir.hisnalmuslim.data.local.entity.DhikrEntity
 import com.yasir.hisnalmuslim.data.local.entity.DhikrRow
 import com.yasir.hisnalmuslim.data.local.entity.CollectionRow
+import com.yasir.hisnalmuslim.data.local.entity.HistoryRow
 import com.yasir.hisnalmuslim.data.local.entity.ProgressEntity
 import com.yasir.hisnalmuslim.data.local.seed.SeedDhikr
 import com.yasir.hisnalmuslim.data.local.seed.SeedCollection
@@ -63,4 +65,11 @@ fun SeedDhikr.toEntity(
     sourceReferenceArabic = sourceReferenceArabic,
     orderIndex = orderIndex,
     tags = tags,
+)
+
+fun HistoryRow.toModel(): HistoryEntry = HistoryEntry(
+    dhikr = dhikr.toModel(),
+    openedAt = openedAt,
+    position = position,
+    itemCount = itemCount,
 )

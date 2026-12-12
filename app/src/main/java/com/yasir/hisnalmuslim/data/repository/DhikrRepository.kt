@@ -3,11 +3,14 @@ package com.yasir.hisnalmuslim.data.repository
 import com.yasir.hisnalmuslim.core.model.Collection
 import com.yasir.hisnalmuslim.core.model.Dhikr
 import com.yasir.hisnalmuslim.core.model.DhikrProgress
+import com.yasir.hisnalmuslim.core.model.HistoryEntry
 import com.yasir.hisnalmuslim.core.util.TimeProvider
 import com.yasir.hisnalmuslim.data.local.dao.DhikrDao
 import com.yasir.hisnalmuslim.data.local.dao.FavoriteDao
+import com.yasir.hisnalmuslim.data.local.dao.HistoryDao
 import com.yasir.hisnalmuslim.data.local.dao.ProgressDao
 import com.yasir.hisnalmuslim.data.local.entity.FavoriteEntity
+import com.yasir.hisnalmuslim.data.local.entity.HistoryEntity
 import com.yasir.hisnalmuslim.data.local.entity.ProgressEntity
 import com.yasir.hisnalmuslim.data.mapper.toModel
 import javax.inject.Inject
@@ -18,6 +21,7 @@ class DhikrRepository @Inject constructor(
     private val dhikrDao: DhikrDao,
     private val favoriteDao: FavoriteDao,
     private val progressDao: ProgressDao,
+    private val historyDao: HistoryDao,
     private val timeProvider: TimeProvider,
 ) {
 
@@ -92,5 +96,39 @@ class DhikrRepository @Inject constructor(
 
     suspend fun clearFavorites() {
         favoriteDao.deleteAll()
+    }
+
+    fun observeHistory(): Flow<List<HistoryEntry>> {
+        return historyDao.observeHistory().map { items -> items.map { it.toModel() } }
+    }
+
+    /** Remembers [dhikrId] as the place reached in [collectionId], and marks it as just opened. */
+    suspend fun recordReading(collectionId: Long, dhikrId: Long) {
+        historyDao.upsert(
+            HistoryEntity(
+                collectionId = collectionId,
+                dhikrId = dhikrId,
+                openedAt = timeProvider.now(),
+            ),
+        )
+    }
+
+    suspend fun removeHistory(collectionId: Long) {
+        historyDao.deleteByCollectionId(collectionId)
+    }
+
+    /** Puts back an entry removed by [removeHistory], keeping its original time. */
+    suspend fun restoreHistory(entry: HistoryEntry) {
+        historyDao.upsert(
+            HistoryEntity(
+                collectionId = entry.dhikr.collectionId,
+                dhikrId = entry.dhikr.id,
+                openedAt = entry.openedAt,
+            ),
+        )
+    }
+
+    suspend fun clearHistory() {
+        historyDao.deleteAll()
     }
 }
