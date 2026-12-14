@@ -1,0 +1,2 @@
+Fixes:
+- Tapping a dhikr always opens the reader on that dhikr, instead of the page from your last visit
