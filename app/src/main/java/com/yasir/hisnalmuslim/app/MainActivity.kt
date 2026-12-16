@@ -7,7 +7,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -18,13 +17,12 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasir.hisnalmuslim.notifications.NotificationOpenTarget
 import com.yasir.hisnalmuslim.notifications.ReminderContract
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
-@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    private val appViewModel: AppViewModel by viewModels()
+    private val appViewModel: AppViewModel by viewModel()
     private val notificationOpenTarget = MutableStateFlow<NotificationOpenTarget?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {

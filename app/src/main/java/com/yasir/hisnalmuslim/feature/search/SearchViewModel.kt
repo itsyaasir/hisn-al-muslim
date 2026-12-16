@@ -6,8 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.yasir.hisnalmuslim.core.model.AppSettings
 import com.yasir.hisnalmuslim.data.repository.DhikrRepository
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,8 +26,7 @@ data class SearchUiState(
 )
 
 @OptIn(FlowPreview::class)
-@HiltViewModel
-class SearchViewModel @Inject constructor(
+class SearchViewModel(
     repository: DhikrRepository,
     settingsRepository: SettingsRepository,
 ) : ViewModel() {

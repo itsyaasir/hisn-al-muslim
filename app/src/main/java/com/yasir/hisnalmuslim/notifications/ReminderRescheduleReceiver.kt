@@ -5,22 +5,21 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
-import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 /**
  * Alarms are cleared on reboot and can drift after clock or time-zone changes, so every
  * reminder is scheduled again on those events, after an app update, and when the user
  * grants or revokes exact-alarm access.
  */
-@AndroidEntryPoint
-class ReminderRescheduleReceiver : BroadcastReceiver() {
-    @Inject lateinit var settingsRepository: SettingsRepository
-    @Inject lateinit var reminderScheduler: ReminderScheduler
+class ReminderRescheduleReceiver : BroadcastReceiver(), KoinComponent {
+    private val settingsRepository: SettingsRepository by inject()
+    private val reminderScheduler: ReminderScheduler by inject()
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in HANDLED_ACTIONS) return

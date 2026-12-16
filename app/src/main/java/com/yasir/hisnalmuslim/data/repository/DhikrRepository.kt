@@ -13,11 +13,10 @@ import com.yasir.hisnalmuslim.data.local.entity.FavoriteEntity
 import com.yasir.hisnalmuslim.data.local.entity.HistoryEntity
 import com.yasir.hisnalmuslim.data.local.entity.ProgressEntity
 import com.yasir.hisnalmuslim.data.mapper.toModel
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class DhikrRepository @Inject constructor(
+class DhikrRepository(
     private val dhikrDao: DhikrDao,
     private val favoriteDao: FavoriteDao,
     private val progressDao: ProgressDao,

@@ -5,7 +5,6 @@ import com.yasir.hisnalmuslim.core.util.TimeProvider
 import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
 import com.yasir.hisnalmuslim.data.local.entity.SeedStatusEntity
 import com.yasir.hisnalmuslim.data.mapper.toEntity
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -16,7 +15,7 @@ import kotlinx.coroutines.withContext
  * Rows are upserted rather than replaced so favorites and progress, which cascade-delete
  * with their dhikr, survive a content update.
  */
-class SeedImporter @Inject constructor(
+class SeedImporter(
     private val database: HisnulMuslimDatabase,
     private val seedDataSource: SeedDataSource,
     private val timeProvider: TimeProvider,

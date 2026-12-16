@@ -85,7 +85,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasir.hisnalmuslim.R
 import com.yasir.hisnalmuslim.core.designsystem.component.EmptyStateCard
@@ -110,7 +110,7 @@ fun ReaderScreen(
     collectionId: Long,
     contentPadding: PaddingValues,
     onBack: () -> Unit,
-    viewModel: ReaderViewModel = hiltViewModel(),
+    viewModel: ReaderViewModel = koinViewModel(),
 ) {
     var savedDhikrId by rememberSaveable(dhikrId, collectionId) { mutableLongStateOf(dhikrId) }
     LaunchedEffect(dhikrId, collectionId) {

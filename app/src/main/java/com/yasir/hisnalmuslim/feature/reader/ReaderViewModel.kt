@@ -8,8 +8,6 @@ import com.yasir.hisnalmuslim.core.model.Dhikr
 import com.yasir.hisnalmuslim.core.model.DhikrProgress
 import com.yasir.hisnalmuslim.data.repository.DhikrRepository
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -48,8 +46,7 @@ data class ReaderUiState(
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@HiltViewModel
-class ReaderViewModel @Inject constructor(
+class ReaderViewModel(
     private val repository: DhikrRepository,
     settingsRepository: SettingsRepository,
 ) : ViewModel() {

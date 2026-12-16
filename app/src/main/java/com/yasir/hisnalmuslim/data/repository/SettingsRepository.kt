@@ -15,12 +15,11 @@ import com.yasir.hisnalmuslim.core.model.DefaultThemeSeedColor
 import com.yasir.hisnalmuslim.core.model.RepeatableReminderPattern
 import com.yasir.hisnalmuslim.core.model.ReminderKind
 import com.yasir.hisnalmuslim.core.model.ThemeMode
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-class SettingsRepository @Inject constructor(
+class SettingsRepository(
     private val dataStore: DataStore<Preferences>,
 ) {
     fun observeSettings(): Flow<AppSettings> {

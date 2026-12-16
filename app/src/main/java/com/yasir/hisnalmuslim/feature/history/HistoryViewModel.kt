@@ -8,8 +8,6 @@ import com.yasir.hisnalmuslim.core.model.HistoryEntry
 import com.yasir.hisnalmuslim.core.util.TimeProvider
 import com.yasir.hisnalmuslim.data.repository.DhikrRepository
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -27,8 +25,7 @@ data class HistoryUiState(
     val isEmpty: Boolean get() = days.isEmpty()
 }
 
-@HiltViewModel
-class HistoryViewModel @Inject constructor(
+class HistoryViewModel(
     private val repository: DhikrRepository,
     settingsRepository: SettingsRepository,
     private val timeProvider: TimeProvider,

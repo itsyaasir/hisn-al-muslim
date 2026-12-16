@@ -40,37 +40,22 @@ import com.yasir.hisnalmuslim.data.local.seed.SeedImporter
 import com.yasir.hisnalmuslim.data.repository.DhikrRepository
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
 import com.yasir.hisnalmuslim.notifications.ReminderContract
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
-import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.components.SingletonComponent
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 
 /** The same dhikr as Home's daily reflection card, on the home screen. */
-class DailyDhikrWidget : GlanceAppWidget() {
-
-    @EntryPoint
-    @InstallIn(SingletonComponent::class)
-    interface DailyDhikrEntryPoint {
-        fun dhikrRepository(): DhikrRepository
-        fun settingsRepository(): SettingsRepository
-        fun seedImporter(): SeedImporter
-        fun timeProvider(): TimeProvider
-    }
+class DailyDhikrWidget : GlanceAppWidget(), KoinComponent {
 
     // Recompose for the exact size so the text can use the space it's given.
     override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val entryPoint = EntryPointAccessors.fromApplication(context, DailyDhikrEntryPoint::class.java)
-        entryPoint.seedImporter().importIfNeeded()
+        get<SeedImporter>().importIfNeeded()
         val dhikr = DailyDhikr.pick(
-            items = entryPoint.dhikrRepository().observeAllDhikrOrdered().first(),
-            nowMillis = entryPoint.timeProvider().now(),
-            offset = entryPoint.settingsRepository().observeDailyReflectionOffset().first(),
+            items = get<DhikrRepository>().observeAllDhikrOrdered().first(),
+            nowMillis = get<TimeProvider>().now(),
+            offset = get<SettingsRepository>().observeDailyReflectionOffset().first(),
         )
 
         provideContent {
@@ -86,9 +71,8 @@ class DailyDhikrWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 /** Lets app code (e.g. Home's shuffle button) push a new daily dhikr to placed widgets. */
-@Singleton
-class DailyDhikrWidgetUpdater @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+class DailyDhikrWidgetUpdater(
+    private val context: Context,
 ) {
     suspend fun refresh() {
         DailyDhikrWidget().updateAll(context)

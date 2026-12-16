@@ -12,7 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasir.hisnalmuslim.BuildConfig
 import com.yasir.hisnalmuslim.feature.settings.pages.AboutPage
@@ -36,7 +36,7 @@ fun SettingsScreen(
     contentPadding: PaddingValues,
     resetToMainSignal: Int = 0,
     isActivePage: Boolean = true,
-    viewModel: SettingsViewModel = hiltViewModel(),
+    viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val configuration = LocalConfiguration.current
     val settings by viewModel.uiState.collectAsStateWithLifecycle()

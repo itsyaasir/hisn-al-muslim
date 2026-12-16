@@ -11,14 +11,10 @@ import com.yasir.hisnalmuslim.core.model.displayTitle
 import com.yasir.hisnalmuslim.core.model.reminderPreferences
 import com.yasir.hisnalmuslim.core.model.shouldDeliverReminder
 import com.yasir.hisnalmuslim.data.repository.DhikrRepository
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Calendar
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class ReminderScheduler @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+class ReminderScheduler(
+    private val context: Context,
     private val dhikrRepository: DhikrRepository,
 ) {
     suspend fun syncAll(settings: AppSettings) {

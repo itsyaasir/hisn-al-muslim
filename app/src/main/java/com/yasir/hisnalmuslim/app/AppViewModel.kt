@@ -7,8 +7,6 @@ import com.yasir.hisnalmuslim.core.model.toThemeSettings
 import com.yasir.hisnalmuslim.data.local.seed.SeedImporter
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
 import com.yasir.hisnalmuslim.notifications.ReminderScheduler
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,8 +20,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-@HiltViewModel
-class AppViewModel @Inject constructor(
+class AppViewModel(
     seedImporter: SeedImporter,
     private val settingsRepository: SettingsRepository,
     private val reminderScheduler: ReminderScheduler,

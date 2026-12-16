@@ -11,8 +11,6 @@ import com.yasir.hisnalmuslim.core.util.TimeProvider
 import com.yasir.hisnalmuslim.data.repository.DhikrRepository
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
 import com.yasir.hisnalmuslim.widget.DailyDhikrWidgetUpdater
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -30,8 +28,7 @@ data class HomeUiState(
     val settings: AppSettings = AppSettings(),
 )
 
-@HiltViewModel
-class HomeViewModel @Inject constructor(
+class HomeViewModel(
     private val repository: DhikrRepository,
     private val settingsRepository: SettingsRepository,
     private val timeProvider: TimeProvider,

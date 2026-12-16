@@ -19,17 +19,16 @@ import com.yasir.hisnalmuslim.R
 import com.yasir.hisnalmuslim.core.model.ReminderKind
 import com.yasir.hisnalmuslim.core.model.shouldDeliverReminder
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
-import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
-@AndroidEntryPoint
-class ReminderReceiver : BroadcastReceiver() {
-    @Inject lateinit var settingsRepository: SettingsRepository
-    @Inject lateinit var reminderScheduler: ReminderScheduler
+class ReminderReceiver : BroadcastReceiver(), KoinComponent {
+    private val settingsRepository: SettingsRepository by inject()
+    private val reminderScheduler: ReminderScheduler by inject()
 
     override fun onReceive(context: Context, intent: Intent) {
         val payload = ReminderContract.extractPayload(intent) ?: return

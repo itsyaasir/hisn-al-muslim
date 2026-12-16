@@ -5,71 +5,74 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
+import com.yasir.hisnalmuslim.app.AppViewModel
 import com.yasir.hisnalmuslim.core.util.TimeProvider
-import com.yasir.hisnalmuslim.data.local.dao.DhikrDao
-import com.yasir.hisnalmuslim.data.local.dao.FavoriteDao
-import com.yasir.hisnalmuslim.data.local.dao.HistoryDao
-import com.yasir.hisnalmuslim.data.local.dao.ProgressDao
 import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
 import com.yasir.hisnalmuslim.data.local.seed.AssetSeedDataSource
 import com.yasir.hisnalmuslim.data.local.seed.SeedDataSource
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.components.SingletonComponent
-import javax.inject.Singleton
+import com.yasir.hisnalmuslim.data.local.seed.SeedImporter
+import com.yasir.hisnalmuslim.data.repository.DhikrRepository
+import com.yasir.hisnalmuslim.data.repository.SettingsRepository
+import com.yasir.hisnalmuslim.feature.favorites.FavoritesViewModel
+import com.yasir.hisnalmuslim.feature.history.HistoryViewModel
+import com.yasir.hisnalmuslim.feature.home.HomeViewModel
+import com.yasir.hisnalmuslim.feature.reader.ReaderViewModel
+import com.yasir.hisnalmuslim.feature.search.SearchViewModel
+import com.yasir.hisnalmuslim.feature.settings.SettingsViewModel
+import com.yasir.hisnalmuslim.notifications.ReminderScheduler
+import com.yasir.hisnalmuslim.widget.DailyDhikrWidgetUpdater
 import kotlinx.serialization.json.Json
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.bind
+import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.module
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "app_settings",
 )
 
-@Module
-@InstallIn(SingletonComponent::class)
-object AppModule {
-
-    @Provides
-    @Singleton
-    fun provideDatabase(
-        @ApplicationContext context: Context,
-    ): HisnulMuslimDatabase {
-        return Room.databaseBuilder(
-            context,
+val dataModule = module {
+    single {
+        Room.databaseBuilder(
+            androidContext(),
             HisnulMuslimDatabase::class.java,
             "hisnul_muslim.db",
         ).fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true).build()
     }
+    factory { get<HisnulMuslimDatabase>().dhikrDao() }
+    factory { get<HisnulMuslimDatabase>().favoriteDao() }
+    factory { get<HisnulMuslimDatabase>().historyDao() }
+    factory { get<HisnulMuslimDatabase>().progressDao() }
 
-    @Provides
-    fun provideDhikrDao(database: HisnulMuslimDatabase): DhikrDao = database.dhikrDao()
-
-    @Provides
-    fun provideFavoriteDao(database: HisnulMuslimDatabase): FavoriteDao = database.favoriteDao()
-
-    @Provides
-    fun provideHistoryDao(database: HisnulMuslimDatabase): HistoryDao = database.historyDao()
-
-    @Provides
-    fun provideProgressDao(database: HisnulMuslimDatabase): ProgressDao = database.progressDao()
-
-    @Provides
-    @Singleton
-    fun provideDataStore(@ApplicationContext context: Context): DataStore<Preferences> {
-        return context.settingsDataStore
+    single<DataStore<Preferences>> { androidContext().settingsDataStore }
+    single {
+        Json {
+            ignoreUnknownKeys = true
+            explicitNulls = false
+        }
     }
+    single { TimeProvider(System::currentTimeMillis) }
 
-    @Provides
-    @Singleton
-    fun provideJson(): Json = Json {
-        ignoreUnknownKeys = true
-        explicitNulls = false
-    }
-
-    @Provides
-    fun provideSeedDataSource(source: AssetSeedDataSource): SeedDataSource = source
-
-    @Provides
-    @Singleton
-    fun provideTimeProvider(): TimeProvider = TimeProvider(System::currentTimeMillis)
+    singleOf(::AssetSeedDataSource) { bind<SeedDataSource>() }
+    singleOf(::SeedImporter)
+    singleOf(::DhikrRepository)
+    singleOf(::SettingsRepository)
 }
+
+val platformModule = module {
+    singleOf(::ReminderScheduler)
+    singleOf(::DailyDhikrWidgetUpdater)
+}
+
+val viewModelModule = module {
+    viewModelOf(::AppViewModel)
+    viewModelOf(::HomeViewModel)
+    viewModelOf(::SearchViewModel)
+    viewModelOf(::ReaderViewModel)
+    viewModelOf(::FavoritesViewModel)
+    viewModelOf(::HistoryViewModel)
+    viewModelOf(::SettingsViewModel)
+}
+
+val appModules = listOf(dataModule, platformModule, viewModelModule)
