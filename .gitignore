@@ -62,3 +62,7 @@ replay_pid*
 .data/
 
 key.properties
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/

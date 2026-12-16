@@ -83,6 +83,8 @@ room {
 }
 
 dependencies {
+    implementation(project(":shared"))
+
     implementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(platform(libs.androidx.compose.bom))
 
@@ -132,4 +134,10 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+composeCompiler {
+    // :shared has no Compose compiler, so its models need declaring stable here to keep
+    // the skipping that their old @Immutable annotations gave.
+    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose-stability.conf"))
 }

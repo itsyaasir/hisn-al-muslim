@@ -1,8 +1,5 @@
 package com.yasir.hisnalmuslim.core.model
 
-import androidx.compose.runtime.Immutable
-
-@Immutable
 data class Dhikr(
     val id: Long,
     val collectionId: Long,
