@@ -9,9 +9,11 @@
 /* Begin PBXBuildFile section */
 		307C2654CD5972A25FB7FD87 /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 668CECA83ACC03A83C85A623 /* iOSApp.swift */; };
 		56B0305B5D3847FC6B326502 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */; };
+		CDA6C9D8AE266DE6CAD689E9 /* hisnul_muslim_seed.json in Resources */ = {isa = PBXBuildFile; fileRef = 3CAEAF9408F39D784ECBBF33 /* hisnul_muslim_seed.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		3CAEAF9408F39D784ECBBF33 /* hisnul_muslim_seed.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = hisnul_muslim_seed.json; sourceTree = "<group>"; };
 		668CECA83ACC03A83C85A623 /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
 		86038AE1032E284E79B32AD6 /* iosApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -30,6 +32,7 @@
 		38B69C3F79CD97858CF7B609 = {
 			isa = PBXGroup;
 			children = (
+				9A991F574E4A02ABB7A5F123 /* assets */,
 				1DB4B685CAEE8BEFEBBAEF94 /* iosApp */,
 				94C98B8B3A2BFC1966447269 /* Products */,
 			);
@@ -43,6 +46,15 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		9A991F574E4A02ABB7A5F123 /* assets */ = {
+			isa = PBXGroup;
+			children = (
+				3CAEAF9408F39D784ECBBF33 /* hisnul_muslim_seed.json */,
+			);
+			name = assets;
+			path = ../app/src/main/assets;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -52,6 +64,7 @@
 			buildPhases = (
 				B6D1748BF05B24DE1D91D4DB /* Build Kotlin shared framework */,
 				297B59D9CE634556D6007C40 /* Sources */,
+				1623B02D10928C8101C1F806 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -93,6 +106,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1623B02D10928C8101C1F806 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CDA6C9D8AE266DE6CAD689E9 /* hisnul_muslim_seed.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
 		B6D1748BF05B24DE1D91D4DB /* Build Kotlin shared framework */ = {

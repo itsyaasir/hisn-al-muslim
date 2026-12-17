@@ -5,12 +5,6 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 
-interface SeedDataSource {
-    /** Fast version check that avoids parsing the full seed JSON on every cold start. */
-    fun seedVersion(): Int? = null
-    fun loadDataset(): SeedDataset
-}
-
 class AssetSeedDataSource(
     private val context: Context,
     private val json: Json,

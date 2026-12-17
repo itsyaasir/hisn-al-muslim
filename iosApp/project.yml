@@ -8,7 +8,11 @@ targets:
   iosApp:
     type: application
     platform: iOS
-    sources: [iosApp]
+    sources:
+      - iosApp
+      # Same content file the Android app ships, so both platforms seed identical data.
+      - path: ../app/src/main/assets/hisnul_muslim_seed.json
+        buildPhase: resources
     settings:
       base:
         PRODUCT_NAME: Hisnul Muslim
