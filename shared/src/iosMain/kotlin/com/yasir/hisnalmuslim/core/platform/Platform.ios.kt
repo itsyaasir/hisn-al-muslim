@@ -1,6 +1,5 @@
 package com.yasir.hisnalmuslim.core.platform
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -19,7 +18,6 @@ import platform.Foundation.currentLocale
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
 import platform.UIKit.UIApplication
-import platform.UIKit.UIScreen
 import platform.UIKit.UIUserInterfaceStyle
 import platform.UIKit.UIWindow
 import platform.UIKit.UIWindowScene
@@ -61,18 +59,14 @@ internal actual fun systemAnimationsEnabled(): Boolean = !UIAccessibilityIsReduc
 @Composable
 internal actual fun platformDynamicSeedColor(darkTheme: Boolean): Color? = null
 
-// iOS picks the status bar style from the window's appearance. When the app's light or dark
-// choice differs from the system's, the window is overridden to match (share sheets and alerts
-// follow too); otherwise the override is cleared so isSystemInDarkTheme keeps seeing changes.
+// iOS picks the status bar style from the window's appearance. A light or dark choice made in
+// the app is applied to the window (share sheets and alerts follow it too); in System mode the
+// override is cleared, so isSystemInDarkTheme reads the real setting rather than our override.
 @Composable
-internal actual fun SystemBarAppearance(darkTheme: Boolean) {
-    val composeSeesDark = isSystemInDarkTheme()
-    LaunchedEffect(darkTheme, composeSeesDark) {
-        // The screen's traits ignore window overrides, so this is the real system setting.
-        val systemDark = UIScreen.mainScreen.traitCollection.userInterfaceStyle ==
-            UIUserInterfaceStyle.UIUserInterfaceStyleDark
+internal actual fun SystemBarAppearance(darkTheme: Boolean, followsSystem: Boolean) {
+    LaunchedEffect(darkTheme, followsSystem) {
         val style = when {
-            darkTheme == systemDark -> UIUserInterfaceStyle.UIUserInterfaceStyleUnspecified
+            followsSystem -> UIUserInterfaceStyle.UIUserInterfaceStyleUnspecified
             darkTheme -> UIUserInterfaceStyle.UIUserInterfaceStyleDark
             else -> UIUserInterfaceStyle.UIUserInterfaceStyleLight
         }

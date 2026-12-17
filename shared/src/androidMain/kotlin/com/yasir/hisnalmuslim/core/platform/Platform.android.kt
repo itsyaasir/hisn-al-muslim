@@ -60,7 +60,7 @@ internal actual fun platformDynamicSeedColor(darkTheme: Boolean): Color? {
 }
 
 @Composable
-internal actual fun SystemBarAppearance(darkTheme: Boolean) {
+internal actual fun SystemBarAppearance(darkTheme: Boolean, followsSystem: Boolean) {
     val view = LocalView.current
     if (view.isInEditMode) return
     LaunchedEffect(view, darkTheme) {

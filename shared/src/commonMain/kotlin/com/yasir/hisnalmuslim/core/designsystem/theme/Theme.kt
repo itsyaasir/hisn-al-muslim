@@ -107,7 +107,10 @@ fun HisnulMuslimTheme(
         isAmoled = useBlackTheme,
     )
 
-    SystemBarAppearance(darkTheme = useDarkTheme)
+    SystemBarAppearance(
+        darkTheme = useDarkTheme,
+        followsSystem = settings.themeMode == ThemeMode.SYSTEM,
+    )
 
     val scaledDensity = remember(density, settings.fontScale) {
         Density(

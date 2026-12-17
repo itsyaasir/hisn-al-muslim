@@ -48,9 +48,12 @@ internal expect fun systemAnimationsEnabled(): Boolean
 @Composable
 internal expect fun platformDynamicSeedColor(darkTheme: Boolean): Color?
 
-/** Makes the system status and navigation bar icons readable on the app's background. */
+/**
+ * Makes the system status and navigation bar icons readable on the app's background.
+ * [followsSystem] is true when [darkTheme] came from the system setting rather than the user.
+ */
 @Composable
-internal expect fun SystemBarAppearance(darkTheme: Boolean)
+internal expect fun SystemBarAppearance(darkTheme: Boolean, followsSystem: Boolean)
 
 @Immutable
 data class AppVersion(val name: String, val code: String)
