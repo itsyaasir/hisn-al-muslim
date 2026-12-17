@@ -10,14 +10,15 @@ import com.yasir.hisnalmuslim.core.model.ReminderKind
 import com.yasir.hisnalmuslim.core.model.displayTitle
 import com.yasir.hisnalmuslim.core.model.reminderPreferences
 import com.yasir.hisnalmuslim.core.model.shouldDeliverReminder
+import com.yasir.hisnalmuslim.core.platform.ReminderSync
 import com.yasir.hisnalmuslim.data.repository.DhikrRepository
 import java.util.Calendar
 
 class ReminderScheduler(
     private val context: Context,
     private val dhikrRepository: DhikrRepository,
-) {
-    suspend fun syncAll(settings: AppSettings) {
+) : ReminderSync {
+    override suspend fun syncAll(settings: AppSettings) {
         sync(ReminderKind.MORNING, settings)
         sync(ReminderKind.EVENING, settings)
         sync(ReminderKind.SLEEPING, settings)

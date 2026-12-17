@@ -5,6 +5,9 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.yasir.hisnalmuslim.core.model.AppSettings
+import com.yasir.hisnalmuslim.core.platform.DailyDhikrWidgetRefresher
+import com.yasir.hisnalmuslim.core.platform.ReminderSync
 import com.yasir.hisnalmuslim.core.util.IoDispatcher
 import com.yasir.hisnalmuslim.core.util.TimeProvider
 import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
@@ -37,12 +40,24 @@ val iosPlatformModule = module {
     }
     single { TimeProvider { (NSDate().timeIntervalSince1970 * 1000).toLong() } }
     singleOf(::BundleSeedDataSource) { bind<SeedDataSource>() }
+
+    // iOS reminders and WidgetKit come later; until then these do nothing.
+    single<ReminderSync> {
+        object : ReminderSync {
+            override suspend fun syncAll(settings: AppSettings) = Unit
+        }
+    }
+    single<DailyDhikrWidgetRefresher> {
+        object : DailyDhikrWidgetRefresher {
+            override suspend fun refresh() = Unit
+        }
+    }
 }
 
 /** Called once from Swift before anything resolves a dependency. */
 fun initKoin() {
     startKoin {
-        modules(sharedDataModule, iosPlatformModule)
+        modules(sharedDataModule, iosPlatformModule, viewModelModule)
     }
 }
 

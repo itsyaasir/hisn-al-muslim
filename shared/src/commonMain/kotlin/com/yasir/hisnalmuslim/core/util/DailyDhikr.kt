@@ -1,7 +1,9 @@
 package com.yasir.hisnalmuslim.core.util
 
 import com.yasir.hisnalmuslim.core.model.Dhikr
-import java.util.TimeZone
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.offsetAt
 
 /**
  * Picks the "dhikr of the day" shown on Home and in the daily widget, so both always agree.
@@ -37,24 +39,27 @@ object DailyDhikr {
     }
 
     /** Changes at local midnight, not UTC midnight. */
-    fun localEpochDay(nowMillis: Long, zone: TimeZone = TimeZone.getDefault()): Long =
-        Math.floorDiv(nowMillis + zone.getOffset(nowMillis), DAY_MILLIS)
+    fun localEpochDay(nowMillis: Long, zone: TimeZone = TimeZone.currentSystemDefault()): Long =
+        (nowMillis + zone.offsetMillisAt(nowMillis)).floorDiv(DAY_MILLIS)
 
     fun pick(
         items: List<Dhikr>,
         nowMillis: Long,
         offset: Long,
-        zone: TimeZone = TimeZone.getDefault(),
+        zone: TimeZone = TimeZone.currentSystemDefault(),
     ): Dhikr? = pickFromCandidates(candidates(items), nowMillis, offset, zone)
 
     fun pickFromCandidates(
         pool: List<Dhikr>,
         nowMillis: Long,
         offset: Long,
-        zone: TimeZone = TimeZone.getDefault(),
+        zone: TimeZone = TimeZone.currentSystemDefault(),
     ): Dhikr? {
         if (pool.isEmpty()) return null
-        val index = Math.floorMod(localEpochDay(nowMillis, zone) + offset, pool.size.toLong()).toInt()
+        val index = (localEpochDay(nowMillis, zone) + offset).mod(pool.size.toLong()).toInt()
         return pool[index]
     }
+
+    private fun TimeZone.offsetMillisAt(epochMillis: Long): Long =
+        offsetAt(Instant.fromEpochMilliseconds(epochMillis)).totalSeconds * 1000L
 }

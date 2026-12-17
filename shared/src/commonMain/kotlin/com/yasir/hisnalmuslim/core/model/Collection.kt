@@ -1,5 +1,8 @@
 package com.yasir.hisnalmuslim.core.model
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 data class Collection(
     val id: Long,
     val title: String,

@@ -1,7 +1,5 @@
 package com.yasir.hisnalmuslim.core.util
 
-import java.text.Normalizer
-
 /**
  * Folds text so that searches ignore the differences users don't type:
  * Arabic diacritics (tashkeel), tatweel and letter variants, Latin accents,
@@ -10,11 +8,11 @@ import java.text.Normalizer
 object SearchNormalizer {
     fun normalize(text: String): String {
         if (text.isEmpty()) return ""
-        val decomposed = Normalizer.normalize(text, Normalizer.Form.NFD)
+        val decomposed = decomposeCanonical(text)
         val builder = StringBuilder(decomposed.length)
         var pendingSpace = false
         for (char in decomposed) {
-            if (Character.getType(char) == Character.NON_SPACING_MARK.toInt()) continue
+            if (char.category == CharCategory.NON_SPACING_MARK) continue
             if (char.isWhitespace()) {
                 if (builder.isNotEmpty()) pendingSpace = true
                 continue
@@ -44,3 +42,6 @@ object SearchNormalizer {
         return if (normalized.isEmpty()) emptyList() else normalized.split(' ')
     }
 }
+
+/** Unicode NFD: splits letters from their combining marks so the marks can be dropped. */
+internal expect fun decomposeCanonical(text: String): String

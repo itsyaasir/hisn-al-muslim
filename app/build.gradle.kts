@@ -15,7 +15,7 @@ val keyProperties = Properties().apply {
 
 android {
     namespace = "com.yasir.hisnalmuslim"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.yasir.hisnalmuslim"
@@ -125,10 +125,4 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
-}
-
-composeCompiler {
-    // :shared has no Compose compiler, so its models need declaring stable here to keep
-    // the skipping that their old @Immutable annotations gave.
-    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose-stability.conf"))
 }

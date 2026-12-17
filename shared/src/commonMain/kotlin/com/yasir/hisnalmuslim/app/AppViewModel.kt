@@ -6,8 +6,8 @@ import com.yasir.hisnalmuslim.core.model.toReminderSyncConfig
 import com.yasir.hisnalmuslim.core.model.toThemeSettings
 import com.yasir.hisnalmuslim.data.local.seed.SeedImporter
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
-import com.yasir.hisnalmuslim.notifications.ReminderScheduler
-import kotlinx.coroutines.Dispatchers
+import com.yasir.hisnalmuslim.core.platform.ReminderSync
+import com.yasir.hisnalmuslim.core.util.IoDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
 class AppViewModel(
     seedImporter: SeedImporter,
     private val settingsRepository: SettingsRepository,
-    private val reminderScheduler: ReminderScheduler,
+    private val reminderSync: ReminderSync,
 ) : ViewModel() {
 
     private val isReady = MutableStateFlow(false)
@@ -35,8 +35,8 @@ class AppViewModel(
             settingsRepository.observeSettings()
                 .distinctUntilChangedBy { it.toReminderSyncConfig() }
                 .collectLatest { settings ->
-                    withContext(Dispatchers.IO) {
-                        reminderScheduler.syncAll(settings)
+                    withContext(IoDispatcher) {
+                        reminderSync.syncAll(settings)
                     }
                 }
         }

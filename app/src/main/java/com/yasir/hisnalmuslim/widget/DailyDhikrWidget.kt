@@ -34,6 +34,7 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import com.yasir.hisnalmuslim.R
 import com.yasir.hisnalmuslim.core.model.Dhikr
+import com.yasir.hisnalmuslim.core.platform.DailyDhikrWidgetRefresher
 import com.yasir.hisnalmuslim.core.util.DailyDhikr
 import com.yasir.hisnalmuslim.core.util.TimeProvider
 import com.yasir.hisnalmuslim.data.local.seed.SeedImporter
@@ -73,8 +74,8 @@ class DailyDhikrWidgetReceiver : GlanceAppWidgetReceiver() {
 /** Lets app code (e.g. Home's shuffle button) push a new daily dhikr to placed widgets. */
 class DailyDhikrWidgetUpdater(
     private val context: Context,
-) {
-    suspend fun refresh() {
+) : DailyDhikrWidgetRefresher {
+    override suspend fun refresh() {
         DailyDhikrWidget().updateAll(context)
     }
 }

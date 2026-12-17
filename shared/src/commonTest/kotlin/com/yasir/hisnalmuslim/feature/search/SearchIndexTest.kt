@@ -2,9 +2,9 @@ package com.yasir.hisnalmuslim.feature.search
 
 import com.yasir.hisnalmuslim.core.model.Collection
 import com.yasir.hisnalmuslim.core.model.Dhikr
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.Test
 
 class SearchIndexTest {
 

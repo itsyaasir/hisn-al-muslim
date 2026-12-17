@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.yasir.hisnalmuslim.baselineprofile"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 28

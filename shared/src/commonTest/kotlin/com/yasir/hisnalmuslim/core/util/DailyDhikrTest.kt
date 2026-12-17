@@ -1,11 +1,11 @@
 package com.yasir.hisnalmuslim.core.util
 
 import com.yasir.hisnalmuslim.core.model.Dhikr
-import java.util.TimeZone
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import kotlinx.datetime.TimeZone
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.Test
 
 class DailyDhikrTest {
 
@@ -33,7 +33,7 @@ class DailyDhikrTest {
 
     @Test
     fun sameDaySamePickAndOffsetAdvances() {
-        val utc = TimeZone.getTimeZone("UTC")
+        val utc = TimeZone.UTC
         val morning = 19_000L * 24 * HOUR + 7 * HOUR
         val evening = morning + 14 * HOUR
         val first = DailyDhikr.pick(short, morning, offset = 0, zone = utc)
@@ -44,10 +44,10 @@ class DailyDhikrTest {
 
     @Test
     fun dayChangesAtLocalMidnight() {
-        val riyadh = TimeZone.getTimeZone("Asia/Riyadh") // UTC+3
+        val riyadh = TimeZone.of("Asia/Riyadh") // UTC+3
         val utcMidnight = 19_000L * 24 * HOUR
         // 22:00 UTC is already 01:00 the next day in Riyadh.
-        assertEquals(19_000L, DailyDhikr.localEpochDay(utcMidnight + 22 * HOUR, TimeZone.getTimeZone("UTC")))
+        assertEquals(19_000L, DailyDhikr.localEpochDay(utcMidnight + 22 * HOUR, TimeZone.UTC))
         assertEquals(19_001L, DailyDhikr.localEpochDay(utcMidnight + 22 * HOUR, riyadh))
     }
 

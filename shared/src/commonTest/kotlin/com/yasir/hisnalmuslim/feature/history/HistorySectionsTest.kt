@@ -2,19 +2,18 @@ package com.yasir.hisnalmuslim.feature.history
 
 import com.yasir.hisnalmuslim.core.model.Dhikr
 import com.yasir.hisnalmuslim.core.model.HistoryEntry
-import java.util.Calendar
-import java.util.TimeZone
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.TimeZone
+import kotlin.test.assertEquals
+import kotlin.test.Test
 
 class HistorySectionsTest {
 
-    private val zone = TimeZone.getTimeZone("Europe/London")
+    private val zone = TimeZone.of("Europe/London")
 
-    private fun at(day: Int, hour: Int): Long = Calendar.getInstance(zone).apply {
-        clear()
-        set(2026, Calendar.DECEMBER, day, hour, 0)
-    }.timeInMillis
+    private fun at(day: Int, hour: Int): Long =
+        LocalDateTime(2026, 12, day, hour, 0).toInstant(zone).toEpochMilliseconds()
 
     private fun entry(collectionId: Long, openedAt: Long) = HistoryEntry(
         dhikr = Dhikr(

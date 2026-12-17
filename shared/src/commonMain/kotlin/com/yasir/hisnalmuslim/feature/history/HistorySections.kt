@@ -2,8 +2,13 @@ package com.yasir.hisnalmuslim.feature.history
 
 import androidx.compose.runtime.Immutable
 import com.yasir.hisnalmuslim.core.model.HistoryEntry
-import java.util.Calendar
-import java.util.TimeZone
+import kotlin.time.Instant
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
+import kotlinx.datetime.toLocalDateTime
 
 enum class HistoryDayKind { TODAY, YESTERDAY, EARLIER }
 
@@ -17,22 +22,19 @@ data class HistoryDay(
 
 /**
  * Splits newest-first [entries] into calendar days in [timeZone], keeping their order.
- * Uses [Calendar] rather than java.time because minSdk is below 26 and desugaring is off.
  */
 fun groupHistoryByDay(
     entries: List<HistoryEntry>,
     now: Long,
-    timeZone: TimeZone = TimeZone.getDefault(),
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
 ): List<HistoryDay> {
     if (entries.isEmpty()) return emptyList()
-    val calendar = Calendar.getInstance(timeZone)
-    val today = calendar.startOfDay(now)
-    calendar.timeInMillis = today
-    calendar.add(Calendar.DAY_OF_YEAR, -1)
-    val yesterday = calendar.timeInMillis
+    val todayDate = localDate(now, timeZone)
+    val today = todayDate.atStartOfDayIn(timeZone).toEpochMilliseconds()
+    val yesterday = todayDate.minus(1, DateTimeUnit.DAY).atStartOfDayIn(timeZone).toEpochMilliseconds()
 
     return entries
-        .groupBy { calendar.startOfDay(it.openedAt) }
+        .groupBy { startOfDay(it.openedAt, timeZone) }
         .map { (dayStart, dayEntries) ->
             HistoryDay(
                 dayStart = dayStart,
@@ -46,11 +48,8 @@ fun groupHistoryByDay(
         }
 }
 
-private fun Calendar.startOfDay(time: Long): Long {
-    timeInMillis = time
-    set(Calendar.HOUR_OF_DAY, 0)
-    set(Calendar.MINUTE, 0)
-    set(Calendar.SECOND, 0)
-    set(Calendar.MILLISECOND, 0)
-    return timeInMillis
-}
+private fun localDate(time: Long, timeZone: TimeZone): LocalDate =
+    Instant.fromEpochMilliseconds(time).toLocalDateTime(timeZone).date
+
+private fun startOfDay(time: Long, timeZone: TimeZone): Long =
+    localDate(time, timeZone).atStartOfDayIn(timeZone).toEpochMilliseconds()

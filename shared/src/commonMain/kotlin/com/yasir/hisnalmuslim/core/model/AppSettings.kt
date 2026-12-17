@@ -1,5 +1,8 @@
 package com.yasir.hisnalmuslim.core.model
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColorEnabled: Boolean = true,
@@ -93,6 +96,7 @@ fun AppSettings.shouldDeliverReminder(kind: ReminderKind): Boolean {
     return notificationsEnabled && reminderPreferences(kind).enabled
 }
 
+@Immutable
 data class ThemeSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColorEnabled: Boolean = true,
