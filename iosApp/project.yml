@@ -13,6 +13,11 @@ targets:
       # Same content file the Android app ships, so both platforms seed identical data.
       - path: ../app/src/main/assets/hisnul_muslim_seed.json
         buildPhase: resources
+    info:
+      path: iosApp/Info.plist
+      properties:
+        # Compose renders at the display's full refresh rate (120 Hz on ProMotion).
+        CADisableMinimumFrameDurationOnPhone: true
     settings:
       base:
         PRODUCT_NAME: Hisnul Muslim

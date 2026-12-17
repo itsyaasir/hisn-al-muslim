@@ -1,6 +1,8 @@
 package com.yasir.hisnalmuslim.core.platform
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import platform.Foundation.NSBundle
@@ -16,6 +18,11 @@ import platform.Foundation.NSNumberFormatterDecimalStyle
 import platform.Foundation.currentLocale
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
+import platform.UIKit.UIApplication
+import platform.UIKit.UIScreen
+import platform.UIKit.UIUserInterfaceStyle
+import platform.UIKit.UIWindow
+import platform.UIKit.UIWindowScene
 
 // Foundation has no public "strong directionality" lookup; Hebrew, Arabic, Syriac, Thaana,
 // NKo and the Arabic presentation forms cover every right-to-left script the app shows.
@@ -54,9 +61,27 @@ internal actual fun systemAnimationsEnabled(): Boolean = !UIAccessibilityIsReduc
 @Composable
 internal actual fun platformDynamicSeedColor(darkTheme: Boolean): Color? = null
 
-// The status bar style follows the hosting view controller; set from the iOS entry point.
+// iOS picks the status bar style from the window's appearance. When the app's light or dark
+// choice differs from the system's, the window is overridden to match (share sheets and alerts
+// follow too); otherwise the override is cleared so isSystemInDarkTheme keeps seeing changes.
 @Composable
-internal actual fun SystemBarAppearance(darkTheme: Boolean) = Unit
+internal actual fun SystemBarAppearance(darkTheme: Boolean) {
+    val composeSeesDark = isSystemInDarkTheme()
+    LaunchedEffect(darkTheme, composeSeesDark) {
+        // The screen's traits ignore window overrides, so this is the real system setting.
+        val systemDark = UIScreen.mainScreen.traitCollection.userInterfaceStyle ==
+            UIUserInterfaceStyle.UIUserInterfaceStyleDark
+        val style = when {
+            darkTheme == systemDark -> UIUserInterfaceStyle.UIUserInterfaceStyleUnspecified
+            darkTheme -> UIUserInterfaceStyle.UIUserInterfaceStyleDark
+            else -> UIUserInterfaceStyle.UIUserInterfaceStyleLight
+        }
+        UIApplication.sharedApplication.connectedScenes
+            .filterIsInstance<UIWindowScene>()
+            .flatMap { scene -> scene.windows.filterIsInstance<UIWindow>() }
+            .forEach { window -> window.overrideUserInterfaceStyle = style }
+    }
+}
 
 @Composable
 internal actual fun rememberAppVersion(): AppVersion = remember {

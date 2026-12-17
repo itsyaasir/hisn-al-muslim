@@ -1,0 +1,18 @@
+package com.yasir.hisnalmuslim.app
+
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.window.ComposeUIViewController
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.viewmodel.koinViewModel
+import platform.UIKit.UIViewController
+
+/** The whole app as one view controller, hosted by the SwiftUI shell in iosApp. */
+@Suppress("FunctionName", "unused") // Called from Swift.
+fun MainViewController(): UIViewController = ComposeUIViewController {
+    val appViewModel = koinViewModel<AppViewModel>()
+    val uiState by appViewModel.uiState.collectAsStateWithLifecycle()
+    // Same gate as Android's splash screen: show nothing until the seed import is done.
+    if (uiState.isReady) {
+        HisnulMuslimRoot(themeSettings = uiState.themeSettings)
+    }
+}
