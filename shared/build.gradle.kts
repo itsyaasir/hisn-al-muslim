@@ -11,12 +11,21 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        // BackHandler is still marked experimental in Compose Multiplatform.
+        optIn.add("androidx.compose.ui.ExperimentalComposeUiApi")
+    }
+
     android {
         namespace = "com.yasir.hisnalmuslim.shared"
-        compileSdk = 37
+        compileSdk {
+            version = release(37) { minorApiLevel = 1 }
+        }
         minSdk = 24
 
         withHostTest {}
+        // Compose resources are packaged as Android assets.
+        androidResources { enable = true }
 
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
@@ -44,7 +53,25 @@ kotlin {
             api(libs.jetbrains.lifecycle.viewmodel)
             api(libs.kotlinx.datetime)
             implementation(libs.kotlinx.coroutines.core)
+
+            api(libs.jetbrains.compose.foundation)
+            api(libs.jetbrains.compose.ui)
+            api(libs.jetbrains.compose.material3)
+            implementation(libs.jetbrains.compose.ui.backhandler)
+            implementation(libs.jetbrains.compose.ui.tooling.preview)
+            implementation(libs.jetbrains.compose.resources)
+            implementation(libs.jetbrains.navigation3.ui)
+            implementation(libs.jetbrains.lifecycle.viewmodel.compose)
+            implementation(libs.jetbrains.lifecycle.runtime.compose)
+            implementation(libs.jetbrains.lifecycle.viewmodel.navigation3)
+            api(libs.koin.compose.viewmodel)
+            implementation(libs.phosphor.icons)
+            implementation(libs.material.kolor)
             implementation(libs.kotlinx.serialization.json)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.core.ktx)
         }
         iosMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)
@@ -59,6 +86,10 @@ dependencies {
     listOf("kspAndroid", "kspIosArm64", "kspIosSimulatorArm64").forEach { configuration ->
         add(configuration, libs.androidx.room.compiler)
     }
+}
+
+compose.resources {
+    packageOfResClass = "com.yasir.hisnalmuslim.resources"
 }
 
 room {

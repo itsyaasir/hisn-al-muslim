@@ -48,6 +48,7 @@ class MainActivity : ComponentActivity() {
                 onPendingNotificationTargetConsumed = {
                     notificationOpenTarget.value = null
                 },
+                onExit = ::finish,
             )
         }
     }

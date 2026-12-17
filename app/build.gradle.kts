@@ -15,7 +15,9 @@ val keyProperties = Properties().apply {
 
 android {
     namespace = "com.yasir.hisnalmuslim"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.yasir.hisnalmuslim"
@@ -87,16 +89,9 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.navigation3.runtime)
-    implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.androidx.compose.material3)
-    implementation(libs.phosphor.icons)
     implementation(libs.material.kolor)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
@@ -108,7 +103,6 @@ dependencies {
     implementation(libs.androidx.glance.material3)
     implementation(libs.androidx.profileinstaller)
     baselineProfile(project(":baselineprofile"))
-
 
     testImplementation(libs.junit4)
     testImplementation(libs.kotlinx.coroutines.test)

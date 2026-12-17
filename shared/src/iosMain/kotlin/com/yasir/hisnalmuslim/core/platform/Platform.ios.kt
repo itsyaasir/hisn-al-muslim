@@ -1,0 +1,100 @@
+package com.yasir.hisnalmuslim.core.platform
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import platform.Foundation.NSBundle
+import platform.Foundation.NSCalendar
+import platform.Foundation.NSDate
+import platform.Foundation.NSDateFormatter
+import platform.Foundation.NSDateFormatterNoStyle
+import platform.Foundation.NSDateFormatterShortStyle
+import platform.Foundation.NSLocale
+import platform.Foundation.NSNumber
+import platform.Foundation.NSNumberFormatter
+import platform.Foundation.NSNumberFormatterDecimalStyle
+import platform.Foundation.currentLocale
+import platform.Foundation.dateWithTimeIntervalSince1970
+import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
+
+// Foundation has no public "strong directionality" lookup; Hebrew, Arabic, Syriac, Thaana,
+// NKo and the Arabic presentation forms cover every right-to-left script the app shows.
+internal actual fun firstStrongCharIsRightToLeft(text: String): Boolean {
+    for (char in text) {
+        val code = char.code
+        if (code in 0x0590..0x08FF || code in 0xFB1D..0xFDFF || code in 0xFE70..0xFEFF) return true
+        if (char.isLetter()) return false
+    }
+    return false
+}
+
+internal actual fun formatInteger(value: Int, languageTag: String, useGrouping: Boolean): String {
+    val formatter = NSNumberFormatter().apply {
+        locale = NSLocale(localeIdentifier = languageTag)
+        numberStyle = NSNumberFormatterDecimalStyle
+        usesGroupingSeparator = useGrouping
+    }
+    return formatter.stringFromNumber(NSNumber(int = value)) ?: value.toString()
+}
+
+internal actual fun formatDecimal(value: Double, languageTag: String, fractionDigits: Int): String {
+    val formatter = NSNumberFormatter().apply {
+        locale = NSLocale(localeIdentifier = languageTag)
+        numberStyle = NSNumberFormatterDecimalStyle
+        usesGroupingSeparator = false
+        minimumFractionDigits = fractionDigits.toULong()
+        maximumFractionDigits = fractionDigits.toULong()
+    }
+    return formatter.stringFromNumber(NSNumber(double = value)) ?: value.toString()
+}
+
+@Composable
+internal actual fun systemAnimationsEnabled(): Boolean = !UIAccessibilityIsReduceMotionEnabled()
+
+@Composable
+internal actual fun platformDynamicSeedColor(darkTheme: Boolean): Color? = null
+
+// The status bar style follows the hosting view controller; set from the iOS entry point.
+@Composable
+internal actual fun SystemBarAppearance(darkTheme: Boolean) = Unit
+
+@Composable
+internal actual fun rememberAppVersion(): AppVersion = remember {
+    val info = NSBundle.mainBundle.infoDictionary
+    AppVersion(
+        name = info?.get("CFBundleShortVersionString") as? String ?: "",
+        code = info?.get("CFBundleVersion") as? String ?: "",
+    )
+}
+
+@Composable
+internal actual fun rememberDateTimeFormatter(): DateTimeFormatter = remember { IosDateTimeFormatter() }
+
+private class IosDateTimeFormatter : DateTimeFormatter {
+    private val dayFormatter = NSDateFormatter().apply {
+        locale = NSLocale.currentLocale
+        setLocalizedDateFormatFromTemplate("EEEMMMd")
+    }
+    private val timeFormatter = NSDateFormatter().apply {
+        locale = NSLocale.currentLocale
+        dateStyle = NSDateFormatterNoStyle
+        timeStyle = NSDateFormatterShortStyle
+    }
+
+    override fun dayWithWeekday(epochMillis: Long): String = dayFormatter.stringFromDate(epochMillis.toNSDate())
+
+    override fun time(epochMillis: Long): String = timeFormatter.stringFromDate(epochMillis.toNSDate())
+
+    override fun timeOfDay(minutesOfDay: Int): String {
+        val date = NSCalendar.currentCalendar.dateBySettingHour(
+            h = (minutesOfDay / 60).toLong(),
+            minute = (minutesOfDay % 60).toLong(),
+            second = 0,
+            ofDate = NSDate(),
+            options = 0u,
+        ) ?: return "${minutesOfDay / 60}:${(minutesOfDay % 60).toString().padStart(2, '0')}"
+        return timeFormatter.stringFromDate(date)
+    }
+}
+
+private fun Long.toNSDate(): NSDate = NSDate.dateWithTimeIntervalSince1970(this / 1000.0)

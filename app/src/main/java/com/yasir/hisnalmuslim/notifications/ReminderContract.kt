@@ -14,11 +14,6 @@ data class ReminderPayload(
     val ringtoneUri: String?,
 )
 
-data class NotificationOpenTarget(
-    val dhikrId: Long,
-    val collectionId: Long,
-)
-
 internal val ReminderKind.fixedCollectionId: Long?
     get() = when (this) {
         ReminderKind.MORNING -> 1L

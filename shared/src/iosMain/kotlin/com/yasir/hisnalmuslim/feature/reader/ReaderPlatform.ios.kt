@@ -1,0 +1,89 @@
+package com.yasir.hisnalmuslim.feature.reader
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asSkiaBitmap
+import androidx.compose.ui.platform.ClipEntry
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.useContents
+import kotlinx.cinterop.usePinned
+import org.jetbrains.skia.EncodedImageFormat
+import org.jetbrains.skia.Image
+import platform.CoreGraphics.CGRectMake
+import platform.Foundation.NSData
+import platform.Foundation.create
+import platform.UIKit.UIActivityViewController
+import platform.UIKit.UIAlertAction
+import platform.UIKit.UIAlertActionStyleDefault
+import platform.UIKit.UIAlertController
+import platform.UIKit.UIAlertControllerStyleAlert
+import platform.UIKit.UIApplication
+import platform.UIKit.UIImage
+import platform.UIKit.UIViewController
+import platform.UIKit.UIWindow
+import platform.UIKit.UIWindowScene
+import platform.UIKit.popoverPresentationController
+
+@Composable
+internal actual fun rememberReaderPlatform(): ReaderPlatform = remember { IosReaderPlatform }
+
+private object IosReaderPlatform : ReaderPlatform {
+    // iOS keeps the same view controller through rotation and appearance changes.
+    override fun isChangingConfigurations(): Boolean = false
+
+    @OptIn(ExperimentalComposeUiApi::class)
+    override fun plainTextClip(label: String, text: String): ClipEntry = ClipEntry.withPlainText(text)
+
+    override fun shareText(text: String, chooserTitle: String) {
+        presentShareSheet(listOf(text))
+    }
+
+    override suspend fun shareImage(image: ImageBitmap, dhikrId: Long, caption: String, chooserTitle: String) {
+        val png = Image.makeFromBitmap(image.asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)
+            ?: error("Could not encode the share image")
+        val uiImage = UIImage(data = png.bytes.toNSData())
+        presentShareSheet(listOf(uiImage, caption))
+    }
+
+    override fun showNotice(message: String) {
+        val alert = UIAlertController.alertControllerWithTitle(
+            title = null,
+            message = message,
+            preferredStyle = UIAlertControllerStyleAlert,
+        )
+        alert.addAction(UIAlertAction.actionWithTitle("OK", UIAlertActionStyleDefault, null))
+        topViewController()?.presentViewController(alert, animated = true, completion = null)
+    }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun presentShareSheet(items: List<Any>) {
+    val presenter = topViewController() ?: return
+    val sheet = UIActivityViewController(activityItems = items, applicationActivities = null)
+    // iPad shows the sheet as a popover, which needs an anchor or it crashes.
+    sheet.popoverPresentationController?.apply {
+        sourceView = presenter.view
+        presenter.view.bounds.useContents {
+            sourceRect = CGRectMake(size.width / 2, size.height / 2, 0.0, 0.0)
+        }
+    }
+    presenter.presentViewController(sheet, animated = true, completion = null)
+}
+
+private fun topViewController(): UIViewController? {
+    val window = UIApplication.sharedApplication.connectedScenes
+        .filterIsInstance<UIWindowScene>()
+        .flatMap { scene -> scene.windows.filterIsInstance<UIWindow>() }
+        .firstOrNull { it.isKeyWindow() }
+    var top = window?.rootViewController
+    while (top?.presentedViewController != null) top = top.presentedViewController
+    return top
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun ByteArray.toNSData(): NSData = usePinned { pinned ->
+    NSData.create(bytes = pinned.addressOf(0), length = size.toULong())
+}
