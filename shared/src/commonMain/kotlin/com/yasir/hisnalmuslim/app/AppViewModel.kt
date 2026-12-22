@@ -6,6 +6,7 @@ import com.yasir.hisnalmuslim.core.model.toReminderSyncConfig
 import com.yasir.hisnalmuslim.core.model.toThemeSettings
 import com.yasir.hisnalmuslim.data.local.seed.SeedImporter
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
+import com.yasir.hisnalmuslim.core.platform.DailyDhikrWidgetRefresher
 import com.yasir.hisnalmuslim.core.platform.ReminderSync
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -26,6 +27,7 @@ class AppViewModel(
     seedImporter: SeedImporter,
     private val settingsRepository: SettingsRepository,
     private val reminderSync: ReminderSync,
+    private val dailyDhikrWidgetRefresher: DailyDhikrWidgetRefresher,
 ) : ViewModel() {
 
     private val isReady = MutableStateFlow(false)
@@ -34,6 +36,12 @@ class AppViewModel(
         viewModelScope.launch {
             seedImporter.importIfNeeded()
             isReady.value = true
+            // Once per launch, for new content after an update, then whenever the user picks
+            // another reflection.
+            launch {
+                settingsRepository.observeDailyReflectionOffset()
+                    .collectLatest { dailyDhikrWidgetRefresher.refresh() }
+            }
             settingsRepository.observeSettings()
                 .distinctUntilChangedBy { it.toReminderSyncConfig() }
                 .collectLatest { settings ->

@@ -7,7 +7,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.yasir.hisnalmuslim.core.platform.DailyDhikrWidgetRefresher
 import com.yasir.hisnalmuslim.notifications.PendingOpenTarget
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -26,10 +25,6 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
         LaunchedEffect(lifecycleOwner) {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) { appViewModel.syncReminders() }
         }
-
-        // Gives the widget its first content, and new content after an app update.
-        val widgetRefresher = koinInject<DailyDhikrWidgetRefresher>()
-        LaunchedEffect(widgetRefresher) { widgetRefresher.refresh() }
 
         val pendingOpenTarget = koinInject<PendingOpenTarget>()
         val openTarget by pendingOpenTarget.target.collectAsStateWithLifecycle()

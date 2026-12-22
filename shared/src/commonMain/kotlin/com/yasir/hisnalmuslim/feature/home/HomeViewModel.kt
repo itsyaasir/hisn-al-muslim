@@ -10,7 +10,6 @@ import com.yasir.hisnalmuslim.core.util.DailyDhikr
 import com.yasir.hisnalmuslim.core.util.TimeProvider
 import com.yasir.hisnalmuslim.data.repository.DhikrRepository
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
-import com.yasir.hisnalmuslim.core.platform.DailyDhikrWidgetRefresher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,7 +31,6 @@ class HomeViewModel(
     private val repository: DhikrRepository,
     private val settingsRepository: SettingsRepository,
     private val timeProvider: TimeProvider,
-    private val dailyDhikrWidgetRefresher: DailyDhikrWidgetRefresher,
 ) : ViewModel() {
 
     private val dailyCandidates = repository.observeAllDhikrOrdered()
@@ -58,9 +56,6 @@ class HomeViewModel(
     )
 
     fun showAnotherReflection() {
-        viewModelScope.launch {
-            settingsRepository.advanceDailyReflection()
-            dailyDhikrWidgetRefresher.refresh()
-        }
+        viewModelScope.launch { settingsRepository.advanceDailyReflection() }
     }
 }
