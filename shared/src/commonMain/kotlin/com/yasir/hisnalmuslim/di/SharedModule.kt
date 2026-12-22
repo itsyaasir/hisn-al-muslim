@@ -5,6 +5,7 @@ import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
 import com.yasir.hisnalmuslim.data.local.seed.SeedImporter
 import com.yasir.hisnalmuslim.data.repository.DhikrRepository
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
+import com.yasir.hisnalmuslim.notifications.PendingOpenTarget
 import kotlin.time.Clock
 import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.singleOf
@@ -32,4 +33,5 @@ val sharedDataModule = module {
     singleOf(::SeedImporter)
     singleOf(::DhikrRepository)
     singleOf(::SettingsRepository)
+    singleOf(::PendingOpenTarget)
 }

@@ -13,7 +13,6 @@ import com.yasir.hisnalmuslim.data.local.db.buildWithSharedOptions
 import com.yasir.hisnalmuslim.data.local.seed.BundleSeedDataSource
 import com.yasir.hisnalmuslim.data.local.seed.SeedDataSource
 import com.yasir.hisnalmuslim.notifications.IosReminderScheduler
-import com.yasir.hisnalmuslim.notifications.PendingOpenTarget
 import com.yasir.hisnalmuslim.notifications.ReminderTapHandler
 import com.yasir.hisnalmuslim.widget.IosDailyDhikrWidgetRefresher
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -52,7 +51,6 @@ val iosPlatformModule = module {
     }
 
     singleOf(::IosReminderScheduler) { bind<ReminderSync>() }
-    singleOf(::PendingOpenTarget)
     singleOf(::ReminderTapHandler)
 }
 

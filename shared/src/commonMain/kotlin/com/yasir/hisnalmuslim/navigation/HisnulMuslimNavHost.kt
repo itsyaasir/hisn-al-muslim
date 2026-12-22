@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -46,8 +47,9 @@ import com.yasir.hisnalmuslim.feature.history.HistoryScreen
 import com.yasir.hisnalmuslim.feature.home.HomeScreen
 import com.yasir.hisnalmuslim.feature.reader.ReaderScreen
 import com.yasir.hisnalmuslim.feature.settings.SettingsScreen
-import com.yasir.hisnalmuslim.notifications.NotificationOpenTarget
+import com.yasir.hisnalmuslim.notifications.PendingOpenTarget
 import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 import kotlin.math.floor
 
 /** Off the JVM the back stack can't find destination serializers by reflection; list them here. */
@@ -63,9 +65,8 @@ private val BackStackConfiguration = SavedStateConfiguration {
 @Composable
 fun HisnulMuslimNavHost(
     modifier: Modifier = Modifier,
-    pendingNotificationTarget: NotificationOpenTarget? = null,
-    onPendingNotificationTargetConsumed: () -> Unit = {},
     onExit: () -> Unit = {},
+    pendingOpenTarget: PendingOpenTarget = koinInject(),
 ) {
     val viewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current)
     val motionPreferences = LocalMotionPreferences.current
@@ -89,8 +90,9 @@ fun HisnulMuslimNavHost(
     val scope = rememberCoroutineScope()
     val tabSlide = remember(motionPreferences) { motionPreferences.tabSlide<Float>() }
 
-    LaunchedEffect(pendingNotificationTarget) {
-        val target = pendingNotificationTarget ?: return@LaunchedEffect
+    val openTarget by pendingOpenTarget.target.collectAsStateWithLifecycle()
+    LaunchedEffect(openTarget) {
+        val target = openTarget ?: return@LaunchedEffect
         backStack.clear()
         backStack.add(AppDestination.Home)
         backStack.add(
@@ -99,7 +101,7 @@ fun HisnulMuslimNavHost(
                 collectionId = target.collectionId,
             ),
         )
-        onPendingNotificationTargetConsumed()
+        pendingOpenTarget.onOpened()
     }
 
     val openDhikr: (Dhikr) -> Unit = remember(backStack) {

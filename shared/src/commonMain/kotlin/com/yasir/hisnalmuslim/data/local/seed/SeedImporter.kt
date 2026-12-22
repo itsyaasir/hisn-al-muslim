@@ -8,6 +8,8 @@ import com.yasir.hisnalmuslim.data.local.entity.SeedStatusEntity
 import com.yasir.hisnalmuslim.data.mapper.toEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -22,15 +24,18 @@ class SeedImporter(
     private val seedDataSource: SeedDataSource,
     private val timeProvider: TimeProvider,
 ) {
-    suspend fun importIfNeeded() {
+    private val mutex = Mutex()
+
+    /** Returns once the content is current; callers that overlap wait for the same import. */
+    suspend fun importIfNeeded() = mutex.withLock {
         val storedVersion = database.seedStatusDao().getStatus()?.version
         if (storedVersion == seedDataSource.seedVersion() && database.dhikrDao().count() > 0) {
-            return
+            return@withLock
         }
 
         val dataset = withContext(Dispatchers.IO) { seedDataSource.loadDataset() }
         if (storedVersion == dataset.seedVersion && database.dhikrDao().count() > 0) {
-            return
+            return@withLock
         }
 
         val collectionsById = dataset.collections.associateBy { it.id }

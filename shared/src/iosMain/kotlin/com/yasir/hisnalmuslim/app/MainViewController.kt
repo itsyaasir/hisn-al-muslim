@@ -6,12 +6,10 @@ import androidx.compose.ui.window.ComposeUIViewController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.yasir.hisnalmuslim.notifications.PendingOpenTarget
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import platform.UIKit.UIViewController
 
@@ -34,12 +32,6 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
                 .collect { appViewModel.resyncReminders() }
         }
 
-        val pendingOpenTarget = koinInject<PendingOpenTarget>()
-        val openTarget by pendingOpenTarget.target.collectAsStateWithLifecycle()
-        HisnulMuslimRoot(
-            themeSettings = uiState.themeSettings,
-            pendingNotificationTarget = openTarget,
-            onPendingNotificationTargetConsumed = pendingOpenTarget::onOpened,
-        )
+        HisnulMuslimRoot(themeSettings = uiState.themeSettings)
     }
 }
