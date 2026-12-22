@@ -71,6 +71,7 @@ private class AndroidReminderPlatform(private val context: Context) : ReminderPl
     override val exactAlarmsNeedGrant: Boolean
         get() = !exactAlarmsAllowed && ExactAlarms.isUserGrantable()
 
+    override val canPickRingtone: Boolean = true
 
     fun refresh() {
         systemNotificationsEnabled = areSystemNotificationsEnabled(context)

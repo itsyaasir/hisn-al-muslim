@@ -1,8 +1,14 @@
 package com.yasir.hisnalmuslim.app
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.window.ComposeUIViewController
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.yasir.hisnalmuslim.notifications.ReminderTapHandler
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import platform.UIKit.UIViewController
 
@@ -13,6 +19,19 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
     val uiState by appViewModel.uiState.collectAsStateWithLifecycle()
     // Same gate as Android's splash screen: show nothing until the seed import is done.
     if (uiState.isReady) {
-        HisnulMuslimRoot(themeSettings = uiState.themeSettings)
+        // iOS refuses to schedule while notifications are off, so catch up when the user returns
+        // from turning them on in Settings.
+        val lifecycleOwner = LocalLifecycleOwner.current
+        LaunchedEffect(lifecycleOwner) {
+            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) { appViewModel.syncReminders() }
+        }
+
+        val reminderTaps = koinInject<ReminderTapHandler>()
+        val openTarget by reminderTaps.openTarget.collectAsStateWithLifecycle()
+        HisnulMuslimRoot(
+            themeSettings = uiState.themeSettings,
+            pendingNotificationTarget = openTarget,
+            onPendingNotificationTargetConsumed = reminderTaps::onTargetOpened,
+        )
     }
 }

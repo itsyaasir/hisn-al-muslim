@@ -8,6 +8,7 @@ import com.yasir.hisnalmuslim.R
 import com.yasir.hisnalmuslim.core.model.AppSettings
 import com.yasir.hisnalmuslim.core.model.ReminderKind
 import com.yasir.hisnalmuslim.core.model.displayTitle
+import com.yasir.hisnalmuslim.core.model.fixedCollectionId
 import com.yasir.hisnalmuslim.core.model.reminderPreferences
 import com.yasir.hisnalmuslim.core.model.shouldDeliverReminder
 import com.yasir.hisnalmuslim.core.platform.ReminderSync

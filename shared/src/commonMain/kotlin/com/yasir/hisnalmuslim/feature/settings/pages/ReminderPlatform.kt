@@ -21,6 +21,8 @@ internal interface ReminderPlatform {
 
     fun pickTime(currentMinutes: Int, onSelected: (Int) -> Unit)
 
+    /** False where the system offers no sound picker; the page then leaves the sound out. */
+    val canPickRingtone: Boolean
 
     /** [onPicked] gets the new sound URI, or null when the picker is cancelled. */
     fun pickRingtone(existingUri: String?, onPicked: (String?) -> Unit)

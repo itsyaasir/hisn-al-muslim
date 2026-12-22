@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -40,6 +41,12 @@ class AppViewModel(
                     }
                 }
         }
+    }
+
+    /** For platforms that can miss a change made while the app was in the background. */
+    suspend fun syncReminders() {
+        val settings = settingsRepository.observeSettings().first()
+        withContext(IoDispatcher) { reminderSync.syncAll(settings) }
     }
 
     val uiState: StateFlow<AppUiState> = combine(

@@ -6,6 +6,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.platform.ClipEntry
+import com.yasir.hisnalmuslim.core.platform.topViewController
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
@@ -29,10 +30,6 @@ import platform.UIKit.UIAlertAction
 import platform.UIKit.UIAlertActionStyleDefault
 import platform.UIKit.UIAlertController
 import platform.UIKit.UIAlertControllerStyleAlert
-import platform.UIKit.UIApplication
-import platform.UIKit.UIViewController
-import platform.UIKit.UIWindow
-import platform.UIKit.UIWindowScene
 import platform.UIKit.popoverPresentationController
 import kotlin.coroutines.resume
 
@@ -102,16 +99,6 @@ private fun presentShareSheet(items: List<Any>) {
         }
     }
     presenter.presentViewController(sheet, animated = true, completion = null)
-}
-
-private fun topViewController(): UIViewController? {
-    val window = UIApplication.sharedApplication.connectedScenes
-        .filterIsInstance<UIWindowScene>()
-        .flatMap { scene -> scene.windows.filterIsInstance<UIWindow>() }
-        .firstOrNull { it.isKeyWindow() }
-    var top = window?.rootViewController
-    while (top?.presentedViewController != null) top = top.presentedViewController
-    return top
 }
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)

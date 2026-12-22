@@ -325,7 +325,7 @@ private fun ReminderGroup(
     notificationsEnabled: Boolean,
     enabled: Boolean,
     detailLabel: String,
-    ringtoneLabel: String,
+    ringtoneLabel: String?,
     onEnabledChange: (Boolean) -> Unit,
     onPickDetail: () -> Unit,
     onPickRingtone: () -> Unit,
@@ -353,7 +353,7 @@ private fun RepeatableReminderGroup(
     notificationsEnabled: Boolean,
     enabled: Boolean,
     patternLabel: String,
-    ringtoneLabel: String,
+    ringtoneLabel: String?,
     onEnabledChange: (Boolean) -> Unit,
     onPickPattern: () -> Unit,
     onPickRingtone: () -> Unit,
@@ -386,7 +386,7 @@ private fun ReminderCard(
     primaryDetailTitle: String,
     primaryDetailLabel: String,
     onPickPrimaryDetail: () -> Unit,
-    secondaryDetailLabel: String,
+    secondaryDetailLabel: String?,
     onPickSecondaryDetail: () -> Unit,
     controlsEnabled: Boolean,
 ) {
@@ -461,13 +461,15 @@ private fun ReminderCard(
                 enabled = controlsEnabled,
                 onClick = onPickPrimaryDetail,
             )
-            SettingsCardNavigationRow(
-                icon = AppIcons.Music,
-                title = stringResource(Res.string.settings_reminders_ringtone),
-                subtitle = secondaryDetailLabel,
-                enabled = controlsEnabled,
-                onClick = onPickSecondaryDetail,
-            )
+            if (secondaryDetailLabel != null) {
+                SettingsCardNavigationRow(
+                    icon = AppIcons.Music,
+                    title = stringResource(Res.string.settings_reminders_ringtone),
+                    subtitle = secondaryDetailLabel,
+                    enabled = controlsEnabled,
+                    onClick = onPickSecondaryDetail,
+                )
+            }
         }
     }
 }
@@ -478,8 +480,10 @@ private fun rememberFormattedReminderTime(minutes: Int): String {
     return remember(formatter, minutes) { formatter.timeOfDay(minutes) }
 }
 
+/** The chosen sound's name, or null where there is no choice to show. */
 @Composable
-private fun rememberRingtoneLabel(platform: ReminderPlatform, ringtoneUri: String?): String {
+private fun rememberRingtoneLabel(platform: ReminderPlatform, ringtoneUri: String?): String? {
+    if (!platform.canPickRingtone) return null
     val defaultLabel = stringResource(Res.string.settings_reminders_default_sound)
     val label by produceState(initialValue = defaultLabel, key1 = platform, key2 = ringtoneUri) {
         value = platform.ringtoneTitle(ringtoneUri) ?: defaultLabel
