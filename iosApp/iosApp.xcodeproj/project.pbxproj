@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		01EDFF4C238A24930C5EE973 /* Widgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6A968437DC443378D1626E23 /* Widgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		058A60115180C373AC34B58C /* DailyDhikrWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FAF8808BD07EBFC90B316AD /* DailyDhikrWidget.swift */; };
+		22EA1CB33A17DCC6FC82406D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F543015C899423D4B01CEB2E /* Assets.xcassets */; };
 		307C2654CD5972A25FB7FD87 /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 668CECA83ACC03A83C85A623 /* iOSApp.swift */; };
 		56B0305B5D3847FC6B326502 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */; };
 		6FCA6893C81A15D9CFF4C9D4 /* AdhkarWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB79D148AA83A80B2CFE381 /* AdhkarWidget.swift */; };
@@ -66,12 +67,14 @@
 		CAB79D148AA83A80B2CFE381 /* AdhkarWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdhkarWidget.swift; sourceTree = "<group>"; };
 		CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		E0780932C2AD598C3D2915EE /* amiri_regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = amiri_regular.ttf; sourceTree = "<group>"; };
+		F543015C899423D4B01CEB2E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
 		1DB4B685CAEE8BEFEBBAEF94 /* iosApp */ = {
 			isa = PBXGroup;
 			children = (
+				F543015C899423D4B01CEB2E /* Assets.xcassets */,
 				CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */,
 				C117AD187833E2513BD2F553 /* Info.plist */,
 				5542C9B4C0C8F0B8A20B56C7 /* InfoPlist.strings */,
@@ -214,6 +217,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				22EA1CB33A17DCC6FC82406D /* Assets.xcassets in Resources */,
 				75177A03BB0A6EEC73A16752 /* InfoPlist.strings in Resources */,
 				CDA6C9D8AE266DE6CAD689E9 /* hisnul_muslim_seed.json in Resources */,
 			);
