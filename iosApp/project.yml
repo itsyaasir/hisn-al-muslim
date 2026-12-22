@@ -4,6 +4,12 @@ options:
   bundleIdPrefix: com.yasir
   deploymentTarget:
     iOS: "16.0"
+settings:
+  base:
+    # The app and its widgets must carry the same version.
+    MARKETING_VERSION: "1.0.1"
+    CURRENT_PROJECT_VERSION: "2"
+    SWIFT_VERSION: "5.0"
 targets:
   iosApp:
     type: application
@@ -23,6 +29,13 @@ targets:
         CFBundleLocalizations: [en, ar]
         # Without this, the share sheet leaves out "Save Image". Arabic is in ar.lproj.
         NSPhotoLibraryAddUsageDescription: Saves the dhikr image you share to your photos.
+    entitlements:
+      path: iosApp/iosApp.entitlements
+      properties: &appGroup
+        # Where the app leaves the daily dhikr for the widgets to read.
+        com.apple.security.application-groups: [group.com.yasir.hisnalmuslim]
+    dependencies:
+      - target: Widgets
     settings:
       base:
         PRODUCT_NAME: Hisnul Muslim
@@ -30,9 +43,6 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_CFBundleDisplayName: Hisnul Muslim
-        MARKETING_VERSION: "1.0.1"
-        CURRENT_PROJECT_VERSION: "2"
-        SWIFT_VERSION: "5.0"
         # The Gradle build below writes outside the sandbox.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
@@ -50,3 +60,28 @@ targets:
           export JAVA_HOME
           cd "$SRCROOT/.."
           ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+
+  # Swift only: linking the Kotlin framework would exceed a widget's small memory limit.
+  Widgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - path: ../shared/src/commonMain/composeResources/font/amiri_regular.ttf
+        buildPhase: resources
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Hisnul Muslim
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, ar]
+        UIAppFonts: [amiri_regular.ttf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widgets/Widgets.entitlements
+      properties: *appGroup
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yasir.hisnalmuslim.widgets

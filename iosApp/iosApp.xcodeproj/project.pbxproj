@@ -7,19 +7,65 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01EDFF4C238A24930C5EE973 /* Widgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6A968437DC443378D1626E23 /* Widgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		058A60115180C373AC34B58C /* DailyDhikrWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FAF8808BD07EBFC90B316AD /* DailyDhikrWidget.swift */; };
 		307C2654CD5972A25FB7FD87 /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 668CECA83ACC03A83C85A623 /* iOSApp.swift */; };
 		56B0305B5D3847FC6B326502 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */; };
+		6FCA6893C81A15D9CFF4C9D4 /* AdhkarWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB79D148AA83A80B2CFE381 /* AdhkarWidget.swift */; };
 		75177A03BB0A6EEC73A16752 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 5542C9B4C0C8F0B8A20B56C7 /* InfoPlist.strings */; };
+		A704DC5FA540D86CF16E9E2F /* DailyDhikrSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97BE822B78CAD1C9FCA96A3E /* DailyDhikrSnapshot.swift */; };
+		C4FA59C77B51D330B00D0A4B /* HisnulMuslimWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = C63A9561727C7463D1C80152 /* HisnulMuslimWidgets.swift */; };
 		CDA6C9D8AE266DE6CAD689E9 /* hisnul_muslim_seed.json in Resources */ = {isa = PBXBuildFile; fileRef = 3CAEAF9408F39D784ECBBF33 /* hisnul_muslim_seed.json */; };
+		D4B8EDF97BC08EEDBF31F201 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 7E0A00FD0E68D798723142A8 /* Localizable.strings */; };
+		E1979312325956BFD75DC939 /* WidgetLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33BAC2E54A1C3A085C01CEDE /* WidgetLink.swift */; };
+		F5D02B551B308B24F1823A33 /* amiri_regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E0780932C2AD598C3D2915EE /* amiri_regular.ttf */; };
+		F7BA150672D6DB033D8A85FD /* WidgetStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 021AB492950E0756431745D5 /* WidgetStyle.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		0A1D2B30DE698B91871465FA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 242FB5348943441C388468CE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4591B6602820954C8CF20265;
+			remoteInfo = Widgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E99160E501832DB2CECE6CFF /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				01EDFF4C238A24930C5EE973 /* Widgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		021AB492950E0756431745D5 /* WidgetStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetStyle.swift; sourceTree = "<group>"; };
+		27F4A558D1008903ABA2EEA5 /* Widgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widgets.entitlements; sourceTree = "<group>"; };
+		2FAF8808BD07EBFC90B316AD /* DailyDhikrWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyDhikrWidget.swift; sourceTree = "<group>"; };
+		30419ABED9160EAE194313CB /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		31508A348C83F956022D428E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		33BAC2E54A1C3A085C01CEDE /* WidgetLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetLink.swift; sourceTree = "<group>"; };
 		3CAEAF9408F39D784ECBBF33 /* hisnul_muslim_seed.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = hisnul_muslim_seed.json; sourceTree = "<group>"; };
 		5542C9B4C0C8F0B8A20B56C7 /* InfoPlist.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		668CECA83ACC03A83C85A623 /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
+		6A968437DC443378D1626E23 /* Widgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = Widgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		86038AE1032E284E79B32AD6 /* iosApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		935D2491D444992081A3E9D1 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/Localizable.strings; sourceTree = "<group>"; };
+		97BE822B78CAD1C9FCA96A3E /* DailyDhikrSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyDhikrSnapshot.swift; sourceTree = "<group>"; };
 		C117AD187833E2513BD2F553 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		C49B0B02429FBBC9F867DDE1 /* iosApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iosApp.entitlements; sourceTree = "<group>"; };
+		C63A9561727C7463D1C80152 /* HisnulMuslimWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HisnulMuslimWidgets.swift; sourceTree = "<group>"; };
+		CAB79D148AA83A80B2CFE381 /* AdhkarWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdhkarWidget.swift; sourceTree = "<group>"; };
 		CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		E0780932C2AD598C3D2915EE /* amiri_regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = amiri_regular.ttf; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -29,6 +75,7 @@
 				CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */,
 				C117AD187833E2513BD2F553 /* Info.plist */,
 				5542C9B4C0C8F0B8A20B56C7 /* InfoPlist.strings */,
+				C49B0B02429FBBC9F867DDE1 /* iosApp.entitlements */,
 				668CECA83ACC03A83C85A623 /* iOSApp.swift */,
 			);
 			path = iosApp;
@@ -38,15 +85,27 @@
 			isa = PBXGroup;
 			children = (
 				9A991F574E4A02ABB7A5F123 /* assets */,
+				81C6C4D1DEB743C04FE907E7 /* font */,
 				1DB4B685CAEE8BEFEBBAEF94 /* iosApp */,
+				B7F0FFBE355F47F76F4118CF /* Widgets */,
 				94C98B8B3A2BFC1966447269 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		81C6C4D1DEB743C04FE907E7 /* font */ = {
+			isa = PBXGroup;
+			children = (
+				E0780932C2AD598C3D2915EE /* amiri_regular.ttf */,
+			);
+			name = font;
+			path = ../shared/src/commonMain/composeResources/font;
 			sourceTree = "<group>";
 		};
 		94C98B8B3A2BFC1966447269 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				86038AE1032E284E79B32AD6 /* iosApp.app */,
+				6A968437DC443378D1626E23 /* Widgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -60,9 +119,43 @@
 			path = ../app/src/main/assets;
 			sourceTree = "<group>";
 		};
+		B7F0FFBE355F47F76F4118CF /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				CAB79D148AA83A80B2CFE381 /* AdhkarWidget.swift */,
+				97BE822B78CAD1C9FCA96A3E /* DailyDhikrSnapshot.swift */,
+				2FAF8808BD07EBFC90B316AD /* DailyDhikrWidget.swift */,
+				C63A9561727C7463D1C80152 /* HisnulMuslimWidgets.swift */,
+				31508A348C83F956022D428E /* Info.plist */,
+				33BAC2E54A1C3A085C01CEDE /* WidgetLink.swift */,
+				27F4A558D1008903ABA2EEA5 /* Widgets.entitlements */,
+				021AB492950E0756431745D5 /* WidgetStyle.swift */,
+				7E0A00FD0E68D798723142A8 /* Localizable.strings */,
+			);
+			path = Widgets;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		4591B6602820954C8CF20265 /* Widgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 185ECAC7E22B0A2C8D7DD849 /* Build configuration list for PBXNativeTarget "Widgets" */;
+			buildPhases = (
+				695F0CC24087F260A5C9CC0C /* Sources */,
+				D992E1F67B27A9D57003B5D0 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Widgets;
+			packageProductDependencies = (
+			);
+			productName = Widgets;
+			productReference = 6A968437DC443378D1626E23 /* Widgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		78B53CC79860CBFC2F5543C6 /* iosApp */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 29DCA9F0B3A40325067EB163 /* Build configuration list for PBXNativeTarget "iosApp" */;
@@ -70,10 +163,12 @@
 				B6D1748BF05B24DE1D91D4DB /* Build Kotlin shared framework */,
 				297B59D9CE634556D6007C40 /* Sources */,
 				1623B02D10928C8101C1F806 /* Resources */,
+				E99160E501832DB2CECE6CFF /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				4E6980BAA24A252125195CC3 /* PBXTargetDependency */,
 			);
 			name = iosApp;
 			packageProductDependencies = (
@@ -109,6 +204,7 @@
 			projectRoot = "";
 			targets = (
 				78B53CC79860CBFC2F5543C6 /* iosApp */,
+				4591B6602820954C8CF20265 /* Widgets */,
 			);
 		};
 /* End PBXProject section */
@@ -120,6 +216,15 @@
 			files = (
 				75177A03BB0A6EEC73A16752 /* InfoPlist.strings in Resources */,
 				CDA6C9D8AE266DE6CAD689E9 /* hisnul_muslim_seed.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D992E1F67B27A9D57003B5D0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D4B8EDF97BC08EEDBF31F201 /* Localizable.strings in Resources */,
+				F5D02B551B308B24F1823A33 /* amiri_regular.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -157,7 +262,40 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		695F0CC24087F260A5C9CC0C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6FCA6893C81A15D9CFF4C9D4 /* AdhkarWidget.swift in Sources */,
+				A704DC5FA540D86CF16E9E2F /* DailyDhikrSnapshot.swift in Sources */,
+				058A60115180C373AC34B58C /* DailyDhikrWidget.swift in Sources */,
+				C4FA59C77B51D330B00D0A4B /* HisnulMuslimWidgets.swift in Sources */,
+				E1979312325956BFD75DC939 /* WidgetLink.swift in Sources */,
+				F7BA150672D6DB033D8A85FD /* WidgetStyle.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4E6980BAA24A252125195CC3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4591B6602820954C8CF20265 /* Widgets */;
+			targetProxy = 0A1D2B30DE698B91871465FA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		7E0A00FD0E68D798723142A8 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				935D2491D444992081A3E9D1 /* ar */,
+				30419ABED9160EAE194313CB /* en */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		11814011E7D6EC822BFBC66D /* Release */ = {
@@ -194,6 +332,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -206,6 +345,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -213,6 +353,38 @@
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		5D3C38346A0187C327FE40DA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Widgets/Widgets.entitlements;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.yasir.hisnalmuslim.widgets;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5F8D030CECEEE4400A99A9CE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Widgets/Widgets.entitlements;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.yasir.hisnalmuslim.widgets;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -250,6 +422,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -268,6 +441,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -283,8 +457,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = iosApp/iosApp.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -295,7 +469,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
 				OTHER_LDFLAGS = (
 					"-framework",
 					Shared,
@@ -303,7 +476,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.yasir.hisnalmuslim;
 				PRODUCT_NAME = "Hisnul Muslim";
 				SDKROOT = iphoneos;
-				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -312,8 +484,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = iosApp/iosApp.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -324,7 +496,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
 				OTHER_LDFLAGS = (
 					"-framework",
 					Shared,
@@ -332,7 +503,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.yasir.hisnalmuslim;
 				PRODUCT_NAME = "Hisnul Muslim";
 				SDKROOT = iphoneos;
-				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -340,6 +510,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		185ECAC7E22B0A2C8D7DD849 /* Build configuration list for PBXNativeTarget "Widgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5D3C38346A0187C327FE40DA /* Debug */,
+				5F8D030CECEEE4400A99A9CE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		29DCA9F0B3A40325067EB163 /* Build configuration list for PBXNativeTarget "iosApp" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

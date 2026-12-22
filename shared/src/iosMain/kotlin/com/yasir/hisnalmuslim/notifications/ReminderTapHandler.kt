@@ -2,13 +2,6 @@ package com.yasir.hisnalmuslim.notifications
 
 import com.yasir.hisnalmuslim.core.model.ReminderKind
 import com.yasir.hisnalmuslim.core.model.fixedCollectionId
-import com.yasir.hisnalmuslim.data.repository.DhikrRepository
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 import platform.UserNotifications.UNNotification
 import platform.UserNotifications.UNNotificationDefaultActionIdentifier
 import platform.UserNotifications.UNNotificationPresentationOptionBanner
@@ -21,16 +14,12 @@ import platform.UserNotifications.UNUserNotificationCenterDelegateProtocol
 import platform.darwin.NSObject
 
 /**
- * Turns a tapped reminder into [openTarget], and shows reminders while the app is open too.
+ * Sends a tapped reminder to [PendingOpenTarget], and shows reminders while the app is open too.
  * The delegate is a separate object because Koin cannot register a subclass of NSObject.
  */
 class ReminderTapHandler(
-    private val dhikrRepository: DhikrRepository,
+    private val pendingOpenTarget: PendingOpenTarget,
 ) {
-    private val scope = CoroutineScope(Dispatchers.Main)
-    private val _openTarget = MutableStateFlow<NotificationOpenTarget?>(null)
-    val openTarget: StateFlow<NotificationOpenTarget?> = _openTarget.asStateFlow()
-
     // The notification center keeps only a weak reference to its delegate.
     private val delegate = ReminderNotificationDelegate(::onReminderTapped)
 
@@ -38,19 +27,13 @@ class ReminderTapHandler(
         center.delegate = delegate
     }
 
-    fun onTargetOpened() {
-        _openTarget.value = null
-    }
-
     private fun onReminderTapped(kind: ReminderKind) {
-        scope.launch { _openTarget.value = openTargetFor(kind) }
-    }
-
-    private suspend fun openTargetFor(kind: ReminderKind): NotificationOpenTarget? {
         val collectionId = kind.fixedCollectionId
-            ?: return dhikrRepository.getRandomDhikr()?.let { NotificationOpenTarget(it.id, it.collectionId) }
-        return dhikrRepository.getCollectionById(collectionId)
-            ?.let { NotificationOpenTarget(it.firstDhikrId, it.id) }
+        if (collectionId != null) {
+            pendingOpenTarget.openCollection(collectionId)
+        } else {
+            pendingOpenTarget.openRandomDhikr()
+        }
     }
 }
 

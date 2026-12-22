@@ -13,7 +13,9 @@ import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
 import com.yasir.hisnalmuslim.data.local.seed.BundleSeedDataSource
 import com.yasir.hisnalmuslim.data.local.seed.SeedDataSource
 import com.yasir.hisnalmuslim.notifications.IosReminderScheduler
+import com.yasir.hisnalmuslim.notifications.PendingOpenTarget
 import com.yasir.hisnalmuslim.notifications.ReminderTapHandler
+import com.yasir.hisnalmuslim.widget.IosDailyDhikrWidgetRefresher
 import kotlinx.cinterop.ExperimentalForeignApi
 import okio.Path.Companion.toPath
 import org.koin.core.context.startKoin
@@ -44,20 +46,20 @@ val iosPlatformModule = module {
     singleOf(::BundleSeedDataSource) { bind<SeedDataSource>() }
 
     singleOf(::IosReminderScheduler) { bind<ReminderSync>() }
+    singleOf(::PendingOpenTarget)
     singleOf(::ReminderTapHandler)
-
-    // The WidgetKit widget comes later; until then this does nothing.
-    single<DailyDhikrWidgetRefresher> {
-        object : DailyDhikrWidgetRefresher {
-            override suspend fun refresh() = Unit
-        }
-    }
 }
 
-/** Called once from Swift, during launch and before anything resolves a dependency. */
-fun initKoin() {
+/**
+ * Called once from Swift, during launch and before anything resolves a dependency.
+ * [reloadWidgets] comes from Swift because WidgetKit has no Objective-C API for Kotlin to call.
+ */
+fun initKoin(reloadWidgets: () -> Unit) {
+    val widgetModule = module {
+        single<DailyDhikrWidgetRefresher> { IosDailyDhikrWidgetRefresher(get(), get(), get(), reloadWidgets) }
+    }
     val koin = startKoin {
-        modules(sharedDataModule, iosPlatformModule, viewModelModule)
+        modules(sharedDataModule, iosPlatformModule, widgetModule, viewModelModule)
     }.koin
     // During launch, or iOS drops the tap that started the app.
     koin.get<ReminderTapHandler>().attach(UNUserNotificationCenter.currentNotificationCenter())
