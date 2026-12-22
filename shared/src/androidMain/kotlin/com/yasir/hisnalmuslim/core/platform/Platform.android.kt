@@ -66,21 +66,6 @@ internal actual fun SystemBarAppearance(darkTheme: Boolean, followsSystem: Boole
 }
 
 @Composable
-internal actual fun rememberAppVersion(): AppVersion {
-    val context = LocalContext.current
-    return remember(context) {
-        val info = context.packageManager.getPackageInfo(context.packageName, 0)
-        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            info.longVersionCode
-        } else {
-            @Suppress("DEPRECATION")
-            info.versionCode.toLong()
-        }
-        AppVersion(name = info.versionName.orEmpty(), code = code.toString())
-    }
-}
-
-@Composable
 internal actual fun rememberDateTimeFormatter(): DateTimeFormatter {
     val context = LocalContext.current
     return remember(context) { AndroidDateTimeFormatter(context) }

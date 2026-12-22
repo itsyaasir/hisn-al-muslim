@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import platform.Foundation.NSBundle
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSDate
 import platform.Foundation.NSDateFormatter
@@ -30,13 +29,19 @@ internal actual fun firstStrongCharIsRightToLeft(text: String): Boolean {
     return false
 }
 
+// Creating a formatter is slow and lists format a number per row. Only composition formats
+// numbers, on the main thread, so a plain map is enough.
+private val numberFormatters = mutableMapOf<Pair<String, Int>, NSNumberFormatter>()
+
 internal actual fun formatNumber(value: Double, languageTag: String, fractionDigits: Int): String {
-    val formatter = NSNumberFormatter().apply {
-        locale = NSLocale(localeIdentifier = languageTag)
-        numberStyle = NSNumberFormatterDecimalStyle
-        usesGroupingSeparator = false
-        minimumFractionDigits = fractionDigits.toULong()
-        maximumFractionDigits = fractionDigits.toULong()
+    val formatter = numberFormatters.getOrPut(languageTag to fractionDigits) {
+        NSNumberFormatter().apply {
+            locale = NSLocale(localeIdentifier = languageTag)
+            numberStyle = NSNumberFormatterDecimalStyle
+            usesGroupingSeparator = false
+            minimumFractionDigits = fractionDigits.toULong()
+            maximumFractionDigits = fractionDigits.toULong()
+        }
     }
     return formatter.stringFromNumber(NSNumber(double = value)) ?: value.toString()
 }
@@ -59,15 +64,6 @@ internal actual fun SystemBarAppearance(darkTheme: Boolean, followsSystem: Boole
         }
         appWindows().forEach { window -> window.overrideUserInterfaceStyle = style }
     }
-}
-
-@Composable
-internal actual fun rememberAppVersion(): AppVersion = remember {
-    val info = NSBundle.mainBundle.infoDictionary
-    AppVersion(
-        name = info?.get("CFBundleShortVersionString") as? String ?: "",
-        code = info?.get("CFBundleVersion") as? String ?: "",
-    )
 }
 
 @Composable

@@ -5,6 +5,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
+import com.yasir.hisnalmuslim.BuildConfig
+import com.yasir.hisnalmuslim.core.platform.AppVersion
 import com.yasir.hisnalmuslim.core.platform.DailyDhikrWidgetRefresher
 import com.yasir.hisnalmuslim.core.platform.ReminderSync
 import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
@@ -34,6 +36,7 @@ val androidPlatformModule = module {
     }
     single<DataStore<Preferences>> { androidContext().settingsDataStore }
     singleOf(::AssetSeedDataSource) { bind<SeedDataSource>() }
+    single { AppVersion(name = BuildConfig.VERSION_NAME, code = BuildConfig.VERSION_CODE.toString()) }
 
     singleOf(::ReminderScheduler) { bind<ReminderSync>() }
     singleOf(::DailyDhikrWidgetUpdater) { bind<DailyDhikrWidgetRefresher>() }

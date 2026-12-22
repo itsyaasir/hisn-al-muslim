@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.yasir.hisnalmuslim.core.platform.AppVersion
 import com.yasir.hisnalmuslim.core.platform.DailyDhikrWidgetRefresher
 import com.yasir.hisnalmuslim.core.platform.ReminderSync
 import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
@@ -24,6 +25,7 @@ import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 import platform.Foundation.NSApplicationSupportDirectory
+import platform.Foundation.NSBundle
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 import platform.UserNotifications.UNUserNotificationCenter
@@ -41,6 +43,13 @@ val iosPlatformModule = module {
         )
     }
     singleOf(::BundleSeedDataSource) { bind<SeedDataSource>() }
+    single {
+        val info = NSBundle.mainBundle.infoDictionary
+        AppVersion(
+            name = info?.get("CFBundleShortVersionString") as? String ?: "",
+            code = info?.get("CFBundleVersion") as? String ?: "",
+        )
+    }
 
     singleOf(::IosReminderScheduler) { bind<ReminderSync>() }
     singleOf(::PendingOpenTarget)

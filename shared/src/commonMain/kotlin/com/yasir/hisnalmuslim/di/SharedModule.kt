@@ -12,8 +12,8 @@ import org.koin.dsl.module
 
 /**
  * Bindings that are the same on every platform. Each platform adds a module providing
- * [HisnulMuslimDatabase], `DataStore<Preferences>`, `SeedDataSource`, `ReminderSync` and
- * `DailyDhikrWidgetRefresher`.
+ * [HisnulMuslimDatabase], `DataStore<Preferences>`, `SeedDataSource`, `AppVersion`,
+ * `ReminderSync` and `DailyDhikrWidgetRefresher`.
  */
 val sharedDataModule = module {
     factory { get<HisnulMuslimDatabase>().dhikrDao() }

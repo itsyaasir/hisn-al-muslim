@@ -9,9 +9,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.yasir.hisnalmuslim.core.platform.rememberAppVersion
+import com.yasir.hisnalmuslim.core.platform.AppVersion
 import com.yasir.hisnalmuslim.feature.settings.pages.AboutPage
 import com.yasir.hisnalmuslim.feature.settings.pages.AppearancePage
 import com.yasir.hisnalmuslim.feature.settings.pages.LocaleBottomSheet
@@ -34,6 +35,7 @@ fun SettingsScreen(
     resetToMainSignal: Int = 0,
     isActivePage: Boolean = true,
     viewModel: SettingsViewModel = koinViewModel(),
+    appVersion: AppVersion = koinInject(),
 ) {
     val settings by viewModel.uiState.collectAsStateWithLifecycle()
     var currentPage by rememberSaveable { mutableStateOf(SettingsPage.Main) }
@@ -63,8 +65,6 @@ fun SettingsScreen(
     fun hideLanguageSheet() {
         showLocaleSheet = false
     }
-
-    val appVersion = rememberAppVersion()
 
     if (showLocaleSheet && languageController != null) {
         LocaleBottomSheet(

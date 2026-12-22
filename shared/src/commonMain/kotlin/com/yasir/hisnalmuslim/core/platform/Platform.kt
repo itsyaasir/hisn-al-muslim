@@ -54,11 +54,9 @@ internal expect fun platformDynamicSeedColor(darkTheme: Boolean): Color?
 @Composable
 internal expect fun SystemBarAppearance(darkTheme: Boolean, followsSystem: Boolean)
 
+/** The app's own version; each platform module provides it. */
 @Immutable
 data class AppVersion(val name: String, val code: String)
-
-@Composable
-internal expect fun rememberAppVersion(): AppVersion
 
 /** Dates and times in the user's locale and 12/24-hour preference. */
 internal interface DateTimeFormatter {
