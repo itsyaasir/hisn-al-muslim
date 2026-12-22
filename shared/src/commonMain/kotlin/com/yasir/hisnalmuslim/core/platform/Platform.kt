@@ -11,9 +11,6 @@ import androidx.compose.ui.graphics.Color
  * iOS actual; anything bigger (reminders, sharing, language) gets its own interface instead.
  */
 
-/** True when the first character with a strong direction in [text] is right-to-left. */
-internal expect fun firstStrongCharIsRightToLeft(text: String): Boolean
-
 /**
  * [value] with exactly [fractionDigits] decimals, in the digits and separator of [languageTag].
  * Never grouped.

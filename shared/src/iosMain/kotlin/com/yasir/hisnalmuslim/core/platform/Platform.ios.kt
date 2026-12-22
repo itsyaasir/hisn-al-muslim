@@ -18,17 +18,6 @@ import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
 import platform.UIKit.UIUserInterfaceStyle
 
-// Foundation has no public "strong directionality" lookup; Hebrew, Arabic, Syriac, Thaana,
-// NKo and the Arabic presentation forms cover every right-to-left script the app shows.
-internal actual fun firstStrongCharIsRightToLeft(text: String): Boolean {
-    for (char in text) {
-        val code = char.code
-        if (code in 0x0590..0x08FF || code in 0xFB1D..0xFDFF || code in 0xFE70..0xFEFF) return true
-        if (char.isLetter()) return false
-    }
-    return false
-}
-
 // Creating a formatter is slow and lists format a number per row. Only composition formats
 // numbers, on the main thread, so a plain map is enough.
 private val numberFormatters = mutableMapOf<Pair<String, Int>, NSNumberFormatter>()

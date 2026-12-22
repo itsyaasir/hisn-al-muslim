@@ -1,6 +1,5 @@
 package com.yasir.hisnalmuslim.core.designsystem.component
 
-import com.yasir.hisnalmuslim.core.platform.firstStrongCharIsRightToLeft
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -38,5 +37,12 @@ fun ContentDirection(
     }
 }
 
-/** True when the first strong directional character of the string is right-to-left. */
-internal fun String.isRightToLeftText(): Boolean = firstStrongCharIsRightToLeft(this)
+/**
+ * True when the first letter is right-to-left. Digits, punctuation and vowel marks before it don't
+ * count, because they have no direction of their own.
+ */
+internal fun String.isRightToLeftText(): Boolean {
+    val code = firstOrNull(Char::isLetter)?.code ?: return false
+    // Hebrew, Arabic, Syriac, Thaana and NKo, then the Hebrew and Arabic presentation forms.
+    return code in 0x0590..0x08FF || code in 0xFB1D..0xFDFF || code in 0xFE70..0xFEFF
+}

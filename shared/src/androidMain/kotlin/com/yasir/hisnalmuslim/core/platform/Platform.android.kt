@@ -19,18 +19,6 @@ import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Locale
 
-internal actual fun firstStrongCharIsRightToLeft(text: String): Boolean {
-    for (char in text) {
-        when (Character.getDirectionality(char)) {
-            Character.DIRECTIONALITY_LEFT_TO_RIGHT -> return false
-            Character.DIRECTIONALITY_RIGHT_TO_LEFT,
-            Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC,
-            -> return true
-        }
-    }
-    return false
-}
-
 internal actual fun formatNumber(value: Double, languageTag: String, fractionDigits: Int): String =
     NumberFormat.getNumberInstance(Locale.forLanguageTag(languageTag))
         .apply {
