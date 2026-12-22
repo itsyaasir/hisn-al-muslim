@@ -3,11 +3,12 @@ package com.yasir.hisnalmuslim.widget
 import com.yasir.hisnalmuslim.core.model.Dhikr
 import com.yasir.hisnalmuslim.core.platform.DailyDhikrWidgetRefresher
 import com.yasir.hisnalmuslim.core.util.DailyDhikr
-import com.yasir.hisnalmuslim.core.util.IoDispatcher
 import com.yasir.hisnalmuslim.data.repository.DhikrRepository
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -53,7 +54,7 @@ internal class IosDailyDhikrWidgetRefresher(
     private val reloadWidgets: () -> Unit,
 ) : DailyDhikrWidgetRefresher {
     override suspend fun refresh() {
-        withContext(IoDispatcher) {
+        withContext(Dispatchers.IO) {
             val snapshot = DailyDhikrSnapshot.of(
                 items = dhikrRepository.observeAllDhikrOrdered().first(),
                 offset = settingsRepository.observeDailyReflectionOffset().first(),

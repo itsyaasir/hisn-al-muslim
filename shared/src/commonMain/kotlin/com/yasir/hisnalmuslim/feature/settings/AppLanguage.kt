@@ -11,6 +11,9 @@ internal data class AppLanguage(
 
 /** Reads and changes the app's own language, separate from the system's. */
 internal interface AppLanguageController {
+    /** Name of the language the app is currently shown in, in that language. */
+    val currentLabel: String
+
     /** Tag of the language picked in the app, or null when it follows the system. */
     val selectedTag: String?
 
@@ -24,7 +27,3 @@ internal interface AppLanguageController {
 /** Null where the platform has no per-app language setting the app can drive. */
 @Composable
 internal expect fun rememberAppLanguageController(): AppLanguageController?
-
-/** Name of the language the app is currently shown in, in that language. */
-@Composable
-internal expect fun currentAppLanguageLabel(): String

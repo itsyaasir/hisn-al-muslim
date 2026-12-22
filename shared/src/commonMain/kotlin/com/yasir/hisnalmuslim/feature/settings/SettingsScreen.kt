@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import org.koin.compose.viewmodel.koinViewModel
@@ -40,7 +39,6 @@ fun SettingsScreen(
     var currentPage by rememberSaveable { mutableStateOf(SettingsPage.Main) }
     var showLocaleSheet by rememberSaveable { mutableStateOf(false) }
     val languageController = rememberAppLanguageController()
-    val localeSelectorEnabled = languageController != null
 
     LaunchedEffect(resetToMainSignal) {
         if (resetToMainSignal > 0) {
@@ -66,11 +64,7 @@ fun SettingsScreen(
         showLocaleSheet = false
     }
 
-    val localeLabel = currentAppLanguageLabel()
-
     val appVersion = rememberAppVersion()
-    val versionLabel = appVersion.name
-    val versionCodeLabel = appVersion.code
 
     if (showLocaleSheet && languageController != null) {
         LocaleBottomSheet(
@@ -82,8 +76,8 @@ fun SettingsScreen(
     when (currentPage) {
         SettingsPage.Main -> MainPage(
             contentPadding = contentPadding,
-            localeLabel = localeLabel.takeIf { localeSelectorEnabled },
-            versionLabel = versionLabel,
+            localeLabel = languageController?.currentLabel,
+            versionLabel = appVersion.name,
             onOpenAppearance = { navigateTo(SettingsPage.Appearance) },
             onOpenReading = { navigateTo(SettingsPage.Reading) },
             onOpenReminders = { navigateTo(SettingsPage.Reminders) },
@@ -131,8 +125,8 @@ fun SettingsScreen(
 
         SettingsPage.About -> AboutPage(
             contentPadding = contentPadding,
-            versionLabel = versionLabel,
-            versionCodeLabel = versionCodeLabel,
+            versionLabel = appVersion.name,
+            versionCodeLabel = appVersion.code,
             onBack = { navigateTo(SettingsPage.Main) },
         )
     }

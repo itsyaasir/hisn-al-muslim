@@ -3,7 +3,6 @@ package com.yasir.hisnalmuslim.core.platform
 import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.Context
-import android.content.pm.PackageManager
 import android.os.Build
 import android.text.format.DateFormat
 import android.text.format.DateUtils
@@ -32,12 +31,7 @@ internal actual fun firstStrongCharIsRightToLeft(text: String): Boolean {
     return false
 }
 
-internal actual fun formatInteger(value: Int, languageTag: String, useGrouping: Boolean): String =
-    NumberFormat.getIntegerInstance(Locale.forLanguageTag(languageTag))
-        .apply { isGroupingUsed = useGrouping }
-        .format(value)
-
-internal actual fun formatDecimal(value: Double, languageTag: String, fractionDigits: Int): String =
+internal actual fun formatNumber(value: Double, languageTag: String, fractionDigits: Int): String =
     NumberFormat.getNumberInstance(Locale.forLanguageTag(languageTag))
         .apply {
             isGroupingUsed = false
@@ -46,7 +40,6 @@ internal actual fun formatDecimal(value: Double, languageTag: String, fractionDi
         }
         .format(value)
 
-@Composable
 internal actual fun systemAnimationsEnabled(): Boolean =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ValueAnimator.areAnimatorsEnabled() else true
 

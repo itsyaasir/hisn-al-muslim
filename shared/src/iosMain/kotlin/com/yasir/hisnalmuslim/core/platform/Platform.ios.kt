@@ -17,10 +17,7 @@ import platform.Foundation.NSNumberFormatterDecimalStyle
 import platform.Foundation.currentLocale
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
-import platform.UIKit.UIApplication
 import platform.UIKit.UIUserInterfaceStyle
-import platform.UIKit.UIWindow
-import platform.UIKit.UIWindowScene
 
 // Foundation has no public "strong directionality" lookup; Hebrew, Arabic, Syriac, Thaana,
 // NKo and the Arabic presentation forms cover every right-to-left script the app shows.
@@ -33,16 +30,7 @@ internal actual fun firstStrongCharIsRightToLeft(text: String): Boolean {
     return false
 }
 
-internal actual fun formatInteger(value: Int, languageTag: String, useGrouping: Boolean): String {
-    val formatter = NSNumberFormatter().apply {
-        locale = NSLocale(localeIdentifier = languageTag)
-        numberStyle = NSNumberFormatterDecimalStyle
-        usesGroupingSeparator = useGrouping
-    }
-    return formatter.stringFromNumber(NSNumber(int = value)) ?: value.toString()
-}
-
-internal actual fun formatDecimal(value: Double, languageTag: String, fractionDigits: Int): String {
+internal actual fun formatNumber(value: Double, languageTag: String, fractionDigits: Int): String {
     val formatter = NSNumberFormatter().apply {
         locale = NSLocale(localeIdentifier = languageTag)
         numberStyle = NSNumberFormatterDecimalStyle
@@ -53,7 +41,6 @@ internal actual fun formatDecimal(value: Double, languageTag: String, fractionDi
     return formatter.stringFromNumber(NSNumber(double = value)) ?: value.toString()
 }
 
-@Composable
 internal actual fun systemAnimationsEnabled(): Boolean = !UIAccessibilityIsReduceMotionEnabled()
 
 @Composable
@@ -70,10 +57,7 @@ internal actual fun SystemBarAppearance(darkTheme: Boolean, followsSystem: Boole
             darkTheme -> UIUserInterfaceStyle.UIUserInterfaceStyleDark
             else -> UIUserInterfaceStyle.UIUserInterfaceStyleLight
         }
-        UIApplication.sharedApplication.connectedScenes
-            .filterIsInstance<UIWindowScene>()
-            .flatMap { scene -> scene.windows.filterIsInstance<UIWindow>() }
-            .forEach { window -> window.overrideUserInterfaceStyle = style }
+        appWindows().forEach { window -> window.overrideUserInterfaceStyle = style }
     }
 }
 
@@ -105,15 +89,18 @@ private class IosDateTimeFormatter : DateTimeFormatter {
     override fun time(epochMillis: Long): String = timeFormatter.stringFromDate(epochMillis.toNSDate())
 
     override fun timeOfDay(minutesOfDay: Int): String {
-        val date = NSCalendar.currentCalendar.dateBySettingHour(
-            h = (minutesOfDay / 60).toLong(),
-            minute = (minutesOfDay % 60).toLong(),
-            second = 0,
-            ofDate = NSDate(),
-            options = 0u,
-        ) ?: return "${minutesOfDay / 60}:${(minutesOfDay % 60).toString().padStart(2, '0')}"
+        val date = todayAt(minutesOfDay) ?: return "${minutesOfDay / 60}:${(minutesOfDay % 60).toString().padStart(2, '0')}"
         return timeFormatter.stringFromDate(date)
     }
 }
 
 private fun Long.toNSDate(): NSDate = NSDate.dateWithTimeIntervalSince1970(this / 1000.0)
+
+/** Today at [minutesOfDay] in the current calendar; null if that time doesn't exist today. */
+internal fun todayAt(minutesOfDay: Int): NSDate? = NSCalendar.currentCalendar.dateBySettingHour(
+    h = (minutesOfDay / 60).toLong(),
+    minute = (minutesOfDay % 60).toLong(),
+    second = 0,
+    ofDate = NSDate(),
+    options = 0u,
+)

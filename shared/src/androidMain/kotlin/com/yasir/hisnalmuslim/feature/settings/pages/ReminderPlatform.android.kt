@@ -16,7 +16,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,9 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.yasir.hisnalmuslim.notifications.ExactAlarms
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -34,7 +31,6 @@ import kotlinx.coroutines.withContext
 @Composable
 internal actual fun rememberReminderPlatform(): ReminderPlatform {
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
     val platform = remember(context) { AndroidReminderPlatform(context) }
 
     platform.ringtoneLauncher = rememberLauncherForActivityResult(
@@ -46,12 +42,9 @@ internal actual fun rememberReminderPlatform(): ReminderPlatform {
         platform::onPermissionResult,
     )
 
-    DisposableEffect(platform, lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) platform.refresh()
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    LifecycleResumeEffect(platform) {
+        platform.refresh()
+        onPauseOrDispose {}
     }
     return platform
 }
@@ -79,10 +72,7 @@ private class AndroidReminderPlatform(private val context: Context) : ReminderPl
     }
 
     override fun requestNotifications(onGranted: () -> Unit) {
-        val hasPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
-        if (hasPermission) {
+        if (hasNotificationPermission(context)) {
             systemNotificationsEnabled = true
             onGranted()
         } else {
@@ -161,9 +151,10 @@ private class AndroidReminderPlatform(private val context: Context) : ReminderPl
     }
 }
 
-private fun areSystemNotificationsEnabled(context: Context): Boolean {
-    val permissionGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+private fun hasNotificationPermission(context: Context): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
         PackageManager.PERMISSION_GRANTED
-    return permissionGranted && NotificationManagerCompat.from(context).areNotificationsEnabled()
-}
+
+private fun areSystemNotificationsEnabled(context: Context): Boolean =
+    hasNotificationPermission(context) && NotificationManagerCompat.from(context).areNotificationsEnabled()

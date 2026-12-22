@@ -40,3 +40,7 @@ abstract class HisnulMuslimDatabase : RoomDatabase() {
 expect object HisnulMuslimDatabaseConstructor : RoomDatabaseConstructor<HisnulMuslimDatabase> {
     override fun initialize(): HisnulMuslimDatabase
 }
+
+/** Migrations and fallbacks belong here, so that neither platform's builder can miss one. */
+fun RoomDatabase.Builder<HisnulMuslimDatabase>.buildWithSharedOptions(): HisnulMuslimDatabase =
+    fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true).build()

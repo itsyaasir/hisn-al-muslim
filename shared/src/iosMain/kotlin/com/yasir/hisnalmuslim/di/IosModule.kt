@@ -7,9 +7,8 @@ import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.yasir.hisnalmuslim.core.platform.DailyDhikrWidgetRefresher
 import com.yasir.hisnalmuslim.core.platform.ReminderSync
-import com.yasir.hisnalmuslim.core.util.IoDispatcher
-import com.yasir.hisnalmuslim.core.util.TimeProvider
 import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
+import com.yasir.hisnalmuslim.data.local.db.buildWithSharedOptions
 import com.yasir.hisnalmuslim.data.local.seed.BundleSeedDataSource
 import com.yasir.hisnalmuslim.data.local.seed.SeedDataSource
 import com.yasir.hisnalmuslim.notifications.IosReminderScheduler
@@ -17,32 +16,30 @@ import com.yasir.hisnalmuslim.notifications.PendingOpenTarget
 import com.yasir.hisnalmuslim.notifications.ReminderTapHandler
 import com.yasir.hisnalmuslim.widget.IosDailyDhikrWidgetRefresher
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import okio.Path.Companion.toPath
 import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 import platform.Foundation.NSApplicationSupportDirectory
-import platform.Foundation.NSDate
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
-import platform.Foundation.timeIntervalSince1970
 import platform.UserNotifications.UNUserNotificationCenter
 
 val iosPlatformModule = module {
     single<HisnulMuslimDatabase> {
         Room.databaseBuilder<HisnulMuslimDatabase>(name = appSupportPath("hisnul_muslim.db"))
             .setDriver(BundledSQLiteDriver())
-            .setQueryCoroutineContext(IoDispatcher)
-            .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
-            .build()
+            .setQueryCoroutineContext(Dispatchers.IO)
+            .buildWithSharedOptions()
     }
     single<DataStore<Preferences>> {
         PreferenceDataStoreFactory.createWithPath(
             produceFile = { appSupportPath("app_settings.preferences_pb").toPath() },
         )
     }
-    single { TimeProvider { (NSDate().timeIntervalSince1970 * 1000).toLong() } }
     singleOf(::BundleSeedDataSource) { bind<SeedDataSource>() }
 
     singleOf(::IosReminderScheduler) { bind<ReminderSync>() }

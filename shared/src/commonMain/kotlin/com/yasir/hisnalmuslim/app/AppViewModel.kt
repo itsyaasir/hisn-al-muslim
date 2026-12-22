@@ -7,7 +7,8 @@ import com.yasir.hisnalmuslim.core.model.toThemeSettings
 import com.yasir.hisnalmuslim.data.local.seed.SeedImporter
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
 import com.yasir.hisnalmuslim.core.platform.ReminderSync
-import com.yasir.hisnalmuslim.core.util.IoDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -36,7 +37,7 @@ class AppViewModel(
             settingsRepository.observeSettings()
                 .distinctUntilChangedBy { it.toReminderSyncConfig() }
                 .collectLatest { settings ->
-                    withContext(IoDispatcher) {
+                    withContext(Dispatchers.IO) {
                         reminderSync.syncAll(settings)
                     }
                 }
@@ -46,7 +47,7 @@ class AppViewModel(
     /** For platforms that can miss a change made while the app was in the background. */
     suspend fun syncReminders() {
         val settings = settingsRepository.observeSettings().first()
-        withContext(IoDispatcher) { reminderSync.syncAll(settings) }
+        withContext(Dispatchers.IO) { reminderSync.syncAll(settings) }
     }
 
     val uiState: StateFlow<AppUiState> = combine(

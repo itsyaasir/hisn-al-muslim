@@ -2,11 +2,12 @@ package com.yasir.hisnalmuslim.data.local.seed
 
 import androidx.room.immediateTransaction
 import androidx.room.useWriterConnection
-import com.yasir.hisnalmuslim.core.util.IoDispatcher
 import com.yasir.hisnalmuslim.core.util.TimeProvider
 import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
 import com.yasir.hisnalmuslim.data.local.entity.SeedStatusEntity
 import com.yasir.hisnalmuslim.data.mapper.toEntity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 
 /**
@@ -28,7 +29,7 @@ class SeedImporter(
             return
         }
 
-        val dataset = withContext(IoDispatcher) { seedDataSource.loadDataset() }
+        val dataset = withContext(Dispatchers.IO) { seedDataSource.loadDataset() }
         if (storedVersion == dataset.seedVersion && database.dhikrDao().count() > 0) {
             return
         }

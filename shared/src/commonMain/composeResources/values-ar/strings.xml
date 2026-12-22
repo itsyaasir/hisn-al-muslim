@@ -2,14 +2,6 @@
     <string name="app_name">حصن المسلم</string>
 
     <!-- Notifications (channels and reminder notification) -->
-    <string name="morning_reminder_channel_name">أذكار الصباح</string>
-    <string name="morning_reminder_channel_description">تذكيرات أذكار الصباح</string>
-    <string name="evening_reminder_channel_name">أذكار المساء</string>
-    <string name="evening_reminder_channel_description">تذكيرات أذكار المساء</string>
-    <string name="sleeping_reminder_channel_name">أذكار النوم</string>
-    <string name="sleeping_reminder_channel_description">تذكيرات أذكار النوم</string>
-    <string name="repeatable_reminder_channel_name">التذكيرات المتكررة</string>
-    <string name="repeatable_reminder_channel_description">تذكيرات دورية بالأذكار</string>
     <string name="repeatable_reminder_notification_title">تذكير بالأذكار</string>
 
     <!-- Common -->

@@ -1,11 +1,11 @@
 package com.yasir.hisnalmuslim.feature.settings.pages
 
+import com.yasir.hisnalmuslim.core.platform.todayAt
 import com.yasir.hisnalmuslim.core.platform.topViewController
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSCalendarUnitHour
 import platform.Foundation.NSCalendarUnitMinute
-import platform.Foundation.NSDate
 import platform.UIKit.NSLayoutConstraint
 import platform.UIKit.UIAction
 import platform.UIKit.UIBarButtonItem
@@ -31,13 +31,7 @@ internal fun presentTimePicker(currentMinutes: Int, onSelected: (Int) -> Unit) {
     val picker = UIDatePicker().apply {
         datePickerMode = UIDatePickerMode.UIDatePickerModeTime
         preferredDatePickerStyle = UIDatePickerStyle.UIDatePickerStyleWheels
-        calendar.dateBySettingHour(
-            h = (currentMinutes / 60).toLong(),
-            minute = (currentMinutes % 60).toLong(),
-            second = 0,
-            ofDate = NSDate(),
-            options = 0u,
-        )?.let { date = it }
+        todayAt(currentMinutes)?.let { date = it }
         translatesAutoresizingMaskIntoConstraints = false
     }
 

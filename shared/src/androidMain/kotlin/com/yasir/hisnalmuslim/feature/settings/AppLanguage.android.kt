@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import java.util.Locale
 
 /** Per-app languages arrived in Android 13; older versions only follow the system language. */
 @Composable
@@ -18,26 +19,22 @@ internal actual fun rememberAppLanguageController(): AppLanguageController? {
     val context = LocalContext.current
     // Re-read on configuration changes so the selection reflects a language just picked.
     val configuration = LocalConfiguration.current
-    return remember(context, configuration) { LocaleManagerController(context) }
-}
-
-@Composable
-internal actual fun currentAppLanguageLabel(): String {
-    val configuration = LocalConfiguration.current
-    return remember(configuration) {
-        val locale = configuration.locales[0]
-        locale.displayName.replaceFirstChar {
-            if (it.isLowerCase()) it.titlecase(locale) else it.toString()
-        }
-    }
+    return remember(context, configuration) { LocaleManagerController(context, configuration.locales[0]) }
 }
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-private class LocaleManagerController(private val context: Context) : AppLanguageController {
+private class LocaleManagerController(
+    private val context: Context,
+    currentLocale: Locale,
+) : AppLanguageController {
     private val localeManager = context.getSystemService(LocaleManager::class.java)
 
-    override val selectedTag: String? =
+    override val currentLabel: String = currentLocale.displayName.capitalizedIn(currentLocale)
+
+    // Lazy: only the language sheet needs this system call, not every launch.
+    override val selectedTag: String? by lazy {
         localeManager.applicationLocales.takeUnless { it.isEmpty }?.get(0)?.toLanguageTag()
+    }
 
     override fun supportedLanguages(): List<AppLanguage> {
         val supported = LocaleConfig(context).supportedLocales ?: LocaleList()
@@ -45,9 +42,7 @@ private class LocaleManagerController(private val context: Context) : AppLanguag
             val locale = supported[index]
             AppLanguage(
                 languageTag = locale.toLanguageTag(),
-                name = locale.getDisplayName(locale).replaceFirstChar {
-                    if (it.isLowerCase()) it.titlecase(locale) else it.toString()
-                },
+                name = locale.getDisplayName(locale).capitalizedIn(locale),
             )
         }.sortedBy { it.name }
     }
@@ -57,3 +52,6 @@ private class LocaleManagerController(private val context: Context) : AppLanguag
             if (languageTag == null) LocaleList() else LocaleList.forLanguageTags(languageTag)
     }
 }
+
+private fun String.capitalizedIn(locale: Locale): String =
+    replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }

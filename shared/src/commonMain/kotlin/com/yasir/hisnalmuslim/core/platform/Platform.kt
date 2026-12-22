@@ -14,13 +14,12 @@ import androidx.compose.ui.graphics.Color
 /** True when the first character with a strong direction in [text] is right-to-left. */
 internal expect fun firstStrongCharIsRightToLeft(text: String): Boolean
 
-/** [value] with the digits (and, if [useGrouping], the grouping) of the locale [languageTag]. */
-internal expect fun formatInteger(value: Int, languageTag: String, useGrouping: Boolean = true): String
+/**
+ * [value] with exactly [fractionDigits] decimals, in the digits and separator of [languageTag].
+ * Never grouped.
+ */
+internal expect fun formatNumber(value: Double, languageTag: String, fractionDigits: Int = 0): String
 
-/** [value] with exactly [fractionDigits] decimals, in the digits and separator of [languageTag]. */
-internal expect fun formatDecimal(value: Double, languageTag: String, fractionDigits: Int): String
-
-/** Whether the user leaves system animations on (Android's animator scale, iOS Reduce Motion). */
 /**
  * [value] as Android's `getString(id, value)` printed it: digits of the UI locale (Arabic-Indic
  * under Arabic), no grouping. Compose resources substitute format args with `toString()`, so
@@ -29,7 +28,7 @@ internal expect fun formatDecimal(value: Double, languageTag: String, fractionDi
 @Composable
 internal fun localizedNumber(value: Int): String {
     val languageTag = Locale.current.toLanguageTag()
-    return remember(value, languageTag) { formatInteger(value, languageTag, useGrouping = false) }
+    return remember(value, languageTag) { formatNumber(value.toDouble(), languageTag) }
 }
 
 /** [value] as Android's `%.Nf` printed it in the UI locale; see [localizedNumber]. */
@@ -37,11 +36,11 @@ internal fun localizedNumber(value: Int): String {
 internal fun localizedDecimal(value: Float, fractionDigits: Int): String {
     val languageTag = Locale.current.toLanguageTag()
     return remember(value, fractionDigits, languageTag) {
-        formatDecimal(value.toDouble(), languageTag, fractionDigits)
+        formatNumber(value.toDouble(), languageTag, fractionDigits)
     }
 }
 
-@Composable
+/** Whether the user leaves system animations on (Android's animator scale, iOS Reduce Motion). */
 internal expect fun systemAnimationsEnabled(): Boolean
 
 /** The wallpaper-derived accent where the platform has one (Android 12+), else null. */

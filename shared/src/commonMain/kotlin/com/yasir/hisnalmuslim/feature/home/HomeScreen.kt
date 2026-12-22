@@ -49,8 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.intl.Locale
-import com.yasir.hisnalmuslim.core.platform.formatInteger
+import com.yasir.hisnalmuslim.core.platform.localizedNumber
 import androidx.compose.ui.platform.LocalLayoutDirection
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -453,10 +452,7 @@ private fun HomeCollectionTile(
 /** The chapter's number in the book, in a small disc of the theme colour. */
 @Composable
 private fun ChapterBadge(number: Int, arabicDigits: Boolean) {
-    val locale = Locale.current
-    val label = remember(number, arabicDigits, locale) {
-        if (arabicDigits) number.toArabicIndicDigits() else formatInteger(number, locale.toLanguageTag())
-    }
+    val label = if (arabicDigits) number.toArabicIndicDigits() else localizedNumber(number)
     Box(
         modifier = Modifier
             .size(30.dp)

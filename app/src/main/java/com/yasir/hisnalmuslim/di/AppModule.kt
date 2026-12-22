@@ -7,8 +7,8 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import com.yasir.hisnalmuslim.core.platform.DailyDhikrWidgetRefresher
 import com.yasir.hisnalmuslim.core.platform.ReminderSync
-import com.yasir.hisnalmuslim.core.util.TimeProvider
 import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
+import com.yasir.hisnalmuslim.data.local.db.buildWithSharedOptions
 import com.yasir.hisnalmuslim.data.local.seed.AssetSeedDataSource
 import com.yasir.hisnalmuslim.data.local.seed.SeedDataSource
 import com.yasir.hisnalmuslim.notifications.ReminderScheduler
@@ -30,10 +30,9 @@ val androidPlatformModule = module {
             androidContext(),
             HisnulMuslimDatabase::class.java,
             "hisnul_muslim.db",
-        ).fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true).build()
+        ).buildWithSharedOptions()
     }
     single<DataStore<Preferences>> { androidContext().settingsDataStore }
-    single { TimeProvider(System::currentTimeMillis) }
     singleOf(::AssetSeedDataSource) { bind<SeedDataSource>() }
 
     singleOf(::ReminderScheduler) { bind<ReminderSync>() }

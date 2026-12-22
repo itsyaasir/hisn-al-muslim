@@ -3,7 +3,7 @@ package com.yasir.hisnalmuslim.core.util
 import com.yasir.hisnalmuslim.core.model.Dhikr
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.offsetAt
+import kotlinx.datetime.toLocalDateTime
 
 /**
  * Picks the "dhikr of the day" shown on Home and in the daily widget, so both always agree.
@@ -12,7 +12,6 @@ import kotlinx.datetime.offsetAt
 object DailyDhikr {
     private const val MAX_ARABIC_LENGTH = 140
     private const val MAX_TRANSLATION_LENGTH = 220
-    private const val DAY_MILLIS = 24L * 60 * 60 * 1000
 
     /**
      * Opening words of hadith narrations and instructions ("He said…", "On the authority of…",
@@ -40,7 +39,7 @@ object DailyDhikr {
 
     /** Changes at local midnight, not UTC midnight. */
     fun localEpochDay(nowMillis: Long, zone: TimeZone = TimeZone.currentSystemDefault()): Long =
-        (nowMillis + zone.offsetMillisAt(nowMillis)).floorDiv(DAY_MILLIS)
+        Instant.fromEpochMilliseconds(nowMillis).toLocalDateTime(zone).date.toEpochDays()
 
     fun pick(
         items: List<Dhikr>,
@@ -59,7 +58,4 @@ object DailyDhikr {
         val index = (localEpochDay(nowMillis, zone) + offset).mod(pool.size.toLong()).toInt()
         return pool[index]
     }
-
-    private fun TimeZone.offsetMillisAt(epochMillis: Long): Long =
-        offsetAt(Instant.fromEpochMilliseconds(epochMillis)).totalSeconds * 1000L
 }
