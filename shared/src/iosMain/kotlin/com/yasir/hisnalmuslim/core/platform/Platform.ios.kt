@@ -74,14 +74,18 @@ internal actual fun rememberAppVersion(): AppVersion = remember {
 internal actual fun rememberDateTimeFormatter(): DateTimeFormatter = remember { IosDateTimeFormatter() }
 
 private class IosDateTimeFormatter : DateTimeFormatter {
-    private val dayFormatter = NSDateFormatter().apply {
-        locale = NSLocale.currentLocale
-        setLocalizedDateFormatFromTemplate("EEEMMMd")
+    private val dayFormatter by lazy {
+        NSDateFormatter().apply {
+            locale = NSLocale.currentLocale
+            setLocalizedDateFormatFromTemplate("EEEMMMd")
+        }
     }
-    private val timeFormatter = NSDateFormatter().apply {
-        locale = NSLocale.currentLocale
-        dateStyle = NSDateFormatterNoStyle
-        timeStyle = NSDateFormatterShortStyle
+    private val timeFormatter by lazy {
+        NSDateFormatter().apply {
+            locale = NSLocale.currentLocale
+            dateStyle = NSDateFormatterNoStyle
+            timeStyle = NSDateFormatterShortStyle
+        }
     }
 
     override fun dayWithWeekday(epochMillis: Long): String = dayFormatter.stringFromDate(epochMillis.toNSDate())

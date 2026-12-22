@@ -19,15 +19,12 @@ enum AdhkarShortcut: Int64, CaseIterable {
     case evening = 2
     case sleep = 4
 
-    /// Hours at which the suggestion changes, matching Android's `WidgetShortcut.suggestedFor`.
-    static let changeHours = [3, 12, 20]
+    /// The hour each suggestion starts, matching Android's `WidgetShortcut.suggestedFor`.
+    static let schedule: [(hour: Int, shortcut: AdhkarShortcut)] = [(3, .morning), (12, .evening), (20, .sleep)]
 
     static func suggested(atHour hour: Int) -> AdhkarShortcut {
-        switch hour {
-        case 3..<12: return .morning
-        case 12..<20: return .evening
-        default: return .sleep
-        }
+        // Before the first change of the day, last night's suggestion still stands.
+        schedule.last { $0.hour <= hour }?.shortcut ?? .sleep
     }
 
     var label: LocalizedStringKey {
@@ -67,8 +64,8 @@ struct AdhkarProvider: TimelineProvider {
     /// Now and the next change of each kind, which covers a day; iOS then asks again.
     func getTimeline(in context: Context, completion: @escaping (Timeline<AdhkarEntry>) -> Void) {
         let now = Date.now
-        let changes = AdhkarShortcut.changeHours.compactMap {
-            Calendar.current.nextDate(after: now, matching: DateComponents(hour: $0), matchingPolicy: .nextTime)
+        let changes = AdhkarShortcut.schedule.compactMap {
+            Calendar.current.nextDate(after: now, matching: DateComponents(hour: $0.hour), matchingPolicy: .nextTime)
         }
         completion(Timeline(entries: ([now] + changes.sorted()).map(AdhkarEntry.init), policy: .atEnd))
     }

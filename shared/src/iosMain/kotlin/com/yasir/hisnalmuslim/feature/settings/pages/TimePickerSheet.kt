@@ -45,16 +45,17 @@ internal fun presentTimePicker(currentMinutes: Int, onSelected: (Int) -> Unit) {
             picker.centerYAnchor.constraintEqualToAnchor(safeArea.centerYAnchor),
         ),
     )
+    // The buttons must not capture `content`, which owns them: Kotlin can't free such a cycle.
     content.navigationItem.leftBarButtonItem = UIBarButtonItem(
         barButtonSystemItem = UIBarButtonSystemItem.UIBarButtonSystemItemCancel,
-        primaryAction = UIAction.actionWithHandler { content.dismissViewControllerAnimated(true, null) },
+        primaryAction = UIAction.actionWithHandler { presenter.dismissViewControllerAnimated(true, null) },
     )
     content.navigationItem.rightBarButtonItem = UIBarButtonItem(
         barButtonSystemItem = UIBarButtonSystemItem.UIBarButtonSystemItemDone,
         primaryAction = UIAction.actionWithHandler {
             val time = calendar.components(NSCalendarUnitHour or NSCalendarUnitMinute, fromDate = picker.date)
             onSelected((time.hour * 60 + time.minute).toInt())
-            content.dismissViewControllerAnimated(true, null)
+            presenter.dismissViewControllerAnimated(true, null)
         },
     )
 

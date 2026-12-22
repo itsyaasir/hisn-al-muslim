@@ -48,11 +48,13 @@ private object IosReaderPlatform : ReaderPlatform {
     }
 
     override suspend fun shareImage(image: ImageBitmap, dhikrId: Long, caption: String, chooserTitle: String) {
-        val png = Image.makeFromBitmap(image.asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)
-            ?: error("Could not encode the share image")
         // The image goes alone: with the caption as a second item, "Save to Files" also writes a
         // text file. A file rather than a UIImage gives the sheet a thumbnail and a file name.
-        val file = withContext(Dispatchers.IO) { writeShareImage(png.bytes, dhikrId) }
+        val file = withContext(Dispatchers.IO) {
+            val png = Image.makeFromBitmap(image.asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)
+                ?: error("Could not encode the share image")
+            writeShareImage(png.bytes, dhikrId)
+        }
         presentShareSheet(listOf(file))
     }
 

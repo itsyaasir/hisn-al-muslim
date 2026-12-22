@@ -11,6 +11,8 @@ import platform.Foundation.stringWithContentsOfFile
 class BundleSeedDataSource(
     private val json: Json,
 ) : SeedDataSource {
+    override fun seedVersion(): Int = BUNDLED_SEED_VERSION
+
     @OptIn(ExperimentalForeignApi::class)
     override fun loadDataset(): SeedDataset {
         val path = checkNotNull(NSBundle.mainBundle.pathForResource("hisnul_muslim_seed", "json")) {

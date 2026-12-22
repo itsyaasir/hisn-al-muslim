@@ -45,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import com.yasir.hisnalmuslim.core.platform.DateTimeFormatter
 import com.yasir.hisnalmuslim.core.platform.rememberDateTimeFormatter
 import androidx.compose.ui.platform.LocalLayoutDirection
 import org.jetbrains.compose.resources.stringResource
@@ -83,6 +84,7 @@ fun HistoryScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val layoutDirection = LocalLayoutDirection.current
     val topBarContainer = appTopBarContainerColor()
+    val dateTimeFormatter = rememberDateTimeFormatter()
     var pendingRemoved by remember { mutableStateOf<HistoryEntry?>(null) }
     var showClearDialog by remember { mutableStateOf(false) }
     val removedMessage = stringResource(Res.string.history_removed_message)
@@ -139,7 +141,7 @@ fun HistoryScreen(
             ) {
                 uiState.days.forEachIndexed { dayIndex, day ->
                     item(key = "day-${day.dayStart}", contentType = "day_header") {
-                        HistoryDayHeader(day = day, isFirst = dayIndex == 0)
+                        HistoryDayHeader(day = day, isFirst = dayIndex == 0, formatter = dateTimeFormatter)
                     }
                     itemsIndexed(
                         items = day.entries,
@@ -170,6 +172,7 @@ fun HistoryScreen(
                                 entry = entry,
                                 settings = uiState.settings,
                                 shape = shape,
+                                formatter = dateTimeFormatter,
                                 onClick = { onOpenDhikr(entry.dhikr) },
                             )
                         }
@@ -203,8 +206,7 @@ fun HistoryScreen(
 }
 
 @Composable
-private fun HistoryDayHeader(day: HistoryDay, isFirst: Boolean) {
-    val formatter = rememberDateTimeFormatter()
+private fun HistoryDayHeader(day: HistoryDay, isFirst: Boolean, formatter: DateTimeFormatter) {
     val label = when (day.kind) {
         HistoryDayKind.TODAY -> stringResource(Res.string.history_today)
         HistoryDayKind.YESTERDAY -> stringResource(Res.string.history_yesterday)
@@ -230,9 +232,9 @@ private fun HistoryTile(
     entry: HistoryEntry,
     settings: AppSettings,
     shape: RoundedCornerShape,
+    formatter: DateTimeFormatter,
     onClick: () -> Unit,
 ) {
-    val formatter = rememberDateTimeFormatter()
     val dhikr = entry.dhikr
     val isArabicTitle = settings.collectionTitleLanguage == CollectionTitleLanguage.ARABIC
     val title = dhikr.displayCollectionTitle(settings)

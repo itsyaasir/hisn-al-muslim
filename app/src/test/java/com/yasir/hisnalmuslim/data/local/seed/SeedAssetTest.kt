@@ -23,7 +23,7 @@ class SeedAssetTest {
 
     @Test
     fun bundledSeedVersionMatchesAsset() {
-        assertEquals(AssetSeedDataSource.BUNDLED_SEED_VERSION, dataset.seedVersion)
+        assertEquals(BUNDLED_SEED_VERSION, dataset.seedVersion)
     }
 
     @Test

@@ -20,7 +20,5 @@ class AssetSeedDataSource(
 
     companion object {
         const val SEED_FILE_NAME = "hisnul_muslim_seed.json"
-        /** Must match `seedVersion` in `hisnul_muslim_seed.json` (enforced by `SeedAssetTest`). */
-        const val BUNDLED_SEED_VERSION = 14
     }
 }

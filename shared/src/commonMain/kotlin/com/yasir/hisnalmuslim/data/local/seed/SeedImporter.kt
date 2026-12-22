@@ -24,8 +24,7 @@ class SeedImporter(
 ) {
     suspend fun importIfNeeded() {
         val storedVersion = database.seedStatusDao().getStatus()?.version
-        val expectedVersion = seedDataSource.seedVersion()
-        if (expectedVersion != null && storedVersion == expectedVersion && database.dhikrDao().count() > 0) {
+        if (storedVersion == seedDataSource.seedVersion() && database.dhikrDao().count() > 0) {
             return
         }
 
