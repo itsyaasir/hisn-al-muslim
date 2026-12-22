@@ -9,11 +9,13 @@
 /* Begin PBXBuildFile section */
 		307C2654CD5972A25FB7FD87 /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 668CECA83ACC03A83C85A623 /* iOSApp.swift */; };
 		56B0305B5D3847FC6B326502 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */; };
+		75177A03BB0A6EEC73A16752 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 5542C9B4C0C8F0B8A20B56C7 /* InfoPlist.strings */; };
 		CDA6C9D8AE266DE6CAD689E9 /* hisnul_muslim_seed.json in Resources */ = {isa = PBXBuildFile; fileRef = 3CAEAF9408F39D784ECBBF33 /* hisnul_muslim_seed.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		3CAEAF9408F39D784ECBBF33 /* hisnul_muslim_seed.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = hisnul_muslim_seed.json; sourceTree = "<group>"; };
+		5542C9B4C0C8F0B8A20B56C7 /* InfoPlist.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		668CECA83ACC03A83C85A623 /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
 		86038AE1032E284E79B32AD6 /* iosApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C117AD187833E2513BD2F553 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -26,6 +28,7 @@
 			children = (
 				CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */,
 				C117AD187833E2513BD2F553 /* Info.plist */,
+				5542C9B4C0C8F0B8A20B56C7 /* InfoPlist.strings */,
 				668CECA83ACC03A83C85A623 /* iOSApp.swift */,
 			);
 			path = iosApp;
@@ -95,6 +98,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				ar,
 				en,
 			);
 			mainGroup = 38B69C3F79CD97858CF7B609;
@@ -114,6 +118,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				75177A03BB0A6EEC73A16752 /* InfoPlist.strings in Resources */,
 				CDA6C9D8AE266DE6CAD689E9 /* hisnul_muslim_seed.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

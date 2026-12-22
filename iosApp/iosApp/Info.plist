@@ -25,5 +25,7 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Saves the dhikr image you share to your photos.</string>
 </dict>
 </plist>

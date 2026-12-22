@@ -1,6 +1,10 @@
 package com.yasir.hisnalmuslim.feature.search
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yasir.hisnalmuslim.core.model.AppSettings
@@ -19,9 +23,9 @@ import kotlinx.coroutines.flow.stateIn
 
 @Immutable
 data class SearchUiState(
-    val query: String = "",
     val scope: SearchScope = SearchScope.ALL,
-    val results: SearchResults = SearchResults(),
+    /** Null until there is a query and it has been searched. */
+    val results: SearchResults? = null,
     val settings: AppSettings = AppSettings(),
 )
 
@@ -30,7 +34,13 @@ class SearchViewModel(
     repository: DhikrRepository,
     settingsRepository: SettingsRepository,
 ) : ViewModel() {
-    private val query = MutableStateFlow("")
+    /**
+     * What the search field shows. Snapshot state rather than part of [uiState]: the field must
+     * get each keystroke back on the next frame, or fast typing drops and reorders letters.
+     */
+    var query by mutableStateOf("")
+        private set
+
     private val scope = MutableStateFlow(SearchScope.ALL)
 
     private val index = combine(
@@ -46,21 +56,19 @@ class SearchViewModel(
         )
 
     private val results = combine(
-        query.debounce { if (it.isBlank()) 0L else QUERY_DEBOUNCE_MILLIS },
+        snapshotFlow { query }.debounce { if (it.isBlank()) 0L else QUERY_DEBOUNCE_MILLIS },
         scope,
         index,
     ) { currentQuery, currentScope, currentIndex ->
-        currentIndex.search(currentQuery, scope = currentScope)
+        if (currentQuery.isBlank()) null else currentIndex.search(currentQuery, scope = currentScope)
     }.flowOn(Dispatchers.Default)
 
     val uiState: StateFlow<SearchUiState> = combine(
-        query,
         scope,
         results,
         settingsRepository.observeSettings(),
-    ) { currentQuery, currentScope, currentResults, settings ->
+    ) { currentScope, currentResults, settings ->
         SearchUiState(
-            query = currentQuery,
             scope = currentScope,
             results = currentResults,
             settings = settings,
@@ -72,7 +80,7 @@ class SearchViewModel(
     )
 
     fun onQueryChange(newValue: String) {
-        query.value = newValue
+        query = newValue
     }
 
     /** Tapping the selected chip again goes back to showing everything. */
@@ -81,7 +89,7 @@ class SearchViewModel(
     }
 
     fun clear() {
-        query.value = ""
+        query = ""
         scope.value = SearchScope.ALL
     }
 

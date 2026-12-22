@@ -1,6 +1,7 @@
 package com.yasir.hisnalmuslim.feature.settings.pages
 
 import com.yasir.hisnalmuslim.core.designsystem.component.AppIcons
+import com.yasir.hisnalmuslim.core.platform.platformDynamicSeedColor
 import com.yasir.hisnalmuslim.feature.settings.ConnectedChoiceRow
 import com.yasir.hisnalmuslim.feature.settings.SettingsGroup
 import com.yasir.hisnalmuslim.feature.settings.SettingsIcon
@@ -60,6 +61,8 @@ internal fun AppearancePage(
     onPureBlackThemeChange: (Boolean) -> Unit,
     onThemeSeedColorChange: (Long) -> Unit,
 ) {
+    // iOS and Android 11 and older have no wallpaper colours, so the switch would do nothing.
+    val hasDynamicColor = platformDynamicSeedColor(darkTheme = false) != null
     SettingsPageScaffold(
         contentPadding = contentPadding,
         title = stringResource(Res.string.settings_appearance_title),
@@ -81,16 +84,18 @@ internal fun AppearancePage(
 
         item {
             SettingsGroup {
+                if (hasDynamicColor) {
+                    SettingsSwitchTile(
+                        shape = settingsGroupShape(0, 2),
+                        icon = { SettingsIcon(AppIcons.Palette) },
+                        title = stringResource(Res.string.settings_dynamic_color_title),
+                        subtitle = stringResource(Res.string.settings_dynamic_color_summary),
+                        checked = settings.dynamicColorEnabled,
+                        onCheckedChange = onDynamicColorChange,
+                    )
+                }
                 SettingsSwitchTile(
-                    shape = settingsGroupShape(0, 2),
-                    icon = { SettingsIcon(AppIcons.Palette) },
-                    title = stringResource(Res.string.settings_dynamic_color_title),
-                    subtitle = stringResource(Res.string.settings_dynamic_color_summary),
-                    checked = settings.dynamicColorEnabled,
-                    onCheckedChange = onDynamicColorChange,
-                )
-                SettingsSwitchTile(
-                    shape = settingsGroupShape(1, 2),
+                    shape = if (hasDynamicColor) settingsGroupShape(1, 2) else settingsGroupShape(0, 1),
                     icon = { SettingsIcon(AppIcons.DarkMode) },
                     title = stringResource(Res.string.settings_black_theme_title),
                     subtitle = stringResource(Res.string.settings_black_theme_summary),

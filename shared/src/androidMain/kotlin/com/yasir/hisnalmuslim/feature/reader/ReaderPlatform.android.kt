@@ -55,7 +55,7 @@ private class AndroidReaderPlatform(
         context.startActivity(Intent.createChooser(intent, chooserTitle))
     }
 
-    override fun showNotice(message: String) {
+    override suspend fun showNotice(message: String) {
         Toast.makeText(context, message, Toast.LENGTH_LONG).show()
     }
 

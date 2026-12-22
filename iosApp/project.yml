@@ -21,6 +21,8 @@ targets:
         # Declaring Arabic makes iOS lay the app out right to left under Arabic and lists the
         # app's language in Settings, which is where iOS users switch it.
         CFBundleLocalizations: [en, ar]
+        # Without this, the share sheet leaves out "Save Image". Arabic is in ar.lproj.
+        NSPhotoLibraryAddUsageDescription: Saves the dhikr image you share to your photos.
     settings:
       base:
         PRODUCT_NAME: Hisnul Muslim

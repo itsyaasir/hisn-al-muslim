@@ -13,11 +13,14 @@ internal interface ReaderPlatform {
 
     fun shareText(text: String, chooserTitle: String)
 
-    /** Saves [image] somewhere shareable and opens the share sheet with it and [caption]. */
+    /** Opens the share sheet with [image], and with [caption] where the platform pairs the two well. */
     suspend fun shareImage(image: ImageBitmap, dhikrId: Long, caption: String, chooserTitle: String)
 
-    /** A short notice that needs no action, e.g. why an image fell back to text. */
-    fun showNotice(message: String)
+    /**
+     * A short notice, e.g. why an image fell back to text. Where it has to be dismissed, this
+     * returns once it is, so whatever comes next does not cover it.
+     */
+    suspend fun showNotice(message: String)
 }
 
 @Composable

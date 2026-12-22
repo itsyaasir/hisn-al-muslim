@@ -104,6 +104,7 @@ fun HomeScreen(
     HomeScreenContent(
         uiState = uiState,
         searchState = searchState,
+        searchQuery = if (searchActive) searchViewModel.query else "",
         contentPadding = contentPadding,
         onOpenSearch = { onSearchActiveChange(true) },
         onCloseSearch = {
@@ -124,6 +125,7 @@ fun HomeScreen(
 private fun HomeScreenContent(
     uiState: HomeUiState,
     searchState: SearchUiState?,
+    searchQuery: String,
     contentPadding: PaddingValues,
     onOpenSearch: () -> Unit,
     onCloseSearch: () -> Unit,
@@ -138,7 +140,6 @@ private fun HomeScreenContent(
     val layoutDirection = LocalLayoutDirection.current
 
     val topBarContainer = appTopBarContainerColor()
-    val searchQuery = searchState?.query.orEmpty()
     val search = FloatingSearch(
         active = searchState != null,
         query = searchQuery,
@@ -188,14 +189,16 @@ private fun HomeScreenContent(
                         contentPadding = resultsPadding,
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
-                        searchResultItems(
-                            query = searchQuery,
-                            results = searchState.results,
-                            settings = searchState.settings,
-                            onOpenCollection = onOpenCollection,
-                            onOpenDhikr = onOpenDhikr,
-                            onClearSearch = onClearQuery,
-                        )
+                        searchState.results?.let { results ->
+                            searchResultItems(
+                                query = searchQuery,
+                                results = results,
+                                settings = searchState.settings,
+                                onOpenCollection = onOpenCollection,
+                                onOpenDhikr = onOpenDhikr,
+                                onClearSearch = onClearQuery,
+                            )
+                        }
                     }
                 } else {
                     val collections = uiState.collections
@@ -537,6 +540,7 @@ private fun HomeScreenPreview() {
                 ),
             ),
             searchState = null,
+            searchQuery = "",
             contentPadding = PaddingValues(),
             onOpenSearch = {},
             onCloseSearch = {},
