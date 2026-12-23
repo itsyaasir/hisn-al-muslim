@@ -175,6 +175,10 @@ fun ReaderScreen(
         layoutDirection,
     )
 
+    if (!uiState.isLoaded) {
+        Box(Modifier.fillMaxSize().background(palette.paper))
+        return
+    }
     if (uiState.collectionDhikr.isEmpty()) {
         EmptyStateCard(
             title = stringResource(Res.string.detail_not_found_title),

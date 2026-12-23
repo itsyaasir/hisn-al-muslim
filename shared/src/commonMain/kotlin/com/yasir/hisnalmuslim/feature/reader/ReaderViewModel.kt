@@ -20,6 +20,8 @@ import kotlinx.coroutines.launch
 
 @Immutable
 data class ReaderUiState(
+    /** False until the first read finishes, so that loading isn't taken for a missing dhikr. */
+    val isLoaded: Boolean = false,
     val collectionDhikr: List<Dhikr> = emptyList(),
     val currentIndex: Int = 0,
     val isFavorite: Boolean = false,
@@ -56,7 +58,7 @@ class ReaderViewModel(
     val uiState: StateFlow<ReaderUiState> = combine(
         collectionId.flatMapLatest { currentCollectionId ->
             if (currentCollectionId == null) {
-                flowOf(emptyList())
+                flowOf(null)
             } else {
                 repository.observeCollectionDhikr(currentCollectionId)
             }
@@ -69,11 +71,13 @@ class ReaderViewModel(
             if (currentDhikrId == null) flowOf(null) else repository.observeProgress(currentDhikrId)
         },
         settingsRepository.observeSettings(),
-    ) { collectionDhikr, currentDhikrId, isFavorite, progress, settings ->
+    ) { loadedDhikr, currentDhikrId, isFavorite, progress, settings ->
+        val collectionDhikr = loadedDhikr.orEmpty()
         val currentIndex = collectionDhikr.indexOfFirst { it.id == currentDhikrId }
             .takeIf { it >= 0 }
             ?: 0
         ReaderUiState(
+            isLoaded = loadedDhikr != null,
             collectionDhikr = collectionDhikr,
             currentIndex = currentIndex,
             isFavorite = isFavorite,

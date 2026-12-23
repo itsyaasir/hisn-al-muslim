@@ -104,6 +104,7 @@ fun FavoritesScreen(
                 PaddingValues(horizontal = 20.dp, vertical = 16.dp),
                 layoutDirection,
             )
+            if (!uiState.isLoaded) return@FloatingTopBarScaffold
             if (favorites.isEmpty()) {
                 EmptyStatePage(
                     title = stringResource(Res.string.favorites_empty_title),

@@ -15,6 +15,8 @@ import kotlinx.coroutines.launch
 
 @Immutable
 data class FavoritesUiState(
+    /** False until the first read finishes, so that loading isn't taken for having no favorites. */
+    val isLoaded: Boolean = false,
     val favorites: List<Dhikr> = emptyList(),
     val settings: AppSettings = AppSettings(),
 )
@@ -28,6 +30,7 @@ class FavoritesViewModel(
         settingsRepository.observeSettings(),
     ) { favorites, settings ->
         FavoritesUiState(
+            isLoaded = true,
             favorites = favorites,
             settings = settings,
         )

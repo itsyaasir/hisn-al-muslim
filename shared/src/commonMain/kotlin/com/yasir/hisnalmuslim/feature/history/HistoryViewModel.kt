@@ -19,6 +19,8 @@ import kotlinx.coroutines.launch
 
 @Immutable
 data class HistoryUiState(
+    /** False until the first read finishes, so that loading isn't taken for having no history. */
+    val isLoaded: Boolean = false,
     val days: List<HistoryDay> = emptyList(),
     val settings: AppSettings = AppSettings(),
 ) {
@@ -39,6 +41,7 @@ class HistoryViewModel(
         settingsRepository.observeSettings(),
     ) { days, settings ->
         HistoryUiState(
+            isLoaded = true,
             days = days,
             settings = settings,
         )
