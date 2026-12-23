@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -49,6 +50,10 @@ class HomeViewModel(
             canAdvanceDailyHighlight = candidates.size > 1,
             settings = settings,
         )
+    }.filter { state ->
+        // The first import reaches the two queries one after the other. Showing the collections
+        // alone would leave the list on them, with the reflection scrolled out of view above.
+        state.collections.isEmpty() == (state.dailyHighlight == null)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),

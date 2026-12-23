@@ -20,8 +20,6 @@
     <string name="home_daily_reflection">تأمّل اليوم</string>
     <string name="home_show_another_reflection">عرض تأمّل آخر</string>
     <string name="home_open_dhikr">فتح الذِّكر</string>
-    <string name="home_empty_title">لا توجد مجموعات بعد</string>
-    <string name="home_empty_subtitle">لا تتوفر مجموعات أذكار في الوقت الحالي.</string>
 
     <!-- Search -->
     <string name="search_placeholder">ابحث في الأذكار</string>

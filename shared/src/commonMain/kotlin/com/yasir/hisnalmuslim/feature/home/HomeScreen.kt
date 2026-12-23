@@ -63,7 +63,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yasir.hisnalmuslim.resources.*
 import com.yasir.hisnalmuslim.core.designsystem.component.ContentDirection
-import com.yasir.hisnalmuslim.core.designsystem.component.EmptyStateCard
 import com.yasir.hisnalmuslim.core.designsystem.component.FloatingTopBarScaffold
 import com.yasir.hisnalmuslim.core.designsystem.component.mergePaddingValues
 import com.yasir.hisnalmuslim.core.designsystem.theme.HisnulMuslimTheme
@@ -225,26 +224,18 @@ private fun HomeScreenContent(
                             }
                         }
 
-                        if (collections.isEmpty()) {
-                            item(key = "home_empty", contentType = "empty") {
-                                EmptyStateCard(
-                                    title = stringResource(Res.string.home_empty_title),
-                                    subtitle = stringResource(Res.string.home_empty_subtitle),
-                                )
-                            }
-                        } else {
-                            itemsIndexed(
-                                items = collections,
-                                key = { _, item -> item.id },
-                                contentType = { _, _ -> "collection" },
-                            ) { index, item ->
-                                HomeCollectionTile(
-                                    collection = item,
-                                    settings = uiState.settings,
-                                    shape = groupedItemShape(index, collections.size),
-                                    onClick = { onOpenCollection(item) },
-                                )
-                            }
+                        // Empty only for a moment, while the content bundled with the app loads.
+                        itemsIndexed(
+                            items = collections,
+                            key = { _, item -> item.id },
+                            contentType = { _, _ -> "collection" },
+                        ) { index, item ->
+                            HomeCollectionTile(
+                                collection = item,
+                                settings = uiState.settings,
+                                shape = groupedItemShape(index, collections.size),
+                                onClick = { onOpenCollection(item) },
+                            )
                         }
                     }
                 }

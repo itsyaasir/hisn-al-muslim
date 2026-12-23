@@ -20,8 +20,6 @@
     <string name="home_daily_reflection">Daily reflection</string>
     <string name="home_show_another_reflection">Show another reflection</string>
     <string name="home_open_dhikr">Open dhikr</string>
-    <string name="home_empty_title">No collections yet</string>
-    <string name="home_empty_subtitle">No remembrance collections are available right now.</string>
 
     <!-- Search -->
     <string name="search_placeholder">Search adhkar</string>
