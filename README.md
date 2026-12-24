@@ -12,7 +12,7 @@ A calm app for reading, revisiting and keeping close the daily adhkar from _Hisn
 <a href="https://github.com/itsyaasir/hisn-al-muslim/releases/latest"><img src="https://img.shields.io/github/v/release/itsyaasir/hisn-al-muslim?logo=github&labelColor=12332c&color=1f6b5c" alt="Latest release"></a>
 <img src="https://img.shields.io/badge/Android-7.0%2B-1f6b5c?logo=android&logoColor=white&labelColor=12332c" alt="Android 7.0 or later">
 <img src="https://img.shields.io/badge/iOS-16%2B-1f6b5c?logo=apple&logoColor=white&labelColor=12332c" alt="iOS 16 or later">
-<a href="https://www.gnu.org/licenses/gpl-3.0.html"><img src="https://img.shields.io/badge/license-GPL%20v3-1f6b5c?logo=gnu&labelColor=12332c" alt="GPL v3 license"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL%20v3-1f6b5c?logo=gnu&labelColor=12332c" alt="GPL v3 license"></a>
 
 </div>
 
@@ -74,30 +74,15 @@ The app is built with Kotlin Multiplatform and Compose Multiplatform. Both platf
 | `iosApp/` | The iOS app: a Swift shell and WidgetKit widgets |
 | `baselineprofile/` | Startup profile and benchmarks for Android |
 
-### Set up once
-
-You need JDK 17 or later, the Android SDK, and [Gradle](https://gradle.org/install/) to create the wrapper. For iOS you also need a Mac with Xcode.
-
-1. Create `key.properties` in the project root. These placeholders are enough for debug builds; a release build needs your own keystore.
-
-   ```properties
-   storeFile=release.jks
-   storePassword=placeholder
-   keyAlias=placeholder
-   keyPassword=placeholder
-   ```
-
-2. Create the Gradle wrapper:
-
-   ```sh
-   gradle wrapper --gradle-version 9.6.0
-   ```
+You need JDK 17 or later and the Android SDK. For iOS you also need a Mac with Xcode.
 
 ### Android
 
 ```sh
 ./gradlew :app:installDebug
 ```
+
+Release builds are unsigned unless you add a `key.properties` file with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`.
 
 ### iOS
 
@@ -115,4 +100,4 @@ The Xcode project is generated from `iosApp/project.yml`. If you change that fil
 
 Copyright (C) 2026 Yasir Shariff
 
-Licensed under the [GNU General Public License v3.0 or later](https://www.gnu.org/licenses/gpl-3.0.html).
+Licensed under the [GNU General Public License v3.0 or later](LICENSE).
