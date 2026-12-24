@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import com.yasir.hisnalmuslim.core.util.TimeProvider
 import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
@@ -18,11 +20,22 @@ import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
 
 private val fixedClock = TimeProvider { 1_000L }
 
 fun inMemoryDatabase(context: Context): HisnulMuslimDatabase =
     Room.inMemoryDatabaseBuilder(context, HisnulMuslimDatabase::class.java).build()
+
+/** Waits for the ViewModels to stop first: a query still running when the database closes crashes the test process. */
+fun HisnulMuslimDatabase.closeAfter(viewModels: List<ViewModel>) {
+    runBlocking { viewModels.forEach { it.viewModelScope.coroutineContext.job.cancelAndJoin() } }
+    close()
+}
+
+fun HisnulMuslimDatabase.closeAfter(viewModel: ViewModel) = closeAfter(listOf(viewModel))
 
 fun HisnulMuslimDatabase.repository() = DhikrRepository(
     dhikrDao = dhikrDao(),

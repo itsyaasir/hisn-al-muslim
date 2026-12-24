@@ -7,7 +7,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,40 +15,37 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.yasir.hisnalmuslim.notifications.NotificationOpenTarget
+import com.yasir.hisnalmuslim.notifications.PendingOpenTarget
 import com.yasir.hisnalmuslim.notifications.ReminderContract
-import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.MutableStateFlow
+import org.koin.android.ext.android.inject
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
-@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    private val appViewModel: AppViewModel by viewModels()
-    private val notificationOpenTarget = MutableStateFlow<NotificationOpenTarget?>(null)
+    private val appViewModel: AppViewModel by viewModel()
+    private val pendingOpenTarget: PendingOpenTarget by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        handleIntent(intent)
+        // A recreated activity still has the intent that first started it, but opened it long ago.
+        if (savedInstanceState == null) handleIntent(intent)
 
+        // Waiting for the tapped dhikr too keeps Home from flashing by before the reader.
         splashScreen.setKeepOnScreenCondition {
-            !appViewModel.uiState.value.isReady
+            !appViewModel.uiState.value.isReady || pendingOpenTarget.isPending
         }
 
         setContent {
             val uiState by appViewModel.uiState.collectAsStateWithLifecycle()
-            val pendingNotificationTarget by notificationOpenTarget.collectAsStateWithLifecycle()
             NotificationPermissionEffect(
                 shouldRequestPermission = uiState.shouldPromptNotificationPermission,
                 onPromptHandled = appViewModel::markNotificationPermissionPrompted,
             )
             HisnulMuslimRoot(
                 themeSettings = uiState.themeSettings,
-                pendingNotificationTarget = pendingNotificationTarget,
-                onPendingNotificationTargetConsumed = {
-                    notificationOpenTarget.value = null
-                },
+                onExit = ::finish,
             )
         }
     }
@@ -61,7 +57,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
-        notificationOpenTarget.value = ReminderContract.extractOpenTarget(intent)
+        val target = ReminderContract.extractOpenTarget(intent) ?: return
+        pendingOpenTarget.openCollection(target.collectionId, target.dhikrId)
     }
 }
 

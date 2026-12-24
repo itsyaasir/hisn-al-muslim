@@ -1,0 +1,9 @@
+"app_name" = "Hisn Al-Muslim";
+"daily_title" = "Dhikr of the day";
+"daily_description" = "A short dhikr that changes every day.";
+"daily_empty" = "Open the app once to load the adhkar.";
+"adhkar_title" = "Daily adhkar";
+"adhkar_description" = "Quick access to the morning, evening and bedtime adhkar.";
+"adhkar_morning" = "Morning";
+"adhkar_evening" = "Evening";
+"adhkar_sleep" = "Before sleep";

@@ -1,0 +1,8 @@
+Improvements:
+- The reader keeps your place when the screen rotates
+- The daily reflection shows the first time you open the app
+- Empty messages show only after a screen has loaded
+
+Fixes:
+- Opening a widget or reminder for a dhikr that no longer exists doesn't crash the app
+- The Arabic full stop sits in the right place on the Dhikr of the day widget

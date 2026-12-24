@@ -34,43 +34,29 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import com.yasir.hisnalmuslim.R
 import com.yasir.hisnalmuslim.core.model.Dhikr
+import com.yasir.hisnalmuslim.core.platform.DailyDhikrWidgetRefresher
 import com.yasir.hisnalmuslim.core.util.DailyDhikr
 import com.yasir.hisnalmuslim.core.util.TimeProvider
 import com.yasir.hisnalmuslim.data.local.seed.SeedImporter
 import com.yasir.hisnalmuslim.data.repository.DhikrRepository
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
 import com.yasir.hisnalmuslim.notifications.ReminderContract
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
-import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.components.SingletonComponent
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 
 /** The same dhikr as Home's daily reflection card, on the home screen. */
-class DailyDhikrWidget : GlanceAppWidget() {
-
-    @EntryPoint
-    @InstallIn(SingletonComponent::class)
-    interface DailyDhikrEntryPoint {
-        fun dhikrRepository(): DhikrRepository
-        fun settingsRepository(): SettingsRepository
-        fun seedImporter(): SeedImporter
-        fun timeProvider(): TimeProvider
-    }
+class DailyDhikrWidget : GlanceAppWidget(), KoinComponent {
 
     // Recompose for the exact size so the text can use the space it's given.
     override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val entryPoint = EntryPointAccessors.fromApplication(context, DailyDhikrEntryPoint::class.java)
-        entryPoint.seedImporter().importIfNeeded()
+        get<SeedImporter>().importIfNeeded()
         val dhikr = DailyDhikr.pick(
-            items = entryPoint.dhikrRepository().observeAllDhikrOrdered().first(),
-            nowMillis = entryPoint.timeProvider().now(),
-            offset = entryPoint.settingsRepository().observeDailyReflectionOffset().first(),
+            items = get<DhikrRepository>().observeAllDhikrOrdered().first(),
+            nowMillis = get<TimeProvider>().now(),
+            offset = get<SettingsRepository>().observeDailyReflectionOffset().first(),
         )
 
         provideContent {
@@ -86,11 +72,10 @@ class DailyDhikrWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 /** Lets app code (e.g. Home's shuffle button) push a new daily dhikr to placed widgets. */
-@Singleton
-class DailyDhikrWidgetUpdater @Inject constructor(
-    @param:ApplicationContext private val context: Context,
-) {
-    suspend fun refresh() {
+class DailyDhikrWidgetUpdater(
+    private val context: Context,
+) : DailyDhikrWidgetRefresher {
+    override suspend fun refresh() {
         DailyDhikrWidget().updateAll(context)
     }
 }
@@ -141,7 +126,7 @@ private fun DailyDhikrContent(dhikr: Dhikr?) {
         ) {
         // Content keeps its own direction whatever the UI language is.
         Text(
-            text = dhikr.arabicText,
+            text = dhikr.arabicText.keepingDirection(rtl = true),
             style = TextStyle(
                 color = GlanceTheme.colors.onSurface,
                 fontSize = if (roomy) 21.sp else 18.sp,
@@ -154,7 +139,7 @@ private fun DailyDhikrContent(dhikr: Dhikr?) {
         if (showTranslation) {
             Spacer(GlanceModifier.height(8.dp))
             Text(
-                text = dhikr.translation.orEmpty(),
+                text = dhikr.translation.orEmpty().keepingDirection(rtl = false),
                 style = TextStyle(
                     color = GlanceTheme.colors.onSurfaceVariant,
                     fontSize = 14.sp,
@@ -166,4 +151,14 @@ private fun DailyDhikrContent(dhikr: Dhikr?) {
         }
         }
     }
+}
+
+/**
+ * A widget lays text out in the UI's direction, which puts the closing full stop of Arabic text
+ * on the wrong side in English, and of English text in Arabic. Marking each line with its own
+ * direction prevents that.
+ */
+internal fun String.keepingDirection(rtl: Boolean): String {
+    val embedding = if (rtl) '\u202B' else '\u202A'
+    return lineSequence().joinToString("\n") { "$embedding$it\u202C" }
 }

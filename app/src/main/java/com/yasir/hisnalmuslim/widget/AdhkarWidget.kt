@@ -39,27 +39,17 @@ import com.yasir.hisnalmuslim.R
 import com.yasir.hisnalmuslim.data.local.seed.SeedImporter
 import com.yasir.hisnalmuslim.data.repository.DhikrRepository
 import com.yasir.hisnalmuslim.notifications.ReminderContract
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
-import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.components.SingletonComponent
 import java.util.Calendar
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 
 /** Home-screen shortcuts into the daily collections, highlighting the one for the time of day. */
-class AdhkarWidget : GlanceAppWidget() {
-
-    @EntryPoint
-    @InstallIn(SingletonComponent::class)
-    interface WidgetEntryPoint {
-        fun dhikrRepository(): DhikrRepository
-        fun seedImporter(): SeedImporter
-    }
+class AdhkarWidget : GlanceAppWidget(), KoinComponent {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val entryPoint = EntryPointAccessors.fromApplication(context, WidgetEntryPoint::class.java)
         // The widget can be added before the app is ever opened.
-        entryPoint.seedImporter().importIfNeeded()
-        val repository = entryPoint.dhikrRepository()
+        get<SeedImporter>().importIfNeeded()
+        val repository = get<DhikrRepository>()
         val entries = WidgetShortcut.entries.mapNotNull { shortcut ->
             repository.getCollectionById(shortcut.collectionId)?.let { collection ->
                 WidgetEntry(

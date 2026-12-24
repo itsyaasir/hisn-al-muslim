@@ -1,0 +1,133 @@
+package com.yasir.hisnalmuslim.feature.settings
+
+import androidx.compose.ui.backhandler.BackHandler
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yasir.hisnalmuslim.core.platform.AppVersion
+import com.yasir.hisnalmuslim.feature.settings.pages.AboutPage
+import com.yasir.hisnalmuslim.feature.settings.pages.AppearancePage
+import com.yasir.hisnalmuslim.feature.settings.pages.LocaleBottomSheet
+import com.yasir.hisnalmuslim.feature.settings.pages.MainPage
+import com.yasir.hisnalmuslim.feature.settings.pages.ReadingPage
+import com.yasir.hisnalmuslim.feature.settings.pages.RemindersPage
+
+internal enum class SettingsPage {
+    Main,
+    Appearance,
+    Reading,
+    Reminders,
+    About,
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(
+    contentPadding: PaddingValues,
+    resetToMainSignal: Int = 0,
+    isActivePage: Boolean = true,
+    viewModel: SettingsViewModel = koinViewModel(),
+    appVersion: AppVersion = koinInject(),
+) {
+    val settings by viewModel.uiState.collectAsStateWithLifecycle()
+    var currentPage by rememberSaveable { mutableStateOf(SettingsPage.Main) }
+    var showLocaleSheet by rememberSaveable { mutableStateOf(false) }
+    val languageController = rememberAppLanguageController()
+
+    LaunchedEffect(resetToMainSignal) {
+        if (resetToMainSignal > 0) {
+            currentPage = SettingsPage.Main
+        }
+    }
+
+    // System back on a sub-page returns to the main Settings page, but only while Settings is
+    // the tab on screen (the tab pager keeps it composed behind the others).
+    BackHandler(enabled = isActivePage && currentPage != SettingsPage.Main) {
+        currentPage = SettingsPage.Main
+    }
+
+    fun navigateTo(page: SettingsPage) {
+        currentPage = page
+    }
+
+    fun showLanguageSheet() {
+        showLocaleSheet = true
+    }
+
+    fun hideLanguageSheet() {
+        showLocaleSheet = false
+    }
+
+    if (showLocaleSheet && languageController != null) {
+        LocaleBottomSheet(
+            controller = languageController,
+            onDismiss = ::hideLanguageSheet,
+        )
+    }
+
+    when (currentPage) {
+        SettingsPage.Main -> MainPage(
+            contentPadding = contentPadding,
+            localeLabel = languageController?.currentLabel,
+            versionLabel = appVersion.name,
+            onOpenAppearance = { navigateTo(SettingsPage.Appearance) },
+            onOpenReading = { navigateTo(SettingsPage.Reading) },
+            onOpenReminders = { navigateTo(SettingsPage.Reminders) },
+            onOpenLanguage = ::showLanguageSheet,
+            onOpenAbout = { navigateTo(SettingsPage.About) },
+            onResetFavorites = viewModel::clearFavorites,
+        )
+
+        SettingsPage.Appearance -> AppearancePage(
+            contentPadding = contentPadding,
+            settings = settings,
+            onBack = { navigateTo(SettingsPage.Main) },
+            onFontScaleChange = viewModel::setFontScale,
+            onThemeModeChange = viewModel::setThemeMode,
+            onDynamicColorChange = viewModel::setDynamicColor,
+            onPureBlackThemeChange = viewModel::setPureBlackTheme,
+            onThemeSeedColorChange = viewModel::setThemeSeedColor,
+        )
+
+        SettingsPage.Reading -> ReadingPage(
+            contentPadding = contentPadding,
+            settings = settings,
+            onBack = { navigateTo(SettingsPage.Main) },
+            onCollectionTitleLanguageChange = viewModel::setCollectionTitleLanguage,
+            onArabicFontFamilyChange = viewModel::setArabicFontFamily,
+            onArabicFontScaleChange = viewModel::setArabicFontScale,
+            onTransliterationFontScaleChange = viewModel::setTransliterationFontScale,
+            onTranslationFontScaleChange = viewModel::setTranslationFontScale,
+            onShowTransliterationChange = viewModel::setShowTransliteration,
+            onShowTranslationChange = viewModel::setShowTranslation,
+            onShowReferenceChange = viewModel::setShowReference,
+            onAutoAdvanceAfterCountChange = viewModel::setAutoAdvanceAfterCount,
+        )
+
+        SettingsPage.Reminders -> RemindersPage(
+            contentPadding = contentPadding,
+            settings = settings,
+            onBack = { navigateTo(SettingsPage.Main) },
+            onNotificationsEnabledChange = viewModel::setNotificationsEnabled,
+            onReminderEnabledChange = viewModel::setReminderEnabled,
+            onReminderMinutesChange = viewModel::setReminderMinutes,
+            onReminderRingtoneUriChange = viewModel::setReminderRingtoneUri,
+            onRepeatableReminderPatternChange = viewModel::setRepeatableReminderPattern,
+        )
+
+        SettingsPage.About -> AboutPage(
+            contentPadding = contentPadding,
+            versionLabel = appVersion.name,
+            versionCodeLabel = appVersion.code,
+            onBack = { navigateTo(SettingsPage.Main) },
+        )
+    }
+}

@@ -19,4 +19,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Hisnul Muslim"
 include(":app")
+include(":shared")
 include(":baselineprofile")

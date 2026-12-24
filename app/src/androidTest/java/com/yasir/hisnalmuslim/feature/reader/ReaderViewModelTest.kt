@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
+import com.yasir.hisnalmuslim.testing.closeAfter
 import com.yasir.hisnalmuslim.testing.dataset
 import com.yasir.hisnalmuslim.testing.importer
 import com.yasir.hisnalmuslim.testing.inMemoryDatabase
@@ -55,7 +56,7 @@ class ReaderViewModelTest {
     @After
     fun tearDown() {
         subscription.cancel()
-        database.close()
+        database.closeAfter(viewModel)
     }
 
     @Test
