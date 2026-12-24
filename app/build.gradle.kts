@@ -1,6 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
-import java.io.FileInputStream
 
 plugins {
     alias(libs.plugins.android.application)
@@ -9,9 +8,8 @@ plugins {
     alias(libs.plugins.androidx.baselineprofile)
 }
 
-val keyProperties = Properties().apply {
-    load(FileInputStream(rootProject.file("key.properties")))
-}
+// Holds the release key's details and stays out of git. Without it, release builds are unsigned.
+val keyPropertiesFile = rootProject.file("key.properties")
 
 android {
     namespace = "com.yasir.hisnalmuslim"
@@ -31,7 +29,8 @@ android {
     }
 
     signingConfigs {
-        create("release") {
+        if (keyPropertiesFile.exists()) create("release") {
+            val keyProperties = Properties().apply { keyPropertiesFile.inputStream().use(::load) }
             storeFile = file(keyProperties.getProperty("storeFile"))
             storePassword = keyProperties.getProperty("storePassword")
             keyAlias = keyProperties.getProperty("keyAlias")
@@ -41,7 +40,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
