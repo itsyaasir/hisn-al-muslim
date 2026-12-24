@@ -1,7 +1,6 @@
 package com.yasir.hisnalmuslim.app
 
 import android.content.Context
-import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yasir.hisnalmuslim.core.model.AppSettings
@@ -10,6 +9,7 @@ import com.yasir.hisnalmuslim.core.platform.DailyDhikrWidgetRefresher
 import com.yasir.hisnalmuslim.core.platform.ReminderSync
 import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
+import com.yasir.hisnalmuslim.testing.closeAfter
 import com.yasir.hisnalmuslim.testing.dataset
 import com.yasir.hisnalmuslim.testing.importer
 import com.yasir.hisnalmuslim.testing.inMemoryDatabase
@@ -17,7 +17,6 @@ import com.yasir.hisnalmuslim.testing.seedDhikr
 import com.yasir.hisnalmuslim.testing.tempPreferencesDataStore
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -60,8 +59,7 @@ class AppViewModelTest {
 
     @After
     fun tearDown() {
-        viewModel.viewModelScope.cancel()
-        database.close()
+        database.closeAfter(viewModel)
     }
 
     @Test

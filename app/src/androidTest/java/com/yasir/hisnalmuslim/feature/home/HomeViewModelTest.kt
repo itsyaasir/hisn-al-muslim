@@ -1,12 +1,12 @@
 package com.yasir.hisnalmuslim.feature.home
 
 import android.content.Context
-import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yasir.hisnalmuslim.core.util.TimeProvider
 import com.yasir.hisnalmuslim.data.local.db.HisnulMuslimDatabase
 import com.yasir.hisnalmuslim.data.repository.SettingsRepository
+import com.yasir.hisnalmuslim.testing.closeAfter
 import com.yasir.hisnalmuslim.testing.dataset
 import com.yasir.hisnalmuslim.testing.importer
 import com.yasir.hisnalmuslim.testing.inMemoryDatabase
@@ -15,7 +15,6 @@ import com.yasir.hisnalmuslim.testing.seedDhikr
 import com.yasir.hisnalmuslim.testing.tempPreferencesDataStore
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -46,8 +45,7 @@ class HomeViewModelTest {
 
     @After
     fun tearDown() {
-        viewModel.viewModelScope.cancel()
-        database.close()
+        database.closeAfter(viewModel)
     }
 
     /** The list would stay on the first collection when the reflection turns up above it. */

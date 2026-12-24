@@ -2,7 +2,6 @@ package com.yasir.hisnalmuslim.feature
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yasir.hisnalmuslim.core.util.TimeProvider
@@ -12,6 +11,7 @@ import com.yasir.hisnalmuslim.data.repository.SettingsRepository
 import com.yasir.hisnalmuslim.feature.favorites.FavoritesViewModel
 import com.yasir.hisnalmuslim.feature.history.HistoryViewModel
 import com.yasir.hisnalmuslim.feature.reader.ReaderViewModel
+import com.yasir.hisnalmuslim.testing.closeAfter
 import com.yasir.hisnalmuslim.testing.dataset
 import com.yasir.hisnalmuslim.testing.importer
 import com.yasir.hisnalmuslim.testing.inMemoryDatabase
@@ -19,7 +19,6 @@ import com.yasir.hisnalmuslim.testing.repository
 import com.yasir.hisnalmuslim.testing.seedDhikr
 import com.yasir.hisnalmuslim.testing.tempPreferencesDataStore
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -53,8 +52,7 @@ class LoadingStateTest {
 
     @After
     fun tearDown() {
-        viewModels.forEach { it.viewModelScope.cancel() }
-        database.close()
+        database.closeAfter(viewModels)
     }
 
     @Test
