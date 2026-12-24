@@ -126,7 +126,7 @@ private fun DailyDhikrContent(dhikr: Dhikr?) {
         ) {
         // Content keeps its own direction whatever the UI language is.
         Text(
-            text = dhikr.arabicText,
+            text = dhikr.arabicText.keepingDirection(rtl = true),
             style = TextStyle(
                 color = GlanceTheme.colors.onSurface,
                 fontSize = if (roomy) 21.sp else 18.sp,
@@ -139,7 +139,7 @@ private fun DailyDhikrContent(dhikr: Dhikr?) {
         if (showTranslation) {
             Spacer(GlanceModifier.height(8.dp))
             Text(
-                text = dhikr.translation.orEmpty(),
+                text = dhikr.translation.orEmpty().keepingDirection(rtl = false),
                 style = TextStyle(
                     color = GlanceTheme.colors.onSurfaceVariant,
                     fontSize = 14.sp,
@@ -151,4 +151,14 @@ private fun DailyDhikrContent(dhikr: Dhikr?) {
         }
         }
     }
+}
+
+/**
+ * A widget lays text out in the UI's direction, which puts the closing full stop of Arabic text
+ * on the wrong side in English, and of English text in Arabic. Marking each line with its own
+ * direction prevents that.
+ */
+internal fun String.keepingDirection(rtl: Boolean): String {
+    val embedding = if (rtl) '\u202B' else '\u202A'
+    return lineSequence().joinToString("\n") { "$embedding$it\u202C" }
 }
