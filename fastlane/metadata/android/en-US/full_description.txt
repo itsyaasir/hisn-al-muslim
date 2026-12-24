@@ -1,13 +1,27 @@
-<i>Hisn Al-Muslim</i> is a calm Android app for reading, revisiting, and keeping close the daily adhkar from <i>Hisnul Muslim</i>.
+<i>Hisn Al-Muslim</i> is a calm app for reading, revisiting and keeping close the daily adhkar from <i>Hisnul Muslim</i>. It holds 133 collections and 290 adhkar, and works fully offline.
 
-Built for a focused daily reading experience, it brings together clear collection browsing, comfortable Arabic reading, favorites, and gentle reminders throughout the day.
+<b>Reading</b>
+- Swipe through each collection, with a counter for repeated adhkar
+- Choose the Arabic font and text size
+- Show or hide transliteration, translation and references
+- Copy a dhikr, or share it as text or as an image
 
-<b>Features:</b>
-- Calm collection-based home screen for browsing adhkar
-- Swipeable dhikr reader for moving through each collection
-- Arabic font selection and reading controls
-- Transliteration, translation, and reference toggles
-- Favorites and collection-only search
-- Morning, evening, sleeping, and repeatable reminders
-- Dynamic color, black theme, and appearance settings
-- Works fully offline with a bundled dataset
+<b>Finding your way back</b>
+- Search titles, translations, transliteration and Arabic text
+- Save your favorites
+- Pick up where you left off from History
+- See a new reflection on the home screen every day
+
+<b>Through the day</b>
+- Morning, evening, sleeping and repeating reminders
+- Home screen widgets for the dhikr of the day and the daily adhkar
+
+<b>Made to fit you</b>
+- Light, dark and pure black themes, with a choice of color schemes
+- Colors that match your wallpaper, on Android 12 and later
+- English and Arabic, with a full right-to-left layout
+
+<b>Private by design</b>
+- No ads, no account and no internet permission
+
+Hisn Al-Muslim is free and open source under the GNU General Public License v3.0 or later.
